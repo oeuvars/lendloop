@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import { SECURITY_HEADERS } from "./src/lib/security/constants";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  headers: async () => [{ source: "/(.*)", headers: [...SECURITY_HEADERS.EVERY_RESPONSE] }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
