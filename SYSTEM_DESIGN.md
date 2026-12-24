@@ -107,7 +107,7 @@ Trust boundaries:
 
 1. The browser signs in with Clerk.
 2. `ConvexProviderWithClerk` passes the Clerk-issued JWT to Convex on the WebSocket.
-3. Convex validates the JWT using `convex/auth.config.ts`, which names the Clerk Frontend API URL (`CLERK_JWT_ISSUER_DOMAIN`) as the issuer and `convex` as the application id. The Convex integration is activated once in the Clerk dashboard, and no JWT template is involved.
+3. Convex validates the JWT using `convex/auth.config.ts`, which names the Clerk Frontend API URL (`CLERK_JWT_ISSUER_DOMAIN`) as the issuer and `convex` as the application id. On a claimed instance the Convex integration is activated once in the Clerk dashboard and the session token itself carries `aud: convex`. An unclaimed development instance cannot activate it, so it has a JWT template named `convex` with the same audience and the claims `email`, `given_name` and `family_name`. The code is the same either way.
 4. After sign-in the client calls `users.ensure` once. It creates the `users` row on first sight and refreshes the name and email when they change. It never changes `role`.
 
 With Clerk, the Convex identity carries `email`, `givenName`, and `familyName`, which is everything `users.ensure` stores.
@@ -584,7 +584,7 @@ In the hosted profile only the n8n `/webhook/*` path is public. The n8n editor a
 | Privilege escalation to admin | No client-callable function writes `role`. Promotion is an internal function run from the CLI. |
 | Forged or replayed automation traffic | HMAC per direction, timestamp window, idempotent writes. |
 | Secret leakage | Signing secrets live in Convex environment variables and n8n Crypto credentials, and nowhere in the n8n environment. `.env.example` is committed with every secret blank, and with values only for non-secret local defaults. CI scans workflow exports. |
-| Cross-site scripting | React escaping, no raw HTML injection, a content security policy and standard security headers from Next.js. |
+| Cross-site scripting | React escaping, no raw HTML injection, a content security policy and standard security headers from Next.js. `script-src` allows inline and https scripts, because Clerk's policy without a nonce requires it and a nonce would stop the homepage from being static. React escaping is the main defense. |
 | Spam listings or requests | Per-user caps from section 6 and a rate limit on create and request mutations through `@convex-dev/rate-limiter`. |
 | Personal data leaking through automation logs | n8n does not store execution data for successful runs. Failed runs are kept 14 days. Error reports carry a message and no payload. |
 
