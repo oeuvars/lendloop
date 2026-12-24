@@ -1,0 +1,87 @@
+name: End to end
+
+# Started by hand, because it needs the keys of a claimed Clerk development instance.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: end-to-end
+  cancel-in-progress: false
+
+jobs:
+  lending:
+    name: One loan from listing to return
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The version comes from "packageManager" in package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.21.1
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Create .env
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          CLERK_JWT_ISSUER_DOMAIN: ${{ secrets.CLERK_JWT_ISSUER_DOMAIN }}
+        run: |
+          cp .env.example .env
+          for name in NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY CLERK_JWT_ISSUER_DOMAIN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The repository secret $name is not set."
+              exit 1
+            fi
+            sed -i "s#^$name=.*#$name=${!name}#" .env
+          done
+
+      - name: Start Convex, n8n and Mailpit
+        run: |
+          node scripts/setup/index.ts n8n
+          docker compose up -d
+
+      - name: Deploy the Convex functions
+        run: |
+          key=$(docker compose exec -T backend ./generate_admin_key.sh | tail -n 1)
+          echo "::add-mask::$key"
+          sed -i "s#^CONVEX_SELF_HOSTED_ADMIN_KEY=.*#CONVEX_SELF_HOSTED_ADMIN_KEY=$key#" .env
+          node scripts/setup/index.ts convex
+          pnpm exec convex deploy --env-file .env
+
+      # An unsigned event gets 401 once the workflow is loaded, and 404 before that.
+      - name: Wait for the n8n webhook
+        run: |
+          for attempt in $(seq 1 30); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:5678/webhook/loan-events || true)
+            if [ "$status" = 401 ]; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::The n8n webhook answered $status."
+          exit 1
+
+      - name: Run the Playwright test
+        run: pnpm exec playwright test
+
+      - name: Show the container logs
+        if: failure()
+        run: docker compose logs --tail 200

@@ -56,9 +56,13 @@ cp .env.example .env
 
 ### 2. Set up Clerk
 
-LendLoop needs a Clerk development instance with a JWT template named `convex`. Convex reads the person's email and name from that token and refuses an account without an email.
+Convex reads a person's email and name from the token Clerk issues, and refuses an account without an email. To prepare a Clerk application of your own:
 
-> TO COMPLETE: the steps to create or claim the Clerk instance and its `convex` template come from the app stream's report.
+1. Create an application in the Clerk dashboard with sign-in by email and password, and name it LendLoop. Clerk's emails and screens use that name.
+2. Require a first and last name at sign-up.
+3. Activate the Convex integration, which adds what Convex needs to the session token.
+
+If you received this project with a `.clerk` folder, it holds an unclaimed development instance. Run `npx clerk@latest auth login` from the root of the repository to claim it, then do steps 2 and 3 and rename the application. An unclaimed instance cannot activate the integration, so this one has a JWT template named `convex` in its place. You can delete the template once the integration is active.
 
 Put three values in `.env`: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `CLERK_JWT_ISSUER_DOMAIN`. The last one is the Clerk Frontend API URL, such as `https://<your-instance>.clerk.accounts.dev`.
 
@@ -75,7 +79,7 @@ Ports 3210 and 3211 must be free, so stop any `convex dev` that runs on this mac
 
 ### 4. Deploy the Convex functions
 
-Print the admin key and put it in `.env` as `CONVEX_SELF_HOSTED_ADMIN_KEY`.
+Print the admin key and put it in `.env` as `CONVEX_SELF_HOSTED_ADMIN_KEY`. The key is the whole second line of the output, including the part before the `|`.
 
 ```bash
 docker compose exec backend ./generate_admin_key.sh
@@ -129,11 +133,19 @@ With the containers running, this script posts signed and unsigned events to n8n
 node scripts/webhook-check/index.ts
 ```
 
-### Rotate the secret Convex signs with
+### Rotate a signing secret
+
+For the secret Convex signs with:
 
 1. In `.env`, move the value of `CONVEX_TO_N8N_SECRET` to `CONVEX_TO_N8N_SECRET_PREVIOUS` and leave the first one blank.
 2. Run `node scripts/setup/index.ts n8n`, `docker compose up -d`, and `node scripts/setup/index.ts convex`, in that order. n8n now accepts both secrets and Convex signs with the new one.
 3. Blank `CONVEX_TO_N8N_SECRET_PREVIOUS`, then run the first two commands again.
+
+For the secret n8n signs with, Convex has to learn the new one first:
+
+1. In `.env`, move the value of `N8N_TO_CONVEX_SECRET` to `N8N_TO_CONVEX_SECRET_PREVIOUS` and leave the first one blank.
+2. Run `node scripts/setup/index.ts n8n`, `node scripts/setup/index.ts convex`, and `docker compose up -d`, in that order. Convex accepts both secrets before n8n starts to use the new one.
+3. Blank `N8N_TO_CONVEX_SECRET_PREVIOUS`, then run `node scripts/setup/index.ts convex` again.
 
 n8n can answer 404 for a few seconds while it restarts. Convex tries those events again.
 
@@ -209,7 +221,9 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 ## Tests and CI
 
-`.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret. The Playwright test in `e2e/` is not part of that job, because it needs Clerk keys and the full Compose stack.
+`.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
+
+`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. It starts only by hand and needs three repository secrets from a claimed Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends.
 
 The project has no remote repository yet, so CI has never run. The tests are written and have never been run, here or anywhere else.
 
@@ -235,9 +249,10 @@ The project has no remote repository yet, so CI has never run. The tests are wri
 
 ## Not verified
 
-- No test has been run, and neither has the CI workflow.
-- The production build has not been run.
-- The full path from a browser to an email has not been run in one piece. The parts were run separately: the loan rules against a local Convex, and the workflows against a self-hosted Convex with seeded users.
+The setup above was followed once from step 1 to step 6, with empty volumes, in a checkout that already had its packages installed. A scripted browser then took one loan from listing to return with two accounts, and all three emails arrived in Mailpit. The following was not checked:
+
+- No test and no CI workflow has been run.
+- The Clerk steps for claiming an instance or creating a new one were not run. The setup used the unclaimed instance with its JWT template.
 - The containers were run with Colima on an Apple silicon Mac. Linux and Docker Desktop were not tried.
 - Email was sent to Mailpit only, never through a real provider.
 - The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
