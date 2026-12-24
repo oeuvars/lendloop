@@ -52,7 +52,10 @@ export const DEMO_NEIGHBORS = {
  * Listings on the demo board, across every category.
  */
 export const DEMO_TOOLS = {
-	/** `owner` is the first name of one of the demo neighbors. */
+	/**
+	 * Oldest first, with the categories mixed because the board shows the newest
+	 * first. `owner` is the first name of one of the demo neighbors.
+	 */
 	LISTINGS: [
 		{
 			owner: "Marcus",
@@ -62,27 +65,6 @@ export const DEMO_TOOLS = {
 			description: "18 V drill with two batteries, a charger and a set of bits.",
 		},
 		{
-			owner: "Priya",
-			name: "Circular saw",
-			category: "power-tools",
-			condition: "good",
-			description: "165 mm blade. Comes with a rip fence.",
-		},
-		{
-			owner: "Marcus",
-			name: "Jigsaw",
-			category: "power-tools",
-			condition: "fair",
-			description: "Corded. Includes wood and metal blades.",
-		},
-		{
-			owner: "Theo",
-			name: "Orbital sander",
-			category: "power-tools",
-			condition: "new",
-			description: "Palm sander with a dust bag. Bring your own discs.",
-		},
-		{
 			owner: "Theo",
 			name: "Claw hammer",
 			category: "hand-tools",
@@ -90,39 +72,11 @@ export const DEMO_TOOLS = {
 			description: "16 oz hammer with a wooden handle.",
 		},
 		{
-			owner: "Priya",
-			name: "Socket set",
-			category: "hand-tools",
-			condition: "good",
-			description: "Metric sockets from 8 to 24 mm with a ratchet.",
-		},
-		{
 			owner: "Ines",
-			name: "Hand plane",
-			category: "hand-tools",
-			condition: "fair",
-			description: "Bench plane, recently sharpened.",
-		},
-		{
-			owner: "Marcus",
-			name: "Hedge trimmer",
-			category: "garden",
+			name: "Stepladder",
+			category: "other",
 			condition: "good",
-			description: "Electric trimmer with a 50 cm blade and a 10 m lead.",
-		},
-		{
-			owner: "Marcus",
-			name: "Wheelbarrow",
-			category: "garden",
-			condition: "worn",
-			description: "85 litre barrow. The tyre holds air.",
-		},
-		{
-			owner: "Dana",
-			name: "Watering can",
-			category: "garden",
-			condition: "good",
-			description: "10 litre can with a fine rose.",
+			description: "Five tread aluminium stepladder.",
 		},
 		{
 			owner: "Dana",
@@ -132,20 +86,6 @@ export const DEMO_TOOLS = {
 			description: "5 litre bowl with whisk, paddle and dough hook.",
 		},
 		{
-			owner: "Dana",
-			name: "Pasta machine",
-			category: "kitchen",
-			condition: "new",
-			description: "Hand crank machine with a table clamp.",
-		},
-		{
-			owner: "Ines",
-			name: "Preserving pan",
-			category: "kitchen",
-			condition: "good",
-			description: "9 litre stainless steel pan with a jam thermometer.",
-		},
-		{
 			owner: "Marcus",
 			name: "Two-person tent",
 			category: "camping",
@@ -153,32 +93,25 @@ export const DEMO_TOOLS = {
 			description: "Dome tent with a flysheet, pegs and a repair sleeve.",
 		},
 		{
-			owner: "Ines",
-			name: "Camp stove",
-			category: "camping",
-			condition: "fair",
-			description: "Single burner. Gas canister not included.",
-		},
-		{
-			owner: "Theo",
-			name: "Cool box",
-			category: "camping",
+			owner: "Marcus",
+			name: "Hedge trimmer",
+			category: "garden",
 			condition: "good",
-			description: "30 litre box with two ice packs.",
+			description: "Electric trimmer with a 50 cm blade and a 10 m lead.",
 		},
 		{
 			owner: "Priya",
-			name: "Pressure washer",
-			category: "cleaning",
+			name: "Circular saw",
+			category: "power-tools",
 			condition: "good",
-			description: "Electric washer with a patio attachment.",
+			description: "165 mm blade. Comes with a rip fence.",
 		},
 		{
-			owner: "Dana",
-			name: "Carpet cleaner",
-			category: "cleaning",
-			condition: "fair",
-			description: "Upright cleaner. Bring your own solution.",
+			owner: "Priya",
+			name: "Socket set",
+			category: "hand-tools",
+			condition: "good",
+			description: "Metric sockets from 8 to 24 mm with a ratchet.",
 		},
 		{
 			owner: "Theo",
@@ -189,17 +122,10 @@ export const DEMO_TOOLS = {
 		},
 		{
 			owner: "Priya",
-			name: "Trolley jack",
-			category: "automotive",
+			name: "Pressure washer",
+			category: "cleaning",
 			condition: "good",
-			description: "2 tonne jack with a long handle.",
-		},
-		{
-			owner: "Ines",
-			name: "Stepladder",
-			category: "other",
-			condition: "good",
-			description: "Five tread aluminium stepladder.",
+			description: "Electric washer with a patio attachment.",
 		},
 		{
 			owner: "Marcus",
@@ -209,11 +135,88 @@ export const DEMO_TOOLS = {
 			description: "Two sections, 6 m when extended.",
 		},
 		{
+			owner: "Dana",
+			name: "Pasta machine",
+			category: "kitchen",
+			condition: "new",
+			description: "Hand crank machine with a table clamp.",
+		},
+		{
+			owner: "Ines",
+			name: "Camp stove",
+			category: "camping",
+			condition: "fair",
+			description: "Single burner. Gas canister not included.",
+		},
+		{
+			owner: "Marcus",
+			name: "Wheelbarrow",
+			category: "garden",
+			condition: "worn",
+			description: "85 litre barrow. The tyre holds air.",
+		},
+		{
+			owner: "Marcus",
+			name: "Jigsaw",
+			category: "power-tools",
+			condition: "fair",
+			description: "Corded. Includes wood and metal blades.",
+		},
+		{
+			owner: "Ines",
+			name: "Hand plane",
+			category: "hand-tools",
+			condition: "fair",
+			description: "Bench plane, recently sharpened.",
+		},
+		{
+			owner: "Priya",
+			name: "Trolley jack",
+			category: "automotive",
+			condition: "good",
+			description: "2 tonne jack with a long handle.",
+		},
+		{
+			owner: "Dana",
+			name: "Carpet cleaner",
+			category: "cleaning",
+			condition: "fair",
+			description: "Upright cleaner. Bring your own solution.",
+		},
+		{
 			owner: "Theo",
 			name: "Roof ladder",
 			category: "other",
 			condition: "good",
 			description: "4 m ladder with a ridge hook.",
+		},
+		{
+			owner: "Ines",
+			name: "Preserving pan",
+			category: "kitchen",
+			condition: "good",
+			description: "9 litre stainless steel pan with a jam thermometer.",
+		},
+		{
+			owner: "Theo",
+			name: "Cool box",
+			category: "camping",
+			condition: "good",
+			description: "30 litre box with two ice packs.",
+		},
+		{
+			owner: "Dana",
+			name: "Watering can",
+			category: "garden",
+			condition: "good",
+			description: "10 litre can with a fine rose.",
+		},
+		{
+			owner: "Theo",
+			name: "Orbital sander",
+			category: "power-tools",
+			condition: "new",
+			description: "Palm sander with a dust bag. Bring your own discs.",
 		},
 	],
 } as const;

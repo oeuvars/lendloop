@@ -95,6 +95,8 @@ export interface Loan {
 		toolId: Id<"tools">;
 		name: string;
 		category: ToolCategory;
+		/** False once the listing is removed. Its page then opens only for its owner and admins. */
+		isListed: boolean;
 	};
 	startDate: string;
 	endDate: string;

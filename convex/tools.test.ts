@@ -398,6 +398,26 @@ describe("browsing", () => {
 		]);
 	});
 
+	it("lists the newest first whatever the category, across pages", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const added = [toolId];
+		// Neither this category order nor its reverse matches the order of listing.
+		for (const category of ["garden", "camping", "power-tools", "automotive"] as const) {
+			added.push(await world.list(lender, { category }));
+		}
+		const newestFirst = [...added].reverse();
+
+		const first = await borrower.client.query(api.tools.list, {
+			paginationOpts: { numItems: 2, cursor: null },
+		});
+		const rest = await borrower.client.query(api.tools.list, {
+			paginationOpts: { numItems: 10, cursor: first.continueCursor },
+		});
+
+		expect(first.page.map((tool) => tool.toolId)).toEqual(newestFirst.slice(0, 2));
+		expect(rest.page.map((tool) => tool.toolId)).toEqual(newestFirst.slice(2));
+	});
+
 	it("pages through a category without repeating or skipping", async () => {
 		const { lender, borrower } = await neighbors();
 		const added: Id<"tools">[] = [];

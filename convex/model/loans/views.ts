@@ -72,6 +72,6 @@ export class LoanViews {
 	private async readTool(toolId: Id<"tools">): Promise<Loan["tool"]> {
 		const tool = await this.ctx.db.get(toolId);
 		if (!tool) refuse("NOT_FOUND");
-		return { toolId, name: tool.name, category: tool.category };
+		return { toolId, name: tool.name, category: tool.category, isListed: tool.isListed };
 	}
 }

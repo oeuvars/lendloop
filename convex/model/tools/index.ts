@@ -84,6 +84,7 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		);
 	}
 
+	/** Listed tools, newest first, across all categories or within one. */
 	async list({
 		category,
 		paginationOpts,
@@ -91,14 +92,13 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		category?: ToolCategory;
 		paginationOpts: PaginationOptions;
 	}): Promise<PaginationResult<ToolSummary>> {
-		const result = await this.ctx.db
-			.query("tools")
-			.withIndex("by_listed_and_category", (q) => {
-				const listed = q.eq("isListed", true);
-				return category ? listed.eq("category", category) : listed;
-			})
-			.order("desc")
-			.paginate(paginationOpts);
+		const tools = this.ctx.db.query("tools");
+		const listed = category
+			? tools.withIndex("by_listed_and_category", (q) =>
+					q.eq("isListed", true).eq("category", category),
+				)
+			: tools.withIndex("by_listed", (q) => q.eq("isListed", true));
+		const result = await listed.order("desc").paginate(paginationOpts);
 
 		const owners = new Map<Id<"users">, Promise<Doc<"users">>>();
 		const page = await Promise.all(

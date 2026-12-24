@@ -33,6 +33,8 @@ export default defineSchema({
 		removedAt: v.optional(v.number()),
 	})
 		.index("by_owner", ["ownerId"])
+		// Orders listed tools by age. The next index would group them by category first.
+		.index("by_listed", ["isListed"])
 		.index("by_listed_and_category", ["isListed", "category"]),
 
 	loans: defineTable({

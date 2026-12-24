@@ -655,6 +655,27 @@ describe("loan lists", () => {
 		expect(page[0].borrower.email).toBe(borrower.email);
 	});
 
+	it("say when the tool is no longer listed, to every viewer", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const admin = await world.join({ firstName: "Ada", role: "admin" });
+		await world.lend({ toolId, lender, borrower, startsIn: 5, endsIn: 7 });
+		const tools = async () => {
+			const [mine] = await borrower.client.query(api.loans.mine, {});
+			const [incoming] = await lender.client.query(api.loans.incoming, {});
+			const { page } = await admin.client.query(api.admin.loans, {
+				paginationOpts: { numItems: 10, cursor: null },
+			});
+			return [mine.tool, incoming.tool, page[0].tool];
+		};
+		const tool = { toolId, name: "Cordless drill", category: "power-tools", isListed: true };
+		expect(await tools()).toEqual([tool, tool, tool]);
+
+		await admin.client.mutation(api.admin.removeListing, { toolId });
+
+		const removed = { ...tool, isListed: false };
+		expect(await tools()).toEqual([removed, removed, removed]);
+	});
+
 	it("show each user only their own side", async () => {
 		const { lender, borrower, toolId } = await neighbors();
 		await ask({ borrower, toolId, from: 1, to: 2 });

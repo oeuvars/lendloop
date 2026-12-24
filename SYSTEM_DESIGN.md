@@ -175,7 +175,7 @@ Convex has no unique constraints. Uniqueness (`users.tokenIdentifier`, `notifica
 | `category` | enum | `power-tools`, `hand-tools`, `garden`, `kitchen`, `camping`, `cleaning`, `automotive`, `other`. |
 | `condition` | enum | `new`, `good`, `fair`, `worn`. |
 | `description` | string | Up to 280 characters. |
-| `isListed` | boolean | False after removal. Index `by_listed_and_category`. |
+| `isListed` | boolean | False after removal. Index `by_listed_and_category` for a filtered list, and `by_listed` so the unfiltered list is newest first. Loan views carry it on the loan's tool, so a row can drop its link once the listing is removed. |
 | `removedBy` | `"owner"` or `"admin"`, optional | |
 | `removedAt` | number, optional | |
 

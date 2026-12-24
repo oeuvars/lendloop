@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TOOL } from "../shared/constants";
-import { internal } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import { World } from "./testing/world.fixture";
 
 let world: World;
@@ -51,6 +51,17 @@ describe("seed.fill", () => {
 		expect(new Set(loans.map((loan) => loan.status))).toEqual(
 			new Set(["requested", "approved", "returned", "declined", "cancelled", "expired"]),
 		);
+	});
+
+	it("opens the board on a mix, with every category among the newest listings", async () => {
+		await world.t.mutation(internal.seed.fill, {});
+		const visitor = await world.join({ firstName: "Vera" });
+
+		const { page } = await visitor.client.query(api.tools.list, {
+			paginationOpts: { numItems: TOOL.CATEGORIES.length, cursor: null },
+		});
+
+		expect(new Set(page.map((tool) => tool.category))).toEqual(new Set(TOOL.CATEGORIES));
 	});
 
 	it("writes loans that obey the rules", async () => {
