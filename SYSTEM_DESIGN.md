@@ -204,7 +204,7 @@ One row per message that should reach one person. This table is the outbox, the 
 | `attempts` | number | Dispatch attempts so far. |
 | `nextAttemptAt` | number, optional | Set while a retry is pending. Index `by_status_and_nextAttemptAt`. |
 | `claimedAt` | number, optional | Set while `claimed`. A row with no result 15 minutes later becomes `unconfirmed`. |
-| `claimedBy` | string, optional | The n8n execution id that holds the claim. |
+| `claimedBy` | string, optional | The n8n execution id that holds the claim. Kept after the claim ends, so a late result still matches. Index `by_claimedBy`. |
 | `channel` | string, optional | For example `email`. |
 | `lastError` | string, optional | Truncated to 500 characters. Never contains a payload. |
 | `sentAt` | number, optional | |
@@ -215,8 +215,8 @@ The table stores no message body and no address.
 
 | Table | Purpose | Fields |
 |---|---|---|
-| `automationFailures` | Run-level failures reported by the n8n error workflow | `workflow`, `executionId` (unique), `node`, `message`, `occurredAt` |
-| `automationHeartbeats` | Last time each scheduled workflow called Convex | `workflow`, `lastSeenAt` |
+| `automationFailures` | Run-level failures reported by the n8n error workflow | `workflow`, `executionId` (unique, index `by_executionId`), `node`, `message`, `occurredAt` |
+| `automationHeartbeats` | Last time each scheduled workflow called Convex | `workflow` (index `by_workflow`), `lastSeenAt` |
 | `auditLog` | Admin actions | `actorId`, `action`, `targetType`, `targetId`, `at` |
 
 ## 6. Domain rules
@@ -374,7 +374,7 @@ sequenceDiagram
   end
 ```
 
-Reminder policy, evaluated in Convex: a loan is due when it is overdue, has had fewer than 6 reminders, and no reminder for it became `sent` or `unconfirmed` in the last 2 days. Counting `unconfirmed` keeps a reminder whose outcome is unknown from being followed by another one the next day. At claim time Convex checks again that the loan is still overdue, so a tool returned between the fetch and the send gets no reminder.
+Reminder policy, evaluated in Convex: a loan is due when it is overdue, has had fewer than 6 reminders, and no reminder for it is `claimed`, `sent`, or `unconfirmed` with a date fewer than 2 community calendar days ago. The interval counts calendar days, so a run that starts a few seconds early cannot push a reminder to the third day. Counting `claimed` and `unconfirmed` keeps a reminder whose outcome is unknown from being followed by another one the next day. At claim time Convex checks again that the loan is still overdue, so a tool returned between the fetch and the send gets no reminder.
 
 ### Wire contracts
 
@@ -463,10 +463,10 @@ The `n8n-init` compose service runs `n8n import:credentials --input=<file>`, `n8
 
 | Layer | Behavior |
 |---|---|
-| Dispatch from Convex | First attempt right after the commit. On failure, backoff of 30 seconds, 2 minutes, 10 minutes, 1 hour. After 5 attempts the row is `dead`. A `401` or other non-retryable `4xx` from n8n marks it `dead` at once. |
+| Dispatch from Convex | First attempt right after the commit. On failure, backoff of 30 seconds, 2 minutes, 10 minutes, 1 hour. After 5 attempts the row is `dead`. A `401` or other non-retryable `4xx` from n8n marks it `dead` at once. `404`, `408`, `425`, and `429` are retried, because n8n answers `404` while a workflow is unpublished or still loading. |
 | Sweep | A Convex cron every 5 minutes. It dispatches loan-event rows again when they are `queued`, `dispatched` but never claimed, or `failed`, once `nextAttemptAt` has passed. Nothing was sent in any of those three states. It moves a `claimed` row with no result after 15 minutes to `unconfirmed`. |
 | Send in n8n | One attempt per claim. A node retry after a timeout could send twice, so there is none. |
-| Run crash in n8n | The error workflow reports the execution, and Convex finds the notification that execution claimed. If the run had not reached the send step, the row becomes `failed` and is retried. Otherwise it becomes `unconfirmed`. |
+| Run crash in n8n | The error workflow reports the execution, and Convex finds the notification that execution claimed. If the run had not reached the send step, the row becomes `failed` and is retried. Otherwise it becomes `unconfirmed`. Only a row that is still `claimed` moves. A report that arrives after the row became `unconfirmed` leaves it, and a late result still settles it. |
 | Reminders | No sweep. The next daily run offers the loan again when the policy allows it. |
 | Silent failure of n8n itself | Each daily fetch updates a heartbeat. The admin health view shows a warning when the heartbeat is older than 26 hours. |
 
@@ -545,6 +545,7 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | n8n crashes in the middle of a run | One email is delayed, or at worst not sent. | The error workflow reports the execution. Before the send step the row is retried. At or after it the row is `unconfirmed` and is not sent again. |
 | A result report is lost | None. No duplicate is sent. | n8n retries the report for an hour. The row is `unconfirmed` after 15 minutes and a late report settles it. |
 | A webhook is delivered twice | None. | The second claim is refused. |
+| n8n is wiped while a claim is in flight | At worst one duplicate email. | n8n restarts its execution ids after a wipe, and a failure report names an execution id and no key. A new run that reuses the id of a claim made in the last 15 minutes and fails before its send releases that claim. Do not wipe n8n while any notification is `claimed`. |
 | The daily reminder run is missed | Reminders arrive a day late. | The next run picks the loans up. The heartbeat warning shows after 26 hours. |
 | Convex is down | The app is unavailable. | Convex is the one hard dependency by design. Daily n8n runs fail loudly through the error workflow and catch up on the next run. |
 | Clerk is down | New sign-ins fail and existing sessions end when their token expires. The public page keeps working. | Recovers with Clerk. |
@@ -630,10 +631,12 @@ lendloop/
 │       │   ├── index.ts         # Loans: the state machine, owns Calendar
 │       │   └── calendar.ts      # overlap, availability, today in the community time zone
 │       └── automation/
-│           ├── index.ts         # Automation: owns Outbox, Signer, Reminders
+│           ├── index.ts         # Automation: the database side, owns Outbox, Reminders, Monitor
+│           ├── gateway.ts       # Gateway: the action side (fetch and HTTP actions), owns Signer
 │           ├── outbox.ts
 │           ├── signer.ts
-│           └── reminders.ts
+│           ├── reminders.ts
+│           └── monitor.ts       # heartbeats and failure records
 ├── shared/
 │   ├── constants.ts             # limits and policies used by both convex/ and src/
 │   └── types.ts                 # enums and response types used by both
