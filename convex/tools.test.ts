@@ -1,0 +1,513 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { ToolCategory } from "../shared/types";
+import { api } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { DURATION } from "./constants";
+import type { Member } from "./testing/types";
+import { World, expectRefusal } from "./testing/world.fixture";
+
+let world: World;
+
+beforeEach(async () => {
+	// 2027-01-04 in the community zone.
+	world = await World.make();
+});
+
+afterEach(() => {
+	world.end();
+});
+
+/** A transaction's clock can run a millisecond ahead of the frozen one. */
+function justNow(): number {
+	return expect.closeTo(Date.now(), -1);
+}
+
+/** A lender with one tool, a neighbor, and an admin. */
+async function neighbors(): Promise<{
+	lender: Member;
+	borrower: Member;
+	admin: Member;
+	toolId: Id<"tools">;
+}> {
+	const lender = await world.join({ firstName: "Lena" });
+	const borrower = await world.join({ firstName: "Bo" });
+	const admin = await world.join({ firstName: "Ada", role: "admin" });
+	return { lender, borrower, admin, toolId: await world.list(lender) };
+}
+
+/** A valid listing with the given fields changed. */
+function draft(changes: { name?: string; description?: string } = {}) {
+	return {
+		name: "Hedge trimmer",
+		category: "garden" as const,
+		condition: "good" as const,
+		description: "Cuts hedges.",
+		...changes,
+	};
+}
+
+/** Every listed tool a signed-in user can browse. */
+async function browse(member: Member, category?: ToolCategory) {
+	const { page } = await member.client.query(api.tools.list, {
+		category,
+		paginationOpts: { numItems: 100, cursor: null },
+	});
+	return page;
+}
+
+function countTools(): Promise<number> {
+	return world.t.run(async (ctx) => (await ctx.db.query("tools").collect()).length);
+}
+
+function auditRows() {
+	return world.t.run((ctx) => ctx.db.query("auditLog").collect());
+}
+
+describe("listing text", () => {
+	it.each([
+		["a 3 character name", { name: "Saw" }, { name: "Saw" }],
+		["a padded 60 character name", { name: `  ${"a".repeat(60)}  ` }, { name: "a".repeat(60) }],
+		["no description", { description: "   " }, { description: "" }],
+		[
+			"a padded 280 character description",
+			{ description: ` ${"d".repeat(280)} ` },
+			{ description: "d".repeat(280) },
+		],
+	])("accepts %s and stores it trimmed", async (_, changes, stored) => {
+		const { lender, toolId } = await neighbors();
+
+		const created = await lender.client.mutation(api.tools.create, draft(changes));
+		await lender.client.mutation(api.tools.edit, { toolId, ...draft(changes) });
+
+		expect(await world.tool(created.toolId)).toMatchObject({
+			...stored,
+			ownerId: lender.userId,
+			isListed: true,
+		});
+		expect(await world.tool(toolId)).toMatchObject(stored);
+	});
+
+	it.each([
+		["a 2 character name", { name: "Ax" }],
+		["a name that is 2 characters once trimmed", { name: "  Ax  " }],
+		["a name of spaces", { name: "     " }],
+		["a 61 character name", { name: "a".repeat(61) }],
+		["a 281 character description", { description: "d".repeat(281) }],
+	])("refuses %s on create and on edit", async (_, changes) => {
+		const { lender, toolId } = await neighbors();
+		const before = await world.tool(toolId);
+
+		await expectRefusal(
+			lender.client.mutation(api.tools.create, draft(changes)),
+			"INVALID_INPUT",
+		);
+		await expectRefusal(
+			lender.client.mutation(api.tools.edit, { toolId, ...draft(changes) }),
+			"INVALID_INPUT",
+		);
+
+		expect(await countTools()).toBe(1);
+		expect(await world.tool(toolId)).toEqual(before);
+	});
+
+	it("limits how fast one user can list, without charging for refused input", async () => {
+		const { lender } = await neighbors();
+		await expectRefusal(
+			lender.client.mutation(api.tools.create, draft({ name: "Ax" })),
+			"INVALID_INPUT",
+		);
+		for (let count = 0; count < 10; count++) {
+			await lender.client.mutation(api.tools.create, draft());
+		}
+		await expectRefusal(lender.client.mutation(api.tools.create, draft()), "LIMIT_REACHED");
+		expect(await countTools()).toBe(11);
+
+		// Twenty an hour is one every three minutes.
+		await world.advance(3 * 60 * DURATION.SECOND_MS);
+		await lender.client.mutation(api.tools.create, draft());
+	});
+});
+
+describe("who may change a listing", () => {
+	it.each(["borrower", "admin"] as const)("forbids the %s, who is not the owner", async (who) => {
+		const people = await neighbors();
+		const { toolId } = people;
+		const before = await world.tool(toolId);
+
+		await expectRefusal(
+			people[who].client.mutation(api.tools.edit, { toolId, ...draft() }),
+			"FORBIDDEN",
+		);
+		await expectRefusal(people[who].client.mutation(api.tools.remove, { toolId }), "FORBIDDEN");
+
+		expect(await world.tool(toolId)).toEqual(before);
+	});
+
+	it("refuses a caller who is not signed in", async () => {
+		const { toolId } = await neighbors();
+
+		await expectRefusal(world.t.mutation(api.tools.create, draft()), "UNAUTHENTICATED");
+		await expectRefusal(
+			world.t.mutation(api.tools.edit, { toolId, ...draft() }),
+			"UNAUTHENTICATED",
+		);
+		await expectRefusal(world.t.mutation(api.tools.remove, { toolId }), "UNAUTHENTICATED");
+		await expectRefusal(world.t.query(api.tools.mine, {}), "UNAUTHENTICATED");
+		await expectRefusal(world.t.query(api.tools.detail, { toolId }), "UNAUTHENTICATED");
+		await expectRefusal(
+			world.t.query(api.tools.list, { paginationOpts: { numItems: 10, cursor: null } }),
+			"UNAUTHENTICATED",
+		);
+	});
+
+	it("keeps admin removal and the lender list to admins", async () => {
+		const { lender, toolId } = await neighbors();
+
+		await expectRefusal(
+			lender.client.mutation(api.admin.removeListing, { toolId }),
+			"FORBIDDEN",
+		);
+		await expectRefusal(lender.client.query(api.admin.lenders, {}), "FORBIDDEN");
+		expect((await world.tool(toolId)).isListed).toBe(true);
+	});
+
+	it("refuses to edit or remove a listing that is already removed", async () => {
+		const { lender, admin, toolId } = await neighbors();
+		await lender.client.mutation(api.tools.remove, { toolId });
+		const removed = await world.tool(toolId);
+
+		await expectRefusal(
+			lender.client.mutation(api.tools.edit, { toolId, ...draft() }),
+			"INVALID_TRANSITION",
+		);
+		await expectRefusal(
+			lender.client.mutation(api.tools.remove, { toolId }),
+			"INVALID_TRANSITION",
+		);
+		await expectRefusal(
+			admin.client.mutation(api.admin.removeListing, { toolId }),
+			"INVALID_TRANSITION",
+		);
+
+		expect(await world.tool(toolId)).toEqual(removed);
+		expect(await auditRows()).toEqual([]);
+	});
+});
+
+describe("removing a listing", () => {
+	it.each([
+		["booked for later", 3, 5],
+		["out today", 0, 2],
+		["overdue", -6, -2],
+	])("is refused to the owner while the tool is %s", async (_, startsIn, endsIn) => {
+		const { lender, borrower, toolId } = await neighbors();
+		await world.lend({ toolId, lender, borrower, startsIn, endsIn });
+		const requested = await world.lend({
+			toolId,
+			lender,
+			borrower,
+			startsIn: 20,
+			endsIn: 21,
+			status: "requested",
+		});
+
+		await expectRefusal(
+			lender.client.mutation(api.tools.remove, { toolId }),
+			"INVALID_TRANSITION",
+		);
+
+		expect((await world.tool(toolId)).isListed).toBe(true);
+		expect((await world.loan(requested)).status).toBe("requested");
+		expect(await world.notifications(requested)).toEqual([]);
+	});
+
+	it("declines each open request and tells its borrower", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const other = await world.join({ firstName: "Oz" });
+		const requests = [];
+		for (const [member, startsIn] of [
+			[borrower, 2],
+			[other, 10],
+		] as const) {
+			const loanId = await world.lend({
+				toolId,
+				lender,
+				borrower: member,
+				startsIn,
+				endsIn: startsIn + 1,
+				status: "requested",
+			});
+			requests.push({ loanId, member });
+		}
+		const returned = await world.lend({
+			toolId,
+			lender,
+			borrower,
+			startsIn: -8,
+			endsIn: -6,
+			status: "returned",
+		});
+
+		await lender.client.mutation(api.tools.remove, { toolId });
+
+		expect(await world.tool(toolId)).toMatchObject({
+			isListed: false,
+			removedBy: "owner",
+			removedAt: justNow(),
+		});
+		for (const { loanId, member } of requests) {
+			expect((await world.loan(loanId)).status).toBe("declined");
+			const sent = await world.notifications(loanId);
+			expect(sent.map(({ kind, recipientId }) => [kind, recipientId])).toEqual([
+				["loan.declined", member.userId],
+			]);
+		}
+		expect((await world.loan(returned)).status).toBe("returned");
+		expect(await world.notifications(returned)).toEqual([]);
+		expect(await auditRows()).toEqual([]);
+	});
+
+	it("is always open to an admin, keeps the approved loan and writes the audit row", async () => {
+		const { lender, borrower, admin, toolId } = await neighbors();
+		const out = await world.lend({ toolId, lender, borrower, startsIn: 0, endsIn: 2 });
+		const requested = await world.lend({
+			toolId,
+			lender,
+			borrower,
+			startsIn: 10,
+			endsIn: 11,
+			status: "requested",
+		});
+
+		await admin.client.mutation(api.admin.removeListing, { toolId });
+
+		expect(await world.tool(toolId)).toMatchObject({ isListed: false, removedBy: "admin" });
+		expect((await world.loan(out)).status).toBe("approved");
+		expect((await world.loan(requested)).status).toBe("declined");
+		expect((await world.notifications(requested)).map((row) => row.kind)).toEqual([
+			"loan.declined",
+		]);
+		expect(await auditRows()).toMatchObject([
+			{
+				actorId: admin.userId,
+				action: "listing.removed",
+				targetType: "tools",
+				targetId: toolId,
+			},
+		]);
+		// The lender can still close the loan on a removed tool.
+		await lender.client.mutation(api.loans.markReturned, { loanId: out });
+	});
+
+	it("is allowed to the owner once the tool is returned", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const loanId = await world.lend({ toolId, lender, borrower, startsIn: -3, endsIn: -1 });
+		await lender.client.mutation(api.loans.markReturned, { loanId });
+
+		await lender.client.mutation(api.tools.remove, { toolId });
+
+		expect((await world.tool(toolId)).isListed).toBe(false);
+	});
+});
+
+describe("availability", () => {
+	it.each([
+		["booked for later", "approved", 2, 4, false],
+		["starting today", "approved", 0, 4, true],
+		["overdue", "approved", -6, -2, true],
+		["returned", "returned", -6, -2, false],
+		["only requested", "requested", 0, 2, false],
+		["cancelled", "cancelled", 0, 2, false],
+	] as const)("of a tool %s", async (_, status, startsIn, endsIn, isOnLoan) => {
+		const { lender, borrower, toolId } = await neighbors();
+		await world.lend({ toolId, lender, borrower, startsIn, endsIn, status });
+
+		expect((await browse(borrower))[0].isOnLoan).toBe(isOnLoan);
+		expect((await borrower.client.query(api.tools.detail, { toolId })).isOnLoan).toBe(isOnLoan);
+		expect((await lender.client.query(api.tools.mine, {}))[0].isOnLoan).toBe(isOnLoan);
+		expect((await world.t.query(api.catalog.listed, {}))[0].isOnLoan).toBe(isOnLoan);
+	});
+
+	it("changes when the start date arrives, with no write", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		await world.lend({ toolId, lender, borrower, startsIn: 1, endsIn: 2 });
+		expect((await borrower.client.query(api.tools.detail, { toolId })).isOnLoan).toBe(false);
+
+		await world.advance(DURATION.DAY_MS);
+
+		expect((await borrower.client.query(api.tools.detail, { toolId })).isOnLoan).toBe(true);
+	});
+
+	it("lists the booked days in date order, an overdue loan up to today", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		for (const [status, startsIn, endsIn] of [
+			["approved", 9, 11],
+			["approved", -6, -2],
+			["requested", 20, 21],
+			["returned", -20, -18],
+			["declined", 30, 31],
+		] as const) {
+			await world.lend({ toolId, lender, borrower, startsIn, endsIn, status });
+		}
+
+		const { bookedRanges } = await borrower.client.query(api.tools.detail, { toolId });
+
+		expect(bookedRanges).toEqual([
+			{ startDate: world.day(-6), endDate: world.day(0) },
+			{ startDate: world.day(9), endDate: world.day(11) },
+		]);
+	});
+});
+
+describe("browsing", () => {
+	it("shows the lender by name, never by address, and marks your own", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+
+		const [seen] = await browse(borrower);
+
+		expect(seen).toEqual({
+			toolId,
+			name: "Cordless drill",
+			category: "power-tools",
+			condition: "good",
+			description: "",
+			isOnLoan: false,
+			isOwn: false,
+			lender: { firstName: "Lena", lastInitial: "T", isTrustedLender: false },
+		});
+		expect((await browse(lender))[0].isOwn).toBe(true);
+		const detail = await borrower.client.query(api.tools.detail, { toolId });
+		expect(JSON.stringify(detail)).not.toContain(lender.email);
+	});
+
+	it("filters by category and leaves removed tools out", async () => {
+		const { lender, borrower } = await neighbors();
+		const rake = await world.list(lender, { name: "Leaf rake", category: "garden" });
+		await world.list(lender, {
+			name: "Old mower",
+			category: "garden",
+			isListed: false,
+			removedBy: "owner",
+		});
+
+		expect((await browse(borrower, "garden")).map((tool) => tool.toolId)).toEqual([rake]);
+		expect(await browse(borrower, "kitchen")).toEqual([]);
+		expect((await browse(borrower)).map((tool) => tool.name).sort()).toEqual([
+			"Cordless drill",
+			"Leaf rake",
+		]);
+	});
+
+	it("pages through a category without repeating or skipping", async () => {
+		const { lender, borrower } = await neighbors();
+		const added: Id<"tools">[] = [];
+		for (let count = 0; count < 5; count++) {
+			added.push(await world.list(lender, { category: "camping" }));
+		}
+
+		const seen: Id<"tools">[] = [];
+		let cursor: string | null = null;
+		let pages = 0;
+		let isDone = false;
+		while (!isDone && pages < 5) {
+			const result: { page: { toolId: Id<"tools"> }[]; continueCursor: string; isDone: boolean } =
+				await borrower.client.query(api.tools.list, {
+					category: "camping",
+					paginationOpts: { numItems: 2, cursor },
+				});
+			expect(result.page.length).toBeLessThanOrEqual(2);
+			seen.push(...result.page.map((tool) => tool.toolId));
+			cursor = result.continueCursor;
+			isDone = result.isDone;
+			pages += 1;
+		}
+
+		expect(isDone).toBe(true);
+		// Newest first.
+		expect(seen).toEqual([...added].reverse());
+	});
+
+	it("hides a removed tool from everyone but its owner and admins", async () => {
+		const { lender, borrower, admin, toolId } = await neighbors();
+		await lender.client.mutation(api.tools.remove, { toolId });
+
+		await expectRefusal(borrower.client.query(api.tools.detail, { toolId }), "NOT_FOUND");
+		for (const member of [lender, admin]) {
+			expect((await member.client.query(api.tools.detail, { toolId })).toolId).toBe(toolId);
+		}
+	});
+
+	it("does not find a tool that does not exist", async () => {
+		const { borrower, toolId } = await neighbors();
+		await world.t.run((ctx) => ctx.db.delete(toolId));
+
+		await expectRefusal(borrower.client.query(api.tools.detail, { toolId }), "NOT_FOUND");
+	});
+});
+
+describe("my listings", () => {
+	it("include removed ones and say which can be removed", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const booked = await world.list(lender);
+		const removed = await world.list(lender, {
+			isListed: false,
+			removedBy: "admin",
+			removedAt: Date.now(),
+		});
+		await world.lend({ toolId: booked, lender, borrower, startsIn: 3, endsIn: 4 });
+
+		const listings = await lender.client.query(api.tools.mine, {});
+
+		expect(
+			Object.fromEntries(
+				listings.map(({ toolId, isListed, canRemove, removedBy, removedAt }) => [
+					toolId,
+					{ isListed, canRemove, removedBy, removedAt },
+				]),
+			),
+		).toEqual({
+			[toolId]: { isListed: true, canRemove: true, removedBy: null, removedAt: null },
+			[booked]: { isListed: true, canRemove: false, removedBy: null, removedAt: null },
+			[removed]: {
+				isListed: false,
+				canRemove: false,
+				removedBy: "admin",
+				removedAt: Date.now(),
+			},
+		});
+		expect(await borrower.client.query(api.tools.mine, {})).toEqual([]);
+	});
+});
+
+describe("the admin list of lenders", () => {
+	it("holds every owner of a listing and counts only the listed ones", async () => {
+		// The borrower and the admin of this setup never listed anything.
+		const { lender, admin } = await neighbors();
+		await world.list(lender, { category: "garden" });
+		await world.list(lender, { isListed: false, removedBy: "owner" });
+		const former = await world.join({ firstName: "Tess", isTrustedLender: true });
+		await world.list(former, { isListed: false, removedBy: "admin" });
+		const entry = (member: Member, firstName: string) => ({
+			userId: member.userId,
+			firstName,
+			lastInitial: "T",
+			email: member.email,
+		});
+
+		expect(await admin.client.query(api.admin.lenders, {})).toEqual([
+			{ ...entry(lender, "Lena"), isTrustedLender: false, listingCount: 2 },
+			{ ...entry(former, "Tess"), isTrustedLender: true, listingCount: 0 },
+		]);
+
+		await admin.client.mutation(api.admin.markTrusted, {
+			userId: former.userId,
+			isTrustedLender: false,
+		});
+
+		expect((await admin.client.query(api.admin.lenders, {}))[1]).toEqual({
+			...entry(former, "Tess"),
+			isTrustedLender: false,
+			listingCount: 0,
+		});
+	});
+});

@@ -1,0 +1,54 @@
+import { paginationOptsValidator, type PaginationResult } from "convex/server";
+import { v } from "convex/values";
+import type { Listing, ToolDetail, ToolSummary } from "../shared/types";
+import type { Id } from "./_generated/dataModel";
+import { userMutation, userQuery } from "./lib/functions";
+import { toolCategory, toolCondition } from "./lib/validators";
+import { LendLoop } from "./model";
+
+export const list = userQuery({
+	args: { paginationOpts: paginationOptsValidator, category: v.optional(toolCategory) },
+	handler: async (ctx, args): Promise<PaginationResult<ToolSummary>> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.list(args),
+});
+
+export const detail = userQuery({
+	args: { toolId: v.id("tools") },
+	handler: async (ctx, { toolId }): Promise<ToolDetail> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.detail(toolId),
+});
+
+export const mine = userQuery({
+	args: {},
+	handler: async (ctx): Promise<Listing[]> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.mine(),
+});
+
+export const create = userMutation({
+	args: {
+		name: v.string(),
+		category: toolCategory,
+		condition: toolCondition,
+		description: v.string(),
+	},
+	handler: async (ctx, args): Promise<{ toolId: Id<"tools"> }> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.create(args),
+});
+
+export const edit = userMutation({
+	args: {
+		toolId: v.id("tools"),
+		name: v.string(),
+		category: toolCategory,
+		condition: toolCondition,
+		description: v.string(),
+	},
+	handler: async (ctx, args): Promise<null> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.edit(args),
+});
+
+export const remove = userMutation({
+	args: { toolId: v.id("tools") },
+	handler: async (ctx, { toolId }): Promise<null> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.remove(toolId),
+});

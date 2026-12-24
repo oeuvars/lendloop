@@ -12,7 +12,34 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Written by the Convex CLI.
+    "convex/_generated/**",
   ]),
+  // Every registered Convex function goes through the wrappers, so none can skip access control.
+  {
+    ignores: ["convex/lib/functions.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "convex/server",
+              importNames: ["queryGeneric", "mutationGeneric", "actionGeneric"],
+              message: "Use the wrappers in convex/lib/functions.ts.",
+            },
+          ],
+          patterns: [
+            {
+              regex: "_generated/server(\\.js)?$",
+              importNames: ["query", "mutation", "action"],
+              message: "Use the wrappers in convex/lib/functions.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;
