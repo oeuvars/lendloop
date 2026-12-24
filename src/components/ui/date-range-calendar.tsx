@@ -182,8 +182,9 @@ export function DateRangeCalendar({
 					month_grid: "w-full table-fixed border-separate border-spacing-0 border-t border-l bg-surface",
 					weekday: "h-8 border-r border-b text-data-small font-normal text-ink-muted",
 					day: "h-11 border-r border-b p-0",
-					// Volt rules inside the selection keep it one block.
-					selected: "border-volt",
+					// Volt rules inside the selection keep it one block. An empty cell that stands for a day
+					// of the month beside it keeps the grid's rules.
+					selected: "not-data-outside:border-volt",
 				}}
 			/>
 			<ul aria-label={CALENDAR.LEGEND_NAME} className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-data">
