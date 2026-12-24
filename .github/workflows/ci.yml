@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, tests and secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The version comes from "packageManager" in package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.21.1
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Git ignores next-env.d.ts and the route types, so a clean checkout has neither.
+      - name: Generate the Next.js types
+        run: pnpm exec next typegen
+
+      - name: Typecheck the project
+        run: pnpm exec tsc --noEmit
+
+      - name: Typecheck the Convex functions
+        run: pnpm exec tsc --noEmit -p convex
+
+      - name: Lint
+        run: pnpm lint
+
+      # vitest.config.mts limits the run to one worker.
+      - name: Run the tests
+        run: pnpm exec vitest run
+
+      - name: Scan the n8n workflows for secrets
+        run: node scripts/secret-scan/index.ts

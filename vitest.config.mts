@@ -7,7 +7,13 @@ export default defineConfig({
 	},
 	test: {
 		environment: "edge-runtime",
-		include: ["convex/**/*.test.ts", "shared/**/*.test.ts", "src/**/*.test.ts"],
+		include: [
+			"convex/**/*.test.ts",
+			"shared/**/*.test.ts",
+			"src/**/*.test.ts",
+			// These name the node environment themselves, in their first line.
+			"scripts/**/*.test.ts",
+		],
 		// One process at a time. The machine that runs this has little memory to spare.
 		fileParallelism: false,
 		maxWorkers: 1,

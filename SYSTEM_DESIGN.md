@@ -583,7 +583,7 @@ In the hosted profile only the n8n `/webhook/*` path is public. The n8n editor a
 | Reading another user's loan by guessing ids | `NOT_FOUND` for non-parties. |
 | Privilege escalation to admin | No client-callable function writes `role`. Promotion is an internal function run from the CLI. |
 | Forged or replayed automation traffic | HMAC per direction, timestamp window, idempotent writes. |
-| Secret leakage | Signing secrets live in Convex environment variables and n8n Crypto credentials, and nowhere in the n8n environment. `.env.example` is committed with names only. CI scans workflow exports. |
+| Secret leakage | Signing secrets live in Convex environment variables and n8n Crypto credentials, and nowhere in the n8n environment. `.env.example` is committed with every secret blank, and with values only for non-secret local defaults. CI scans workflow exports. |
 | Cross-site scripting | React escaping, no raw HTML injection, a content security policy and standard security headers from Next.js. |
 | Spam listings or requests | Per-user caps from section 6 and a rate limit on create and request mutations through `@convex-dev/rate-limiter`. |
 | Personal data leaking through automation logs | n8n does not store execution data for successful runs. Failed runs are kept 14 days. Error reports carry a message and no payload. |
@@ -706,7 +706,7 @@ The SMTP connection is an n8n credential. Locally it points at Mailpit and holds
 | End to end (Playwright) | List a tool, request it from a second account, approve, see the email in Mailpit, mark returned. |
 | Workflows | A script posts signed and unsigned events to the n8n webhook and asserts the responses. |
 
-CI on every push runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally.
+CI on every push and pull request runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally. The Playwright spec is outside that job, because it needs Clerk keys and the whole Compose stack. It runs from a manually started workflow once a claimed Clerk instance exists.
 
 ## 17. Build order
 

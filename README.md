@@ -1,8 +1,244 @@
 # LendLoop
 
-A neighborhood tool-lending board. `SYSTEM_DESIGN.md` describes the whole system. The homepage is the only part built so far.
+LendLoop is a tool-lending board for one neighborhood. Neighbors list the tools they can lend, ask to borrow a tool for a range of dates, and approve or decline the requests they receive. n8n emails people when a loan changes and reminds borrowers whose loan is overdue.
+
+A visitor who is not signed in sees each tool's name, its category and whether it is on loan. Signed-in neighbors also see the condition, the description, the booked dates and the lender's first name. Admins can see every loan, remove any listing, mark a lender as a Trusted Lender and check the health of the automation.
+
+[SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) is the full design. It covers the data model, the loan rules, the message contracts and the reasons for each decision.
+
+## Stack
+
+| Part | Used for |
+|---|---|
+| Next.js 16, React 19, Tailwind CSS 4 | Pages and the interface |
+| Clerk | Sign-in and sessions |
+| Convex | Database, business rules, access control and the notification queue |
+| n8n 2 | Email templates, sending, and the daily reminder schedule |
+| Mailpit | Catches every email in the local setup |
+| TypeScript, Vitest, Playwright | Types and tests |
+
+## Architecture
+
+The browser talks to Convex over a WebSocket and sends a Clerk token with it. Convex decides what each caller may read or change. The interface hides controls a person cannot use, but no rule depends on that.
+
+When a loan changes, the same Convex transaction writes a row to the `notifications` table. A Convex action then sends a signed request to n8n. Before n8n sends an email it claims that notification in Convex, and a notification can be claimed again only after a report that the earlier attempt did not send. If the outcome of a send is unknown, the row becomes `unconfirmed` and no second email goes out.
+
+Overdue reminders start in n8n. Every day at 09:00 in `Asia/Kolkata` it asks Convex which loans are due a reminder, then claims and sends each one the same way.
+
+n8n holds no business data. If n8n or the mail server is down, lending still works and the emails wait. Convex is the one service the app cannot run without.
+
+The code is laid out as follows.
+
+| Path | Contents |
+|---|---|
+| `convex/` | Schema, functions, and the domain services in `convex/model/` |
+| `shared/` | Limits and types used by Convex and the interface |
+| `src/` | The Next.js app |
+| `n8n/workflows/` | The four exported workflows |
+| `scripts/` | Local setup, the n8n import, the webhook check and the secret scan |
+| `e2e/` | The Playwright test of one loan from listing to return |
+| `art/` | Blender sources of the tool renders |
+
+Sections 2, 3 and 8 of the design hold the diagrams, the decision table and the automation contracts.
+
+## Local setup
+
+You need Node.js 22.21.1, pnpm 11.1.2, and Docker with Compose. Clerk is the only cloud service. Everything else runs on your machine, and no tunnel is needed.
+
+Run the commands from the root of the repository.
+
+### 1. Install and create `.env`
 
 ```bash
 pnpm install
+cp .env.example .env
+```
+
+### 2. Set up Clerk
+
+LendLoop needs a Clerk development instance with a JWT template named `convex`. Convex reads the person's email and name from that token and refuses an account without an email.
+
+> TO COMPLETE: the steps to create or claim the Clerk instance and its `convex` template come from the app stream's report.
+
+Put three values in `.env`: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `CLERK_JWT_ISSUER_DOMAIN`. The last one is the Clerk Frontend API URL, such as `https://<your-instance>.clerk.accounts.dev`.
+
+### 3. Generate the signing secrets and start the containers
+
+```bash
+node scripts/setup/index.ts n8n
+docker compose up -d
+```
+
+The script writes two signing secrets to `.env`, and creates the n8n credentials file and its encryption key in `n8n/credentials/`. Git ignores all of them. Compose then starts Convex, its dashboard, n8n and Mailpit. The `n8n-init` container imports and publishes the workflows and exits before n8n starts.
+
+Ports 3210 and 3211 must be free, so stop any `convex dev` that runs on this machine.
+
+### 4. Deploy the Convex functions
+
+Print the admin key and put it in `.env` as `CONVEX_SELF_HOSTED_ADMIN_KEY`.
+
+```bash
+docker compose exec backend ./generate_admin_key.sh
+```
+
+Set the deployment's variables, then deploy. The deploy fails while `CLERK_JWT_ISSUER_DOMAIN` is unset, so keep this order.
+
+```bash
+node scripts/setup/index.ts convex
+npx convex deploy --env-file .env
+```
+
+Pass `--env-file .env` to every Convex command in this setup. Without it, a `CONVEX_DEPLOYMENT` in `.env.local` can point the command at another deployment. Next.js also prefers `.env.local` to `.env`, so if you have that file, check its `NEXT_PUBLIC_CONVEX_URL`.
+
+### 5. Add demo data
+
+This step is optional, and it has to come before anyone signs in, because the seed refuses to run on a deployment that has users, tools or loans.
+
+```bash
+npx convex run --env-file .env seed:fill
+```
+
+It adds five fictional neighbors, their tools and a set of loans in different states. Seeding sends no email. Nobody can sign in as these neighbors, so use two accounts of your own to try a loan from both sides.
+
+### 6. Start the app
+
+```bash
 pnpm dev
 ```
+
+| Address | What is there |
+|---|---|
+| http://localhost:3000 | LendLoop |
+| http://localhost:8025 | Mailpit, with every email the workflows send |
+| http://localhost:5678 | n8n editor |
+| http://localhost:6791 | Convex dashboard, which asks for the admin key |
+
+### Make yourself an admin
+
+Sign in once so that your account exists, then run the command below with your email. No function that a browser can call changes a role.
+
+```bash
+npx convex run --env-file .env users:promote '{"email":"you@example.com"}'
+```
+
+### Check the webhook
+
+With the containers running, this script posts signed and unsigned events to n8n and checks that it answers 202 or 401 as it should.
+
+```bash
+node scripts/webhook-check/index.ts
+```
+
+### Rotate the secret Convex signs with
+
+1. In `.env`, move the value of `CONVEX_TO_N8N_SECRET` to `CONVEX_TO_N8N_SECRET_PREVIOUS` and leave the first one blank.
+2. Run `node scripts/setup/index.ts n8n`, `docker compose up -d`, and `node scripts/setup/index.ts convex`, in that order. n8n now accepts both secrets and Convex signs with the new one.
+3. Blank `CONVEX_TO_N8N_SECRET_PREVIOUS`, then run the first two commands again.
+
+n8n can answer 404 for a few seconds while it restarts. Convex tries those events again.
+
+### Export a workflow after changing it
+
+A raw n8n export contains the name and email of the n8n account's owner. Keep only the fields the repository stores, then run the secret scan, which fails on anything else.
+
+```bash
+jq --tab '{id,name,active:false,nodes,connections,settings,pinData,meta,tags}' raw.json > n8n/workflows/<name>.json
+node scripts/secret-scan/index.ts
+```
+
+If you delete the n8n volume, delete the Convex volume too. n8n starts its execution ids again at 1, and Convex uses those ids to match a report to its claim.
+
+## Environment variables
+
+`.env.example` lists every variable, with defaults for the ones that are not secret.
+
+| Variable | Read by | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_CONVEX_URL` | Next.js and the browser | Address of the Convex API |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Next.js and the browser | Clerk publishable key |
+| `CLERK_SECRET_KEY` | Next.js server | Clerk secret key |
+| `CLERK_JWT_ISSUER_DOMAIN` | Convex | The issuer whose tokens Convex accepts |
+| `APP_BASE_URL` | Convex | Base of the links in emails |
+| `N8N_LOAN_EVENTS_WEBHOOK_URL` | Convex | Where Convex posts loan events |
+| `CONVEX_TO_N8N_SECRET` | Convex, and n8n as a credential | Signs requests from Convex to n8n |
+| `N8N_TO_CONVEX_SECRET` | Convex, and n8n as a credential | Signs requests from n8n to Convex |
+| `CONVEX_TO_N8N_SECRET_PREVIOUS` | n8n, as a credential | The old secret, still accepted during a rotation. Usually blank. |
+| `N8N_TO_CONVEX_SECRET_PREVIOUS` | Convex | The old secret, still accepted during a rotation. Usually blank. |
+| `CONVEX_SITE_URL` | n8n | Address of the Convex endpoints n8n calls |
+| `NOTIFICATION_FROM_EMAIL` | n8n | Sender of every email |
+| `OPS_ALERT_EMAIL` | n8n | Who is emailed when a workflow fails |
+| `N8N_ENCRYPTION_KEY_FILE` | n8n | Where the key that encrypts n8n's credentials is mounted |
+| `GENERIC_TIMEZONE` | n8n | Time zone of the reminder schedule. It must equal `COMMUNITY.TIME_ZONE` in `shared/constants.ts`. |
+| `CONVEX_SELF_HOSTED_URL` | Convex CLI | The local backend to deploy to |
+| `CONVEX_SELF_HOSTED_ADMIN_KEY` | Convex CLI | Admin key of that backend |
+
+`node scripts/setup/index.ts convex` copies the Convex variables from `.env` to the deployment. Run it again after changing one of them.
+
+## Security and data minimization
+
+### Access control
+
+- Every function a browser can call goes through a wrapper that checks who is calling. A lint rule rejects functions built without one.
+- Roles are stored in Convex and read in the same transaction as the change they guard, so a role change applies to the next call.
+- Convex takes the acting user from the verified token and never from an argument.
+- Someone who is not part of a loan gets `NOT_FOUND` when they try to change it, whether or not the loan exists.
+- Creating listings and requesting loans are rate limited for each person.
+
+### Automation
+
+- The n8n webhook and the Convex endpoints that n8n calls accept only requests signed with HMAC-SHA256. Each direction has its own secret, and a request more than 300 seconds old is refused.
+- The signing secrets live in Convex environment variables and in n8n credentials. They are absent from the workflow files and from the environment of the n8n containers.
+- The secret scan fails if a workflow file contains a secret or the details of an n8n account.
+- Compose publishes every port on 127.0.0.1 only. In a hosted setup only the n8n `/webhook/*` path should be public.
+
+### Personal data
+
+LendLoop stores a first name, a last initial, an email address and the Clerk user identifier. It collects no phone number, address or photo.
+
+| Data | Anyone | Signed-in neighbor | Other party of an approved loan | Admin |
+|---|---|---|---|---|
+| Tool name, category, on loan or not | yes | yes | yes | yes |
+| Condition and description | no | yes | yes | yes |
+| Lender's first name, last initial and badge | no | yes | yes | yes |
+| Email | no | no | yes | yes |
+
+- A message to n8n holds the recipient's first name and email, the tool's name, the dates and a link. It says nothing about the other person beyond what the email needs.
+- The `notifications` table stores no message text and no address.
+- n8n keeps no data from successful runs and deletes failed runs after 14 days. Email addresses are removed from error text before it reaches Convex.
+- Convex logs a function name, a user id and a result code, and never an email.
+
+## Tests and CI
+
+`.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret. The Playwright test in `e2e/` is not part of that job, because it needs Clerk keys and the full Compose stack.
+
+The project has no remote repository yet, so CI has never run. The tests are written and have never been run, here or anywhere else.
+
+| Command | What it does |
+|---|---|
+| `pnpm typecheck` | Generates the Next.js route types, then checks the project and the Convex functions |
+| `pnpm lint` | Runs ESLint |
+| `pnpm test` | Runs the Vitest suite in one worker |
+| `node scripts/secret-scan/index.ts` | Scans `n8n/workflows/` |
+
+## What changes for production
+
+- Convex runs on Convex Cloud and Next.js on Vercel. n8n runs in queue mode with Postgres, Redis and at least two workers. Staging and production are separate, and CI deploys both.
+- Email goes through a provider's HTTP API with the notification key as the idempotency key. An `unconfirmed` email can then be tried again without a duplicate while the provider remembers the key, which is 24 hours for Resend.
+- The sending domain gets SPF, DKIM and DMARC. Bounces mark an address as undeliverable, and every email has an unsubscribe link and follows the person's notification preferences.
+- Secrets move to a managed store and rotate on a schedule.
+- Clerk webhooks report changed and deleted accounts. A deleted account is anonymized in Convex and its open loans are closed.
+- A retention job deletes old notifications, resolved failures, and removed listings that no loan refers to.
+- Sentry collects errors and Datadog receives the Convex logs. Alerts page someone about `dead` notifications, a missed reminder run and spikes in errors.
+- A web application firewall and rate limiting sit in front of Next.js, and the limits for each person in Convex get stricter.
+- Convex exports run on a schedule, and restoring one is practiced.
+- Availability moves to a maintained index once the board outgrows about 5,000 listings. A second neighborhood would also need its own time zone.
+
+## Not verified
+
+- No test has been run, and neither has the CI workflow.
+- The production build has not been run.
+- The full path from a browser to an email has not been run in one piece. The parts were run separately: the loan rules against a local Convex, and the workflows against a self-hosted Convex with seeded users.
+- The containers were run with Colima on an Apple silicon Mac. Linux and Docker Desktop were not tried.
+- Email was sent to Mailpit only, never through a real provider.
+- The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
+- The pages were checked in Chromium only, and no screen reader was used.
