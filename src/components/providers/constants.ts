@@ -1,5 +1,6 @@
 import type { ClerkProvider } from "@clerk/nextjs";
 import type { ComponentProps } from "react";
+import { NAVIGATION } from "@/components/ui/constants";
 
 /**
  * Keyboard focus for everything inside a Clerk box, drawn like the page's own focus ring.
@@ -93,6 +94,13 @@ export const CLERK_APPEARANCE = {
 		/** Menu that opens from the account button. */
 		userButtonPopoverCard: `rounded-panel border border-rule shadow-none ${CLERK_FOCUS.WITHIN}`,
 
+		/**
+		 * Picture of the signed-in person. The account menu sets `--initial` for a person without a
+		 * photo, and where it is not set nothing is drawn over the photo.
+		 */
+		avatarBox:
+			"flex items-center justify-center rounded-full border border-ink bg-surface font-mono text-data text-ink before:content-(--initial)",
+
 		/** Account button, which sits outside any Clerk box. */
 		userButtonTrigger:
 			"shadow-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink",
@@ -119,3 +127,17 @@ export const CLERK_APPEARANCE = {
 		otpCodeFieldInput: "rounded-panel border border-ink/55 bg-surface text-ink shadow-none",
 	},
 } as const satisfies ComponentProps<typeof ClerkProvider>["appearance"];
+
+/**
+ * Clerk's own words, changed where they would show the name of the Clerk instance.
+ */
+export const CLERK_LOCALIZATION = {
+	/** Sign-in. */
+	signIn: {
+		/** The first screen, whether it signs in only or also signs up. */
+		start: {
+			title: `Sign in to ${NAVIGATION.WORDMARK}`,
+			titleCombined: `Continue to ${NAVIGATION.WORDMARK}`,
+		},
+	},
+} as const satisfies ComponentProps<typeof ClerkProvider>["localization"];

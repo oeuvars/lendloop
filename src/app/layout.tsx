@@ -18,7 +18,7 @@ const splineSansMono = Spline_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "LendLoop: borrow tools from your neighbors",
+	title: { default: "LendLoop: borrow tools from your neighbors", template: "%s | LendLoop" },
 	description: "Borrow what you need. Lend what you don’t. A tool-lending board for your neighborhood.",
 };
 
