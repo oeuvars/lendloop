@@ -1,0 +1,61 @@
+{
+ "source": "default Are.na set and a flower-logo channel; no references from the person",
+ "range": {
+  "separation": {
+   "p10": 0.9622569264151392,
+   "median": 0.9902400752324958,
+   "p90": 0.9961900319810808
+  },
+  "ink_colours": {
+   "p10": 1,
+   "median": 1,
+   "p90": 3
+  },
+  "aspect": {
+   "p10": 0.699,
+   "median": 1.0,
+   "p90": 1.865
+  },
+  "coverage": {
+   "p10": 0.1943,
+   "median": 0.3884,
+   "p90": 0.6416
+  },
+  "solidity": {
+   "p10": 0.2461,
+   "median": 0.493,
+   "p90": 0.713
+  },
+  "stroke": {
+   "p10": 14.9,
+   "median": 58.1,
+   "p90": 158.8
+  },
+  "stroke_contrast": {
+   "p10": 1.74,
+   "median": 4.46,
+   "p90": 12.73
+  },
+  "components": {
+   "p10": 1,
+   "median": 4,
+   "p90": 26
+  },
+  "counters": {
+   "p10": 0,
+   "median": 3,
+   "p90": 13
+  },
+  "compactness": {
+   "p10": 7.73,
+   "median": 26.12,
+   "p90": 105.3
+  },
+  "corners": {
+   "p10": 21,
+   "median": 59,
+   "p90": 252
+  }
+ },
+ "lean": "heavy strokes, few pieces, open counters, so the mark holds at 16 px"
+}

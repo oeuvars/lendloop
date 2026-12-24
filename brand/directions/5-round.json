@@ -1,0 +1,39 @@
+{
+ "name": "LendLoop",
+ "title": "Round trip",
+ "idea": "The stem leaves the flower, goes all the way round, and comes home.",
+ "grid": 48,
+ "mark": [
+  {
+   "shape": "trace",
+   "file": "../own/round.svg",
+   "x": 0,
+   "y": 0,
+   "size": 48
+  },
+  {
+   "shape": "trace",
+   "file": "../own/head.svg",
+   "x": 4.2,
+   "y": 9.762,
+   "size": 39.6
+  }
+ ],
+ "wordmark": {
+  "text": "lendloop",
+  "font": "Bagel Fat One",
+  "weight": 400,
+  "tracking": 0
+ },
+ "lockup": {
+  "mark_scale": 1.8,
+  "gap": 0.6
+ },
+ "palette": {
+  "ink": "#5a1238",
+  "paper": "#fff8fa",
+  "accent": "#c93a76",
+  "neutral": "#bb98a8",
+  "tint": "#ffe0ec"
+ }
+}

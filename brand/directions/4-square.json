@@ -1,0 +1,46 @@
+{
+ "name": "LendLoop",
+ "title": "Four neighbours",
+ "idea": "Four tulips planted round one spot, like four houses sharing a shed.",
+ "grid": 48,
+ "mark": [
+  {
+   "shape": "trace",
+   "file": "../own/head.svg",
+   "x": 5.4,
+   "y": -0.663,
+   "size": 37.2,
+   "repeat": {
+    "count": 4,
+    "rotate": 90,
+    "about": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "shape": "circle",
+   "cx": 24,
+   "cy": 24,
+   "r": 3.5
+  }
+ ],
+ "wordmark": {
+  "text": "LendLoop",
+  "font": "Syne",
+  "weight": 800,
+  "tracking": 0
+ },
+ "lockup": {
+  "mark_scale": 1.8,
+  "gap": 0.6
+ },
+ "palette": {
+  "ink": "#2b1a3a",
+  "paper": "#faf7fb",
+  "accent": "#b53a78",
+  "neutral": "#a497ae",
+  "tint": "#f1def0"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "name": "LendLoop",
+ "title": "Tulip in the L",
+ "idea": "A heavy L makes a corner, and the tulip grows in the space it holds.",
+ "grid": 48,
+ "mark": [
+  {
+   "shape": "rect",
+   "x": 4,
+   "y": 7,
+   "w": 10,
+   "h": 40
+  },
+  {
+   "shape": "rect",
+   "x": 4,
+   "y": 37,
+   "w": 40,
+   "h": 10
+  },
+  {
+   "shape": "trace",
+   "file": "../own/head.svg",
+   "x": 2.2,
+   "y": -0.8,
+   "size": 57.6
+  },
+  {
+   "shape": "rect",
+   "x": 28.5,
+   "y": 26,
+   "w": 5,
+   "h": 12
+  }
+ ],
+ "wordmark": {
+  "text": "LendLoop",
+  "font": "Unbounded",
+  "weight": 700,
+  "tracking": -30
+ },
+ "lockup": {
+  "mark_scale": 1.8,
+  "gap": 0.6
+ },
+ "palette": {
+  "ink": "#301423",
+  "paper": "#faf6f4",
+  "accent": "#b8326b",
+  "neutral": "#a4929a",
+  "tint": "#f3dfe4"
+ }
+}
