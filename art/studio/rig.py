@@ -1,0 +1,155 @@
+"""World and softboxes."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from math import cos, radians, sin
+
+import bpy
+from mathutils import Vector
+
+from node_graph import NodeGraph
+
+from .constants import PANELS, WORLD
+from .types import Panel
+
+
+class Rig:
+	"""Places the lights around a target and colours the surroundings."""
+
+	def light(
+		self,
+		target: Vector,
+		*,
+		azimuth_deg: float,
+		backdrop: tuple[float, float, float] | None,
+		gains: tuple[tuple[str, float], ...] = (),
+	) -> None:
+		factors = dict(gains)
+		unknown = factors.keys() - {panel.name for panel in PANELS}
+		if unknown:
+			raise ValueError(f"No panel named {', '.join(sorted(unknown))}")
+		self._world(backdrop)
+		for panel in PANELS:
+			if panel.on_request and panel.name not in factors:
+				continue
+			radiance = panel.radiance * factors.get(panel.name, 1.0)
+			self._panel(replace(panel, radiance=radiance), target, azimuth_deg)
+
+	def _panel(self, panel: Panel, target: Vector, rig_azimuth_deg: float) -> None:
+		azimuth = radians(rig_azimuth_deg + panel.azimuth_deg)
+		elevation = radians(panel.elevation_deg)
+		outward = Vector((-sin(azimuth) * cos(elevation), -cos(azimuth) * cos(elevation), sin(elevation)))
+
+		x, y = panel.width / 2, panel.height / 2
+		mesh = bpy.data.meshes.new(panel.name)
+		mesh.from_pydata([(-x, -y, 0.0), (x, -y, 0.0), (x, y, 0.0), (-x, y, 0.0)], [], [(0, 1, 2, 3)])
+		mesh.materials.append(self._emitter(panel))
+		softbox = bpy.data.objects.new(panel.name, mesh)
+		softbox.location = target + outward * panel.distance
+		softbox.rotation_euler = (-outward).to_track_quat("Z", "Y").to_euler()
+		softbox.visible_camera = False
+		softbox.visible_shadow = False
+		bpy.context.scene.collection.objects.link(softbox)
+
+	def _emitter(self, panel: Panel) -> bpy.types.Material:
+		"""Emission with a gradient up the panel and soft edges."""
+		material = bpy.data.materials.new(panel.name)
+		if material.node_tree is None:
+			material.use_nodes = True
+		graph = NodeGraph(material.node_tree)
+		coordinates = graph.node("ShaderNodeTexCoord")
+		axes = graph.node("ShaderNodeSeparateXYZ", {"Vector": graph.output(coordinates, "Object")})
+
+		def edge(axis: str, half: float) -> bpy.types.NodeSocket:
+			distance = graph.node("ShaderNodeMath", {0: graph.output(axes, axis)}, operation="ABSOLUTE")
+			fade = graph.node(
+				"ShaderNodeMapRange",
+				{
+					"Value": graph.output(distance, "Value"),
+					"From Min": half * (1.0 - panel.feather),
+					"From Max": half,
+					"To Min": 1.0,
+					"To Max": 0.0,
+				},
+				interpolation_type="SMOOTHSTEP",
+			)
+			return graph.output(fade, "Result")
+
+		tilt = radians(panel.gradient_deg)
+		across = graph.node(
+			"ShaderNodeMath", {0: graph.output(axes, "X"), 1: sin(tilt)}, operation="MULTIPLY"
+		)
+		along = graph.node(
+			"ShaderNodeMath",
+			{0: graph.output(axes, "Y"), 1: cos(tilt), 2: graph.output(across, "Value")},
+			operation="MULTIPLY_ADD",
+		)
+		reach = abs(panel.width / 2 * sin(tilt)) + abs(panel.height / 2 * cos(tilt))
+		gradient = graph.node(
+			"ShaderNodeMapRange",
+			{
+				"Value": graph.output(along, "Value"),
+				"From Min": -reach,
+				"From Max": reach,
+				"To Min": 1.0 if panel.inverted else panel.falloff,
+				"To Max": panel.falloff if panel.inverted else 1.0,
+			},
+		)
+		edges = graph.node(
+			"ShaderNodeMath",
+			{0: edge("X", panel.width / 2), 1: edge("Y", panel.height / 2)},
+			operation="MULTIPLY",
+		)
+		shaped = graph.node(
+			"ShaderNodeMath",
+			{0: graph.output(edges, "Value"), 1: graph.output(gradient, "Result")},
+			operation="MULTIPLY",
+		)
+		strength = graph.node(
+			"ShaderNodeMath",
+			{0: graph.output(shaped, "Value"), 1: panel.radiance},
+			operation="MULTIPLY",
+		)
+		emission = graph.node(
+			"ShaderNodeEmission",
+			{"Color": (0.965, 0.980, 1.0, 1.0), "Strength": graph.output(strength, "Value")},
+		)
+		graph.node("ShaderNodeOutputMaterial", {"Surface": graph.output(emission, "Emission")})
+		return material
+
+	def _world(self, backdrop: tuple[float, float, float] | None) -> None:
+		world = bpy.data.worlds.new("studio")
+		bpy.context.scene.world = world
+		if world.node_tree is None:
+			world.use_nodes = True
+		graph = NodeGraph(world.node_tree)
+		coordinates = graph.node("ShaderNodeTexCoord")
+		axes = graph.node("ShaderNodeSeparateXYZ", {"Vector": graph.output(coordinates, "Generated")})
+		height = graph.node(
+			"ShaderNodeMapRange",
+			{"Value": graph.output(axes, "Z"), "From Min": -1.0, "From Max": 1.0, "To Min": 0.0, "To Max": 1.0},
+		)
+		ramp = graph.node("ShaderNodeValToRGB", {"Factor": graph.output(height, "Result")})
+		elements = ramp.color_ramp.elements
+		while len(elements) < len(WORLD.stops):
+			elements.new(1.0)
+		for element, (position, color) in zip(elements, WORLD.stops):
+			element.position = position
+			element.color = (*color, 1.0)
+		sweep = graph.node(
+			"ShaderNodeBackground",
+			{"Color": graph.output(ramp, "Color"), "Strength": WORLD.strength},
+		)
+		surface = graph.output(sweep, "Background")
+
+		if backdrop is not None:
+			# The camera sees a flat backdrop while reflections still see the sweep.
+			plain = graph.node("ShaderNodeBackground", {"Color": (*backdrop, 1.0), "Strength": 1.0})
+			path = graph.node("ShaderNodeLightPath")
+			mix = graph.node(
+				"ShaderNodeMixShader",
+				{0: graph.output(path, "Is Camera Ray"), 1: surface, 2: graph.output(plain, "Background")},
+			)
+			surface = graph.output(mix, "Shader")
+		graph.node("ShaderNodeOutputWorld", {"Surface": surface})

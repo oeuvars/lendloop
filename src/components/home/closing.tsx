@@ -1,0 +1,46 @@
+import { classNames } from "@/components/ui/class-names";
+import { VoltLabel } from "@/components/ui/volt-label";
+import { LOAN_POLICY } from "../../../shared/constants";
+import { PAGE_LAYOUT, RENDERS } from "./constants";
+import { RenderImage } from "./render-image";
+import { SignInButton } from "./sign-in-button";
+
+/** What happens after sign-in, with the socket set cropped by the bottom of the page. */
+export function Closing() {
+	return (
+		<section
+			aria-labelledby="closing-title"
+			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "items-start overflow-clip")}
+		>
+			<div className="col-span-4 md:col-span-6 md:row-start-1">
+				<h2 id="closing-title" className="text-display-2">
+					Ask for a tool <br />
+					or list your own
+				</h2>
+				<p className="mt-6 max-w-[40ch] text-small">
+					To borrow, pick your dates and send the owner a request. To lend, list a tool and approve or decline each request for it.
+				</p>
+			</div>
+
+			<div className="col-span-4 mt-10 md:col-span-4 md:col-start-9 md:row-start-1 md:mt-0 lg:col-span-3 lg:col-start-10">
+				<p className="text-display-2">
+					<VoltLabel unit="days" className="whitespace-nowrap">
+						Up to {LOAN_POLICY.MAX_RANGE_DAYS}
+					</VoltLabel>
+				</p>
+				<div className="mt-6">
+					<SignInButton />
+				</div>
+			</div>
+
+			<div className="col-span-4 -mx-[15%] mt-10 -mb-[9%] aspect-[5/3] md:col-span-9 md:col-start-4 md:row-start-2 md:mx-0 md:mt-8 md:-mb-[5%]">
+				<RenderImage
+					render={RENDERS.SOCKET_SET}
+					sizes="(min-width: 768px) 70vw, 130vw"
+					loading="lazy"
+					className="size-full"
+				/>
+			</div>
+		</section>
+	);
+}

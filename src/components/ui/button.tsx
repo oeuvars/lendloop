@@ -1,0 +1,75 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
+import type { ComponentProps } from "react";
+import { classNames } from "./class-names";
+import { ArrowUpRightGlyph } from "./glyphs";
+
+/** The button's classes, for elements that have to look like a button without being one. */
+export const buttonVariants = cva(
+	// The transparent border keeps every variant the same size as the outlined ones.
+	"relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
+	{
+		variants: {
+			variant: {
+				primary: "bg-action text-on-action hover:opacity-85",
+				secondary: "border-ink text-ink hover:bg-surface-raised",
+				destructive: "border-signal text-signal hover:bg-surface-raised",
+				"destructive-solid": "bg-signal-fill text-on-signal hover:opacity-85",
+				quiet: "text-ink underline decoration-transparent underline-offset-4 hover:decoration-current pointer-coarse:min-w-11",
+			},
+			size: {
+				medium: "min-h-11 py-2 text-data leading-[1.3]",
+				// 32px to look at, 44px to touch.
+				small: "min-h-8 py-1 text-data-small leading-[1.3] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px]",
+			},
+		},
+		compoundVariants: [
+			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "medium", className: "px-6" },
+			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "small", className: "px-4" },
+		],
+		defaultVariants: {
+			variant: "primary",
+			size: "medium",
+		},
+	},
+);
+
+/**
+ * A pill button. `isPending` dims and pulses it without changing its size, and drops its
+ * press handler while keeping focus on it. With `asChild`, the child element is the button.
+ */
+export function Button({
+	className,
+	variant,
+	size,
+	asChild = false,
+	hasArrow = false,
+	isPending = false,
+	children,
+	...props
+}: ComponentProps<"button"> &
+	VariantProps<typeof buttonVariants> & {
+		asChild?: boolean;
+		hasArrow?: boolean;
+		isPending?: boolean;
+	}) {
+	const Component = asChild ? Slot.Root : "button";
+
+	return (
+		<Component
+			data-slot="button"
+			className={classNames(buttonVariants({ variant, size }), className)}
+			{...props}
+			{...(isPending && {
+				"aria-busy": true,
+				"aria-disabled": true,
+				onClick: undefined,
+				// Stops a second submit without `disabled`, which would drop focus.
+				type: asChild ? undefined : "button",
+			})}
+		>
+			<Slot.Slottable>{children}</Slot.Slottable>
+			{hasArrow && <ArrowUpRightGlyph className={size === "small" ? "size-3" : "size-3.5"} />}
+		</Component>
+	);
+}

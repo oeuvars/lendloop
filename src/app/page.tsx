@@ -1,30 +1,23 @@
-import Link from "next/link";
-import { MeadowScene } from "@/components/home/meadow-scene";
-import { PetalLink } from "@/components/home/petal-link";
-import { ToolBed } from "@/components/home/tool-bed";
-import { SAMPLE_CATALOG } from "@/lib/catalog/constants";
+import { Closing } from "@/components/home/closing";
+import { FreeToday } from "@/components/home/free-today";
+import { HomeHeader } from "@/components/home/home-header";
+import { ListedToolsProvider } from "@/components/home/listed-tools";
+import { LoanSteps } from "@/components/home/loan-steps";
+import { Opening } from "@/components/home/opening";
+import { catalog } from "@/lib/catalog";
 
-export default function HomePage() {
+export default async function HomePage() {
+	const preloaded = await catalog.listedTools();
+
 	return (
-		<>
-			<header className="site-header">
-				<Link href="/">LendLoop</Link>
-				<Link href="/sign-in">Sign in</Link>
-			</header>
-			<main>
-				<MeadowScene mood="departing">
-					<h1>
-						<span>Borrow what you need.</span> <span>Lend what you don&rsquo;t.</span>
-					</h1>
-					<PetalLink href="/sign-in">Sign in to lend or borrow</PetalLink>
-				</MeadowScene>
-				<ToolBed categories={SAMPLE_CATALOG.CATEGORIES} />
-				<MeadowScene mood="returning">
-					<h2>What you lend comes back</h2>
-					<p>Pick the dates, and we remind the borrower until your tool is home.</p>
-					<PetalLink href="/sign-in">Sign in to lend or borrow</PetalLink>
-				</MeadowScene>
+		<ListedToolsProvider preloaded={preloaded}>
+			<HomeHeader />
+			<main className="overflow-x-clip">
+				<Opening />
+				<FreeToday />
+				<LoanSteps />
+				<Closing />
 			</main>
-		</>
+		</ListedToolsProvider>
 	);
 }

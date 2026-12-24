@@ -1,286 +1,223 @@
 @import "tailwindcss";
 
+/* Only the system's own colors, radius, and no shadows. */
+@theme {
+	--color-*: initial;
+	--radius-*: initial;
+	--shadow-*: initial;
+	--inset-shadow-*: initial;
+	--drop-shadow-*: initial;
+	--text-shadow-*: initial;
+	--font-serif: initial;
+
+	/* Volt blocks, fields, and panels. Buttons are `rounded-full`, the rest is square. */
+	--radius-panel: 0.25rem;
+
+	--font-sans: var(--font-special-gothic), Arial, sans-serif;
+	--font-mono: var(--font-spline-sans-mono), ui-monospace, monospace;
+}
+
+/* Inline, so each utility reads the variable of the nearest theme scope. */
 @theme inline {
-	--color-paper: #faf8f7;
-	--color-ink: #4b2036;
-	--color-ink-soft: #76506a;
-	--color-tulip: #b8326b;
-	--font-sans: var(--font-cormorant), serif;
+	--color-ground: var(--ground);
+	--color-ground-deep: var(--ground-deep);
+	--color-surface: var(--surface);
+	--color-surface-raised: var(--surface-raised);
+	--color-ink: var(--ink);
+	--color-ink-muted: var(--ink-muted);
+	--color-rule: var(--rule);
+	--color-volt: var(--volt);
+	--color-on-volt: var(--on-volt);
+	--color-action: var(--action);
+	--color-on-action: var(--on-action);
+	--color-signal: var(--signal);
+	--color-signal-fill: var(--signal-fill);
+	--color-on-signal: var(--on-signal);
+	--color-scrim: var(--scrim);
+}
+
+/* Scroll-driven motion: scripting on, motion allowed, and a viewport tall enough to hold a stage. */
+@custom-variant turning {
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 40rem) {
+		@slot;
+	}
 }
 
 @layer base {
+	/* A `system` scope starts light and turns dark in the media query below. */
+	:root,
+	[data-theme="light"],
+	[data-theme="system"] {
+		color-scheme: light;
+		--ground: #e6e8eb;
+		--ground-deep: #c9ced5;
+		--surface: #f0f2f4;
+		--surface-raised: #fafbfc;
+		--ink: #000000;
+		--ink-muted: #4d5158;
+		--rule: rgb(0 0 0 / 0.18);
+		--volt: #dffd0a;
+		--on-volt: #000000;
+		--action: #000000;
+		--on-action: #ffffff;
+		--signal: #b3121d;
+		--signal-fill: #b3121d;
+		--on-signal: #ffffff;
+		--scrim: rgb(0 0 0 / 0.4);
+	}
+
+	/* The `:has` selectors carry a page-level scope to the canvas, scrollbar, and overscroll. */
+	[data-theme="dark"],
+	:root:has(> body > [data-theme="dark"]) {
+		color-scheme: dark;
+		--ground: #101215;
+		--ground-deep: #0a0b0d;
+		--surface: #1a1d21;
+		--surface-raised: #25292e;
+		--ink: #eceef1;
+		--ink-muted: #9ea4ad;
+		--rule: rgb(255 255 255 / 0.16);
+		--volt: #dffd0a;
+		--on-volt: #000000;
+		--action: #eceef1;
+		--on-action: #000000;
+		--signal: #ff7a70;
+		--signal-fill: #b3121d;
+		--on-signal: #ffffff;
+		--scrim: rgb(0 0 0 / 0.6);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		[data-theme="system"],
+		:root:has(> body > [data-theme="system"]) {
+			color-scheme: dark;
+			--ground: #101215;
+			--ground-deep: #0a0b0d;
+			--surface: #1a1d21;
+			--surface-raised: #25292e;
+			--ink: #eceef1;
+			--ink-muted: #9ea4ad;
+			--rule: rgb(255 255 255 / 0.16);
+			--volt: #dffd0a;
+			--on-volt: #000000;
+			--action: #eceef1;
+			--on-action: #000000;
+			--signal: #ff7a70;
+			--signal-fill: #b3121d;
+			--on-signal: #ffffff;
+			--scrim: rgb(0 0 0 / 0.6);
+		}
+	}
+
+	*,
+	::before,
+	::after,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--rule);
+	}
+
+	/* The canvas color. It keeps the gradient on `body` from propagating and repeating. */
+	html {
+		background-color: var(--ground);
+	}
+
+	/* One slow shift down the whole document. */
 	body {
-		background: var(--color-paper);
-		color: var(--color-ink);
-		font-family: var(--font-sans);
-		font-weight: 500;
+		display: flow-root;
+		min-height: 100dvh;
+		background-image: linear-gradient(var(--ground), var(--ground-deep));
+		color: var(--ink);
 		-webkit-font-smoothing: antialiased;
 	}
 
+	/* The canvas shows only on overscroll, so it follows the scroll to match whichever end is showing. */
+	@supports (animation-timeline: scroll()) {
+		html {
+			animation-name: canvas-follows-scroll;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: scroll(root);
+		}
+	}
+
 	:focus-visible {
-		outline: 2px solid var(--color-tulip);
-		outline-offset: 4px;
-		border-radius: 4px;
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background-color: var(--volt);
+		color: var(--on-volt);
 	}
 }
 
-@layer components {
-	.site-header {
-		position: fixed;
-		inset: 0 0 auto;
-		z-index: 10;
-		display: flex;
-		justify-content: space-between;
-		padding: 1.5rem clamp(1.25rem, 2.5vw, 2rem);
-		font-size: 1.4375rem;
-		font-weight: 600;
-		line-height: 1.2;
+@keyframes canvas-follows-scroll {
+	from {
+		background-color: var(--ground);
 	}
 
-	.site-header a {
-		padding-block: 0.25rem;
-	}
-
-	.meadow {
-		height: 200svh;
-	}
-
-	.meadow-stage {
-		position: sticky;
-		top: 0;
-		height: 100svh;
-		overflow: hidden;
-		background: linear-gradient(#f2f3ea, #fefdfb 30%, #fbf8ea);
-	}
-
-	/* Out of the flow, so the canvas can never size the box that sizes it. */
-	.meadow-canvas,
-	.meadow-copy {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-	}
-
-	.meadow-copy {
-		z-index: 1;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 20svh 1.25rem 0;
-		text-align: center;
-	}
-
-	.meadow[data-mood="departing"] .meadow-copy {
-		opacity: calc(1 - var(--progress, 0) * 2.4);
-		transform: translateY(calc(var(--progress, 0) * -30svh));
-	}
-
-	/* The closing words wait until the flying petals have passed. */
-	.meadow[data-mood="returning"] .meadow-copy {
-		opacity: calc((var(--progress, 1) - 0.55) * 4);
-	}
-
-	.meadow-copy h1,
-	.meadow-copy h2,
-	.tool-bed h2 {
-		font-size: clamp(2.4rem, 1.3rem + 4.5vw, 5.75rem);
-		font-weight: 400;
-		line-height: 0.98;
-		letter-spacing: -0.02em;
-		text-wrap: balance;
-	}
-
-	.meadow-copy h1 span {
-		display: block;
-	}
-
-	.meadow-copy p {
-		max-width: 27rem;
-		margin-top: 1rem;
-		color: var(--color-ink-soft);
-		font-size: 1.5rem;
-		line-height: 1.25;
-		text-wrap: balance;
-	}
-
-	/* A tulip petal lying on its side. */
-	.petal-link {
-		position: relative;
-		display: grid;
-		place-items: center;
-		width: min(100%, 23.5rem);
-		aspect-ratio: 344 / 96;
-		margin-top: 1.25rem;
-		padding: 0 2.5rem 0.25rem 1.75rem;
-		color: #521030;
-		font-size: 1.625rem;
-		font-weight: 600;
-		line-height: 1;
-	}
-
-	.petal-link svg {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		filter: drop-shadow(0 10px 12px rgb(190 90 130 / 0.28));
-		transform: rotate(-2deg);
-		transform-origin: 4% 60%;
-		transition:
-			transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-			filter 420ms ease-out;
-	}
-
-	.petal-link:hover svg {
-		filter: drop-shadow(0 18px 18px rgb(190 90 130 / 0.3));
-		transform: rotate(-5deg) scale(1.03);
-	}
-
-	.petal-link:active svg {
-		transform: rotate(-1deg) scale(0.98);
-	}
-
-	.petal-link:focus-visible {
-		border-radius: 999px;
-	}
-
-	.petal-link span {
-		position: relative;
-		white-space: nowrap;
-	}
-
-	/* The list overlaps the meadow that empties before it and the one that fills after it. */
-	.tool-bed {
-		position: relative;
-		z-index: 11;
-		overflow: hidden;
-		margin-block: -72svh -55svh;
-		padding: clamp(5rem, 14svh, 9rem) 1.25rem clamp(6rem, 16svh, 10rem);
-		background: linear-gradient(
-			transparent,
-			var(--color-paper) 32svh calc(100% - 16svh),
-			transparent
-		);
-		text-align: center;
-	}
-
-	.tool-bed > p {
-		max-width: 30rem;
-		margin: 1rem auto 0;
-		color: var(--color-ink-soft);
-		font-size: 1.5rem;
-		line-height: 1.25;
-		text-wrap: balance;
-	}
-
-	.tool-bed[data-without-flowers] {
-		--stem-space: 0rem;
-	}
-
-	.tool-bed[data-without-flowers] > :is(canvas, p),
-	.tool-bed[data-without-flowers] ul::before {
-		display: none;
-	}
-
-	.tool-bed-canvas {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		pointer-events: none;
-	}
-
-	.tool-groups {
-		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 2.5rem 2.75rem;
-		max-width: 80rem;
-		margin: 1rem auto 0;
-	}
-
-	.tool-group {
-		display: flex;
-		flex-direction: column-reverse;
-	}
-
-	.tool-group h3 {
-		margin-top: 1.25rem;
-		color: var(--color-tulip);
-		font-size: 2.125rem;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.01em;
-	}
-
-	.tool-group ul {
-		position: relative;
-		display: flex;
-		justify-content: center;
-		/* Keeps the ground level when a neighbouring group has longer names. */
-		margin-bottom: auto;
-	}
-
-	/* Mist over the roots, so the turf fades into the page. */
-	.tool-group ul::before {
-		position: absolute;
-		inset: calc(var(--stem-space) - 1.75rem) -4rem auto;
-		height: 2.75rem;
-		background: linear-gradient(transparent, var(--color-paper) 70%);
-		content: "";
-	}
-
-	.tool-group li {
-		position: relative;
-		width: min(6.25rem, calc((100vw - 1.5rem) / 4));
-		padding-top: calc(var(--stem-space) + 0.75rem);
-		font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.1875rem);
-		font-weight: 600;
-		line-height: 1.05;
-		/* One word per line, so neighbouring names never touch. */
-		word-spacing: 100vw;
-	}
-
-	.tool-group li[data-on-loan] {
-		color: var(--color-ink-soft);
-		font-weight: 500;
-	}
-
-	.tool-group small {
-		display: block;
-		margin-top: 0.2rem;
-		font-size: 1.0625rem;
-		word-spacing: normal;
+	to {
+		background-color: var(--ground-deep);
 	}
 }
 
-:root {
-	/* Room above each name for its tulip. */
-	--stem-space: clamp(17.5rem, 16rem + 3vw, 18.5rem);
+@utility text-display-1 {
+	font-size: clamp(2.75rem, 1.35rem + 5.2vw, 6rem);
+	font-stretch: 106%;
+	line-height: 1;
+	letter-spacing: -0.045em;
 }
 
-@media (orientation: portrait) {
-	.meadow-copy {
-		padding-top: 15svh;
-	}
+@utility text-display-2 {
+	font-size: clamp(2.25rem, 1.5rem + 2.9vw, 4rem);
+	font-stretch: 106%;
+	line-height: 1;
+	letter-spacing: -0.045em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.meadow {
-		height: 100svh;
-	}
+@utility text-title {
+	font-size: 1.75rem;
+	font-stretch: 106%;
+	line-height: 1.1;
+	letter-spacing: -0.035em;
+}
 
-	.meadow[data-mood] .meadow-copy {
-		opacity: 1;
-		transform: none;
-	}
+@utility text-heading {
+	font-size: 1.25rem;
+	font-stretch: 100%;
+	line-height: 1.25;
+	letter-spacing: -0.015em;
+}
 
-	/* A still meadow never empties, so the list stands clear of both. */
-	.tool-bed {
-		margin-block: 0;
-		background: var(--color-paper);
-	}
+@utility text-body {
+	font-size: 1rem;
+	font-stretch: 100%;
+	line-height: 1.5;
+	letter-spacing: 0;
+}
+
+@utility text-small {
+	font-size: 0.875rem;
+	font-stretch: 100%;
+	line-height: 1.5;
+	letter-spacing: 0;
+}
+
+@utility text-data {
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-stretch: 100%;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+@utility text-data-small {
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	font-stretch: 100%;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
 }

@@ -1,13 +1,5 @@
-/** A group of tools as the public page shows it: no owner or borrower details. */
-export interface ToolCategory {
-	slug: string;
-	name: string;
-	tools: ListedTool[];
-}
+import type { Preloaded } from "convex/react";
+import type { api } from "../../../convex/_generated/api";
 
-/** A tool as the public page shows it, without its owner or borrower. */
-export interface ListedTool {
-	name: string;
-	/** True while a neighbor has it. */
-	isOnLoan: boolean;
-}
+/** The public list as the server read it, ready for a client subscription. */
+export type PreloadedCatalog = Preloaded<typeof api.catalog.listed>;
