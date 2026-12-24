@@ -677,6 +677,9 @@ Conventions:
 | `CONVEX_TO_N8N_SECRET` | Convex, and an n8n Crypto credential | Signs dispatches, verified in n8n |
 | `N8N_TO_CONVEX_SECRET` | Convex, and an n8n Crypto credential | Signs n8n calls, verified in Convex |
 | `CONVEX_SITE_URL` | n8n | Base URL of the Convex HTTP actions |
+| `CONVEX_TO_N8N_SECRET_PREVIOUS` | A second, verify-only n8n Crypto credential. Optional. | The retiring dispatch secret, accepted by n8n during a rotation |
+| `N8N_TO_CONVEX_SECRET_PREVIOUS` | Convex. Optional. | The retiring n8n secret, accepted by Convex during a rotation |
+| `NOTIFICATION_FROM_EMAIL` | n8n | Sender address of every notification |
 | `OPS_ALERT_EMAIL` | n8n | Recipient of error workflow emails |
 | `N8N_ENCRYPTION_KEY_FILE` | n8n | Path to the file holding the key that encrypts stored credentials |
 | `CONVEX_SELF_HOSTED_URL`, `CONVEX_SELF_HOSTED_ADMIN_KEY` | Convex CLI, local profile | Point the CLI at the self-hosted backend |
