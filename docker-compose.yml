@@ -1,0 +1,125 @@
+# The local profile of SYSTEM_DESIGN.md sections 11 and 14.
+# Before the first start: `cp .env.example .env`, then `node scripts/setup/index.ts n8n`.
+# Compose reads `.env` only to fill the `${...}` references below. No service receives
+# the file, and no signing secret is passed to any service.
+# Every published port is bound to 127.0.0.1.
+name: lendloop
+
+x-n8n: &n8n
+  image: n8nio/n8n:2.50.20@sha256:3c9a1d50887db9e6b4ba90cc68528c92ec0bf13527be0ad9ef3220434e456899
+  environment:
+    # Settings the design depends on (section 8).
+    # NODE_FUNCTION_ALLOW_BUILTIN is deliberately left unset: no workflow imports a module.
+    N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+    N8N_ENCRYPTION_KEY_FILE: ${N8N_ENCRYPTION_KEY_FILE:-/run/lendloop/encryption-key}
+    EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+    EXECUTIONS_DATA_SAVE_ON_ERROR: all
+    EXECUTIONS_DATA_PRUNE: "true"
+    EXECUTIONS_DATA_MAX_AGE: "336"
+    # The schedule runs on community time.
+    GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Asia/Kolkata}
+    TZ: ${GENERIC_TIMEZONE:-Asia/Kolkata}
+    # Read by the workflows.
+    CONVEX_SITE_URL: ${CONVEX_SITE_URL:-http://backend:3211}
+    OPS_ALERT_EMAIL: ${OPS_ALERT_EMAIL:-ops@lendloop.example}
+    NOTIFICATION_FROM_EMAIL: ${NOTIFICATION_FROM_EMAIL:-notifications@lendloop.example}
+    # The local editor is plain http, so the browser would drop a secure cookie.
+    N8N_SECURE_COOKIE: "false"
+    # No telemetry, version checks, templates or setup survey.
+    N8N_DIAGNOSTICS_ENABLED: "false"
+    N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+    N8N_VERSION_NOTIFICATIONS_WHATS_NEW_ENABLED: "false"
+    N8N_TEMPLATES_ENABLED: "false"
+    N8N_PERSONALIZATION_ENABLED: "false"
+  volumes:
+    - &n8n-data n8n-data:/home/node/.n8n
+    # Single files are mounted, not the 0700 credentials folder, which the container
+    # user (uid 1000) cannot enter on Linux when someone else owns it.
+    # A missing file is an error, never an empty directory created in its place.
+    - &encryption-key
+      type: bind
+      source: ./n8n/credentials/encryption-key
+      target: ${N8N_ENCRYPTION_KEY_FILE:-/run/lendloop/encryption-key}
+      read_only: true
+      bind:
+        create_host_path: false
+
+services:
+  backend:
+    image: ghcr.io/convex/convex-backend:5f0a237d210ac0fe5e855de736ed9e07bf958106@sha256:35333d244a4582edd795fd1bf1dfa581f73aff1dbce9e70aba3a786d12902234
+    stop_grace_period: 10s
+    stop_signal: SIGINT
+    ports:
+      - "127.0.0.1:3210:3210"
+      - "127.0.0.1:3211:3211"
+    volumes:
+      - convex-data:/convex/data
+    environment:
+      CONVEX_CLOUD_ORIGIN: http://127.0.0.1:3210
+      CONVEX_SITE_ORIGIN: http://127.0.0.1:3211
+      DISABLE_BEACON: "true"
+    healthcheck:
+      test: curl -f http://localhost:3210/version
+      interval: 5s
+      start_period: 10s
+
+  dashboard:
+    image: ghcr.io/convex/convex-dashboard:5f0a237d210ac0fe5e855de736ed9e07bf958106@sha256:ad03132eb3cb1607924e505a2fe60c5ed7a5edc69600cfd9646e05b692d606ef
+    stop_grace_period: 10s
+    stop_signal: SIGINT
+    ports:
+      - "127.0.0.1:6791:6791"
+    environment:
+      NEXT_PUBLIC_DEPLOYMENT_URL: http://127.0.0.1:3210
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Imports the credentials and workflows, publishes them, and exits. It finishes before
+  # n8n starts, so SQLite has one writer and n8n loads the published versions.
+  n8n-init:
+    <<: *n8n
+    restart: "no"
+    # A script instead of chained commands: some import failures are only logged and
+    # leave the exit code at 0.
+    entrypoint: ["tini", "--", "node", "/opt/lendloop/scripts/n8n-init/index.ts"]
+    volumes:
+      - *n8n-data
+      - *encryption-key
+      # The layout under /opt/lendloop mirrors the repository, which the script relies on.
+      - type: bind
+        source: ./n8n/credentials/credentials.json
+        target: /opt/lendloop/n8n/credentials/credentials.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./n8n/workflows
+        target: /opt/lendloop/n8n/workflows
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./scripts
+        target: /opt/lendloop/scripts
+        read_only: true
+        bind:
+          create_host_path: false
+
+  n8n:
+    <<: *n8n
+    ports:
+      - "127.0.0.1:5678:5678"
+    depends_on:
+      n8n-init:
+        condition: service_completed_successfully
+
+  # SMTP on 1025 is reachable on the compose network only. The image has its own healthcheck.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  convex-data:
+  n8n-data:

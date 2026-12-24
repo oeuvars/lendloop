@@ -1,0 +1,275 @@
+{
+	"id": "error-handler",
+	"name": "error-handler",
+	"active": false,
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "6efa443c-9cd2-5db4-9374-da4d32736481",
+			"name": "Receive failure",
+			"type": "n8n-nodes-base.errorTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "4b4c2788-bbe8-556b-a3ab-583375c22554",
+							"name": "workflow",
+							"value": "={{ $json.workflow?.name || 'unknown' }}",
+							"type": "string"
+						},
+						{
+							"id": "b11903cb-8a37-5988-b3fd-1049d5d54c9f",
+							"name": "executionId",
+							"value": "={{ String($json.execution?.id || 'trigger-' + $json.workflow?.id + '-' + Math.floor(Date.now() / 1000)) }}",
+							"type": "string"
+						},
+						{
+							"id": "3cddbc51-67da-5ad4-b025-678ab4542246",
+							"name": "node",
+							"value": "={{ $json.execution ? ($json.execution.lastNodeExecuted || 'unknown') : 'Trigger' }}",
+							"type": "string"
+						},
+						{
+							"id": "a11a4f69-aa52-5736-93c9-ecf8e8c5bdcf",
+							"name": "message",
+							"value": "={{ String($json.execution?.error?.message ?? $json.trigger?.error?.message ?? '').replace(/(\"[^\"]*\"|[^\\s<>()\\[\\]\\\\,;:\"@]+)@[^\\s<>()\\\\,;:\"@]+/g, '[address]').slice(0, 500) }}",
+							"type": "string"
+						},
+						{
+							"id": "3904bb31-f867-51d1-b0d1-07ca23537234",
+							"name": "hasReachedSend",
+							"value": "={{ $json.workflow?.id === 'deliver-notification' && !['Receive event', 'Build claim request', 'Sign claim request', 'Claim notification', 'Stop unclaimed run', 'Check claim', 'Render email', 'Check claim holder', 'Refuse retried run'].includes($json.execution?.lastNodeExecuted) }}",
+							"type": "boolean"
+						},
+						{
+							"id": "c7980f94-74fe-5445-bb1e-57bd33b2dd5f",
+							"name": "executionUrl",
+							"value": "={{ $json.execution?.url ?? 'none' }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "c9043a59-5a42-53c3-ade8-a0c22d6b1fa5",
+			"name": "Describe failure",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				220,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "ab43bed4-855d-5d7b-b57a-1c97c88c7146",
+							"name": "method",
+							"value": "POST",
+							"type": "string"
+						},
+						{
+							"id": "c11c872d-2b8d-580e-9e67-c5c3f46de1ca",
+							"name": "path",
+							"value": "/automation/failures",
+							"type": "string"
+						},
+						{
+							"id": "08adcdf0-5f00-5e3b-a27c-2addae95cd8b",
+							"name": "body",
+							"value": "={{ JSON.stringify({ workflow: $json.workflow, executionId: $json.executionId, node: $json.node, message: $json.message, hasReachedSend: $json.hasReachedSend }) }}",
+							"type": "string"
+						},
+						{
+							"id": "5b096cc9-aa7f-5ec9-9c10-9e13e44bf157",
+							"name": "timestamp",
+							"value": "={{ String(Math.floor(Date.now() / 1000)) }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "9ea8ba4a-5d4e-5c8a-a9ad-877996f1a048",
+			"name": "Build failure report",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				440,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"type": "SHA256",
+				"value": "={{ $json.timestamp + '.' + $json.method + '.' + $json.path + '.' + $json.body }}",
+				"dataPropertyName": "signature",
+				"encoding": "hex"
+			},
+			"id": "01aac0ec-0e93-57af-8f3b-27342d514034",
+			"name": "Sign failure report",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				660,
+				0
+			],
+			"credentials": {
+				"crypto": {
+					"id": "n8n-to-convex",
+					"name": "n8n to Convex signing secret"
+				}
+			},
+			"onError": "continueRegularOutput"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "={{ $env.CONVEX_SITE_URL }}{{ $json.path }}",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "X-LendLoop-Timestamp",
+							"value": "={{ $json.timestamp }}"
+						},
+						{
+							"name": "X-LendLoop-Signature",
+							"value": "=v1={{ $json.signature }}"
+						}
+					]
+				},
+				"sendBody": true,
+				"contentType": "raw",
+				"rawContentType": "application/json",
+				"body": "={{ $json.body }}",
+				"options": {
+					"redirect": {
+						"redirect": {
+							"followRedirects": false
+						}
+					},
+					"timeout": 10000,
+					"response": {
+						"response": {
+							"fullResponse": true,
+							"responseFormat": "text"
+						}
+					}
+				}
+			},
+			"id": "9fa91856-8d32-5b1f-8e06-163a4613bfc3",
+			"name": "Report failure",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.5,
+			"position": [
+				880,
+				0
+			],
+			"retryOnFail": true,
+			"maxTries": 3,
+			"waitBetweenTries": 5000,
+			"onError": "continueRegularOutput"
+		},
+		{
+			"parameters": {
+				"fromEmail": "={{ $env.NOTIFICATION_FROM_EMAIL }}",
+				"toEmail": "={{ $env.OPS_ALERT_EMAIL }}",
+				"subject": "=LendLoop workflow failed: {{ $('Describe failure').first().json.workflow }}",
+				"emailFormat": "text",
+				"text": "=Workflow: {{ $('Describe failure').first().json.workflow }}\nNode: {{ $('Describe failure').first().json.node }}\nExecution: {{ $('Describe failure').first().json.executionId }}\nError: {{ $('Describe failure').first().json.message }}\nReached the send step: {{ $('Describe failure').first().json.hasReachedSend ? 'yes' : 'no' }}\nExecution URL: {{ $('Describe failure').first().json.executionUrl }}\nConvex received the report: {{ $json.statusCode >= 200 && $json.statusCode < 300 ? 'yes' : 'no' }}",
+				"options": {
+					"appendAttribution": false
+				}
+			},
+			"id": "b94e9204-1733-5131-a198-e8208a8a908c",
+			"name": "Email operations",
+			"type": "n8n-nodes-base.emailSend",
+			"typeVersion": 2.1,
+			"position": [
+				1100,
+				0
+			],
+			"credentials": {
+				"smtp": {
+					"id": "smtp",
+					"name": "Outgoing mail"
+				}
+			}
+		}
+	],
+	"connections": {
+		"Receive failure": {
+			"main": [
+				[
+					{
+						"node": "Describe failure",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Describe failure": {
+			"main": [
+				[
+					{
+						"node": "Build failure report",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build failure report": {
+			"main": [
+				[
+					{
+						"node": "Sign failure report",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Sign failure report": {
+			"main": [
+				[
+					{
+						"node": "Report failure",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Report failure": {
+			"main": [
+				[
+					{
+						"node": "Email operations",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1",
+		"callerPolicy": "workflowsFromSameOwner"
+	},
+	"pinData": {},
+	"meta": null,
+	"tags": []
+}

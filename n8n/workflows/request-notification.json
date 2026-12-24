@@ -1,0 +1,533 @@
+{
+	"id": "request-notification",
+	"name": "request-notification",
+	"active": false,
+	"nodes": [
+		{
+			"parameters": {
+				"httpMethod": "POST",
+				"path": "loan-events",
+				"responseMode": "responseNode",
+				"options": {
+					"rawBody": true
+				}
+			},
+			"id": "f8672948-057e-59a7-8ee6-f958ceb5f484",
+			"name": "Receive loan event",
+			"type": "n8n-nodes-base.webhook",
+			"typeVersion": 2.3,
+			"position": [
+				0,
+				0
+			],
+			"webhookId": "c21e353a-fb00-57cf-8817-361a00ec5171"
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"binaryData": true,
+				"binaryPropertyName": "data",
+				"type": "SHA256",
+				"dataPropertyName": "current",
+				"encoding": "hex"
+			},
+			"id": "f2d06ab1-dac5-52ba-a428-f20eefe6d86d",
+			"name": "Sign with current secret",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				220,
+				0
+			],
+			"credentials": {
+				"crypto": {
+					"id": "convex-to-n8n",
+					"name": "Convex to n8n signing secret"
+				}
+			},
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "91dfc2de-172b-583e-b362-0d56fd71fefc",
+							"name": "data",
+							"value": "={{ $('Receive loan event').first().binary.data }}",
+							"type": "binary"
+						}
+					]
+				},
+				"includeOtherFields": true,
+				"options": {}
+			},
+			"id": "c640b6d2-6b32-5c46-95a3-16b867a26c1f",
+			"name": "Restore body for second signature",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				440,
+				-100
+			]
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"binaryData": true,
+				"binaryPropertyName": "data",
+				"type": "SHA256",
+				"dataPropertyName": "previous",
+				"encoding": "hex"
+			},
+			"id": "72155936-6232-5f7d-a848-40ef33a68901",
+			"name": "Sign with previous secret",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				660,
+				-100
+			],
+			"credentials": {
+				"crypto": {
+					"id": "convex-to-n8n-previous",
+					"name": "Convex to n8n previous signing secret"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"type": "SHA256",
+				"value": "=v1={{ $json.current }}",
+				"dataPropertyName": "blindedCurrent",
+				"encoding": "hex"
+			},
+			"id": "85a9fce4-d22b-56f5-bc4b-b45a44ca7397",
+			"name": "Blind current signature",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				880,
+				-100
+			],
+			"credentials": {
+				"crypto": {
+					"id": "convex-to-n8n",
+					"name": "Convex to n8n signing secret"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"type": "SHA256",
+				"value": "=v1={{ $json.previous }}",
+				"dataPropertyName": "blindedPrevious",
+				"encoding": "hex"
+			},
+			"id": "6af2732d-5f03-525d-804f-f91fa95e626d",
+			"name": "Blind previous signature",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				1100,
+				-100
+			],
+			"credentials": {
+				"crypto": {
+					"id": "convex-to-n8n",
+					"name": "Convex to n8n signing secret"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"type": "SHA256",
+				"value": "={{ $('Receive loan event').first().json.headers['x-lendloop-signature'] ?? '' }}",
+				"dataPropertyName": "blindedReceived",
+				"encoding": "hex"
+			},
+			"id": "fd55d1e3-7495-5f7c-b233-d3bfa7bb7012",
+			"name": "Blind received signature",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				1320,
+				-100
+			],
+			"credentials": {
+				"crypto": {
+					"id": "convex-to-n8n",
+					"name": "Convex to n8n signing secret"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 4
+					},
+					"conditions": [
+						{
+							"id": "8e6f8214-c945-5e67-a2d7-560d190c620b",
+							"leftValue": "={{ $json.blindedReceived }}",
+							"rightValue": "={{ $json.blindedCurrent ?? 'absent' }}",
+							"operator": {
+								"type": "string",
+								"operation": "equals"
+							}
+						},
+						{
+							"id": "17629fdf-9fd3-56fe-8636-0dba36d38087",
+							"leftValue": "={{ $json.blindedReceived }}",
+							"rightValue": "={{ $json.blindedPrevious ?? 'absent' }}",
+							"operator": {
+								"type": "string",
+								"operation": "equals"
+							}
+						}
+					],
+					"combinator": "or"
+				},
+				"options": {}
+			},
+			"id": "65fd6753-0fe6-5676-8997-86ebd80ab08f",
+			"name": "Verify signature",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.4,
+			"position": [
+				1540,
+				-100
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "27333270-6962-54a4-af5b-e54d372f72ff",
+							"name": "data",
+							"value": "={{ $('Receive loan event').first().binary.data }}",
+							"type": "binary"
+						}
+					]
+				},
+				"includeOtherFields": true,
+				"options": {}
+			},
+			"id": "a2e5084a-5d10-55c5-9059-bb428b4777fe",
+			"name": "Restore signed body",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				1760,
+				-200
+			]
+		},
+		{
+			"parameters": {
+				"operation": "fromJson",
+				"destinationKey": "event",
+				"options": {
+					"encoding": "utf8"
+				}
+			},
+			"id": "54d8b3da-71d7-5c30-897c-0fa9d4776054",
+			"name": "Read event",
+			"type": "n8n-nodes-base.extractFromFile",
+			"typeVersion": 1.2,
+			"position": [
+				1980,
+				-200
+			],
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 4
+					},
+					"conditions": [
+						{
+							"id": "ee953883-d488-5f31-af0b-935aa0b20db6",
+							"leftValue": "={{ /^\\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$/.test($json.event?.sentAt) && Math.abs(Date.now() - Date.parse($json.event.sentAt)) <= 300000 }}",
+							"rightValue": "",
+							"operator": {
+								"type": "boolean",
+								"operation": "true",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "1cfa889b-7bf3-5ee3-9d39-1f4dc02f32e1",
+			"name": "Check freshness",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.4,
+			"position": [
+				2200,
+				-200
+			]
+		},
+		{
+			"parameters": {
+				"respondWith": "noData",
+				"options": {
+					"responseCode": 401
+				}
+			},
+			"id": "dad4dedc-2a0b-57eb-aaa1-1484f750a83c",
+			"name": "Refuse request",
+			"type": "n8n-nodes-base.respondToWebhook",
+			"typeVersion": 1.5,
+			"position": [
+				2420,
+				100
+			]
+		},
+		{
+			"parameters": {
+				"respondWith": "noData",
+				"options": {
+					"responseCode": 202
+				}
+			},
+			"id": "4735b2e2-cafd-5b55-b9cb-9d9f85a6ddb8",
+			"name": "Accept request",
+			"type": "n8n-nodes-base.respondToWebhook",
+			"typeVersion": 1.5,
+			"position": [
+				2420,
+				-300
+			]
+		},
+		{
+			"parameters": {
+				"mode": "raw",
+				"jsonOutput": "={{ $json.event }}",
+				"options": {}
+			},
+			"id": "110ac6ff-45b5-5ead-9c0a-0e47f76e944c",
+			"name": "Keep event only",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				2640,
+				-300
+			]
+		},
+		{
+			"parameters": {
+				"workflowId": {
+					"__rl": true,
+					"value": "deliver-notification",
+					"mode": "id"
+				},
+				"options": {
+					"waitForSubWorkflow": false
+				}
+			},
+			"id": "a0905ae7-6ca0-5248-bff5-559c6dfc27e9",
+			"name": "Start delivery",
+			"type": "n8n-nodes-base.executeWorkflow",
+			"typeVersion": 1.4,
+			"position": [
+				2860,
+				-300
+			]
+		}
+	],
+	"connections": {
+		"Receive loan event": {
+			"main": [
+				[
+					{
+						"node": "Sign with current secret",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Sign with current secret": {
+			"main": [
+				[
+					{
+						"node": "Restore body for second signature",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Refuse request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Restore body for second signature": {
+			"main": [
+				[
+					{
+						"node": "Sign with previous secret",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Sign with previous secret": {
+			"main": [
+				[
+					{
+						"node": "Blind current signature",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Blind current signature": {
+			"main": [
+				[
+					{
+						"node": "Blind previous signature",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Blind previous signature": {
+			"main": [
+				[
+					{
+						"node": "Blind received signature",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Blind received signature": {
+			"main": [
+				[
+					{
+						"node": "Verify signature",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Verify signature": {
+			"main": [
+				[
+					{
+						"node": "Restore signed body",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Refuse request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Restore signed body": {
+			"main": [
+				[
+					{
+						"node": "Read event",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Read event": {
+			"main": [
+				[
+					{
+						"node": "Check freshness",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Refuse request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Check freshness": {
+			"main": [
+				[
+					{
+						"node": "Accept request",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Refuse request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Accept request": {
+			"main": [
+				[
+					{
+						"node": "Keep event only",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Keep event only": {
+			"main": [
+				[
+					{
+						"node": "Start delivery",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1",
+		"errorWorkflow": "error-handler"
+	},
+	"pinData": {},
+	"meta": null,
+	"tags": []
+}

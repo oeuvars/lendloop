@@ -1,0 +1,254 @@
+{
+	"id": "overdue-reminders",
+	"name": "overdue-reminders",
+	"active": false,
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"field": "cronExpression",
+							"expression": "0 9 * * *"
+						}
+					]
+				}
+			},
+			"id": "662fb1ec-f018-532a-b289-631a572f4847",
+			"name": "Run every morning",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.4,
+			"position": [
+				0,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "81909a23-ed0a-5e69-851b-e2e0a07ef225",
+							"name": "method",
+							"value": "GET",
+							"type": "string"
+						},
+						{
+							"id": "46963318-e4e5-5ed9-8ce5-051f7e6f656e",
+							"name": "path",
+							"value": "/automation/loans/overdue",
+							"type": "string"
+						},
+						{
+							"id": "fdd528a3-e776-5ad1-92d7-57ed0ef17f5c",
+							"name": "body",
+							"value": "",
+							"type": "string"
+						},
+						{
+							"id": "bba3b46d-cc6e-5950-8f96-c95e859a4b15",
+							"name": "timestamp",
+							"value": "={{ String(Math.floor(Date.now() / 1000)) }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "3e2e09e3-40a5-5f89-ab6b-6174bc528a78",
+			"name": "Build overdue request",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.5,
+			"position": [
+				220,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"action": "hmac",
+				"type": "SHA256",
+				"value": "={{ $json.timestamp + '.' + $json.method + '.' + $json.path + '.' + $json.body }}",
+				"dataPropertyName": "signature",
+				"encoding": "hex"
+			},
+			"id": "8258702d-c457-585f-b40b-6e90c6754eda",
+			"name": "Sign overdue request",
+			"type": "n8n-nodes-base.crypto",
+			"typeVersion": 2,
+			"position": [
+				440,
+				0
+			],
+			"credentials": {
+				"crypto": {
+					"id": "n8n-to-convex",
+					"name": "n8n to Convex signing secret"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"method": "GET",
+				"url": "={{ $env.CONVEX_SITE_URL }}{{ $json.path }}",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "X-LendLoop-Timestamp",
+							"value": "={{ $json.timestamp }}"
+						},
+						{
+							"name": "X-LendLoop-Signature",
+							"value": "=v1={{ $json.signature }}"
+						}
+					]
+				},
+				"options": {
+					"redirect": {
+						"redirect": {
+							"followRedirects": false
+						}
+					},
+					"timeout": 30000
+				}
+			},
+			"id": "56e2d88e-260d-5fab-8337-220f4beb8d34",
+			"name": "Fetch overdue loans",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.5,
+			"position": [
+				660,
+				0
+			],
+			"retryOnFail": true,
+			"maxTries": 3,
+			"waitBetweenTries": 5000
+		},
+		{
+			"parameters": {
+				"fieldToSplitOut": "loans",
+				"options": {}
+			},
+			"id": "ff99e575-5fc5-5bd7-8a9d-de835f2267ed",
+			"name": "Split loans",
+			"type": "n8n-nodes-base.splitOut",
+			"typeVersion": 1.1,
+			"position": [
+				880,
+				0
+			]
+		},
+		{
+			"parameters": {
+				"workflowId": {
+					"__rl": true,
+					"value": "deliver-notification",
+					"mode": "id"
+				},
+				"mode": "each",
+				"options": {
+					"waitForSubWorkflow": false
+				}
+			},
+			"id": "379e96da-a669-52e9-9f90-38a9b961bd3d",
+			"name": "Start delivery",
+			"type": "n8n-nodes-base.executeWorkflow",
+			"typeVersion": 1.4,
+			"position": [
+				1100,
+				0
+			],
+			"onError": "continueErrorOutput"
+		},
+		{
+			"parameters": {
+				"errorMessage": "={{ 'Reminder deliveries that did not start: ' + $input.all().length + '. First error: ' + $json.error }}"
+			},
+			"id": "65e67b3a-d853-51ca-ad3c-c56f936d567e",
+			"name": "Report start failures",
+			"type": "n8n-nodes-base.stopAndError",
+			"typeVersion": 1,
+			"position": [
+				1320,
+				100
+			]
+		}
+	],
+	"connections": {
+		"Run every morning": {
+			"main": [
+				[
+					{
+						"node": "Build overdue request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Build overdue request": {
+			"main": [
+				[
+					{
+						"node": "Sign overdue request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Sign overdue request": {
+			"main": [
+				[
+					{
+						"node": "Fetch overdue loans",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Fetch overdue loans": {
+			"main": [
+				[
+					{
+						"node": "Split loans",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Split loans": {
+			"main": [
+				[
+					{
+						"node": "Start delivery",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Start delivery": {
+			"main": [
+				[],
+				[
+					{
+						"node": "Report start failures",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1",
+		"errorWorkflow": "error-handler"
+	},
+	"pinData": {},
+	"meta": null,
+	"tags": []
+}
