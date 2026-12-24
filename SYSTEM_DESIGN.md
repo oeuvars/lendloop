@@ -516,7 +516,8 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 |---|---|
 | Ground | Cool grey that shifts slowly from light (`#e6e8eb`) to deeper (`#c9ced5`). No pure white page. Dark theme for signed-in views: near-black ground with the same accent. |
 | Ink | Black for text and rules. One mid grey for secondary text. |
-| Accent | Volt, a yellow-green near `#d6f02a`. It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, the selected filter, a pending badge. It is never a text color and never a gradient. |
+| Accent | Volt, a yellow-green (`#dffd0a`). It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, the selected filter, a pending badge. It is never a text color and never a gradient. |
+| Signal | One red (`#b3121d` on light, `#ff7a70` on dark) for errors, overdue loans and destructive actions, always with text that carries the meaning. |
 | Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
 | Data type | One monospace face, uppercase, small, for specifications, statuses, dates, counts and identifiers. Body copy stays in the sans at small sizes. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind a render, circular crops of render details, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
@@ -528,13 +529,13 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 
 | Section | Behavior |
 |---|---|
-| Opening | A large render of a cordless drill, cropped by the top edge. The tagline, a volt block holding the live count of tools free today, and the sign-in button. The drill turns as the visitor scrolls. |
+| Opening | A large render of a cordless drill, cropped by the top edge. The tagline, a volt block holding the live count of tools free today, the sign-in button, and a list of categories with how many are free. The drill turns as the visitor scrolls, where the screen is tall enough to hold the opening. Under reduced motion or Save-Data the still shows and no turn frame is requested. |
 | Free to borrow today | Every listed tool in a monospace specification list grouped by category, each row with its status written out as `AVAILABLE` or `ON LOAN`. Circular crops of render details sit beside the list. The list is plain HTML and is in the first response. |
 | What you lend comes back | A second render on a thin circle outline, with the three steps of a loan (request, approve, return) and what the reminders do. |
 | Closing | A third render, a volt label, and the sign-in button again. |
 
 - The page shows only what section 12 allows an anonymous visitor: tool name, category, and whether it is on loan.
-- `catalog.listed` supplies the list and the count through `preloadQuery`. `SAMPLE_CATALOG` stays only as the seed for local demo data.
+- `catalog.listed` supplies the list and the count through `preloadQuery`. The server's copy of the list may be a minute old, and the page updates it once the browser connects. If the list cannot be read, the page says so and leaves the count out, and the browser subscribes by itself so the list appears once Convex answers. `SAMPLE_CATALOG` feeds the style guide only.
 - Without JavaScript the page is complete and still. Reduced motion gets the same still page.
 
 ## 10. Reliability
