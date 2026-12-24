@@ -87,7 +87,7 @@ Trust boundaries:
 | D1 | Convex is the only system of record. n8n holds no business state. | One place to reason about correctness. n8n can be wiped and re-imported with no data loss. | Tracking sent notifications in n8n static data or a second database. |
 | D2 | Roles live in `users.role` in Convex. Clerk only authenticates. | The role is read in the same transaction as the write it guards, so a demotion takes effect on the next call. | Role in Clerk public metadata carried in the JWT, which stays valid until the token expires and puts the authority outside the system that enforces it. |
 | D3 | One `loans` table with a status field. A borrow request is a loan in the `requested` state. | One row per borrowing, one state machine, no cross-table consistency. | Separate `requests` and `loans` tables. |
-| D4 | Dates are calendar dates stored as `YYYY-MM-DD` strings, evaluated in one community time zone. | Lending is by the day. String dates sort correctly, index correctly, and remove time zone drift. | Millisecond timestamps for the range. |
+| D4 | Dates are calendar dates stored as `YYYY-MM-DD` strings, evaluated in one community time zone, `COMMUNITY.TIME_ZONE` (`Asia/Kolkata`). | Lending is by the day. String dates sort correctly, index correctly, and remove time zone drift. | Millisecond timestamps for the range. |
 | D5 | Availability is derived from loans when read. It is never stored on the tool. | A stored flag goes stale when a future loan starts or a loan runs overdue. | A denormalized `isAvailable` flag kept current by a cron. |
 | D6 | Notifications use a transactional outbox. The mutation that changes a loan writes the notification row in the same transaction. | A user action never fails or slows down because n8n or SMTP is down, and no notification is lost if the process dies after the commit. | Calling n8n directly from the request path. |
 | D7 | Convex owns idempotency through a claim. n8n must claim a notification key before it sends, and a key can be claimed again only after a report that the earlier attempt did not send. | No key is ever sent twice, and the guarantee comes from a serializable Convex mutation and does not depend on any n8n feature or version. | Deduplication inside n8n, or a lease that sends again when it expires, which duplicates a message whenever a result report is lost. |
@@ -114,11 +114,12 @@ With Clerk, the Convex identity carries `email`, `givenName`, and `familyName`, 
 
 ### Enforcement
 
-Every registered Convex function is built with one of five wrappers. Importing the raw `query` or `mutation` builders anywhere except the wrapper file is a lint error.
+Every registered Convex function is built with one of six wrappers. Importing the raw `query` or `mutation` builders anywhere except the wrapper file is a lint error.
 
 | Wrapper | Guarantees before the handler runs |
 |---|---|
 | `publicQuery` | Nothing. Used only by the public catalog. |
+| `identityMutation` | A valid identity. No `users` row is required. Used only by `users.ensure`, which creates that row. |
 | `userQuery`, `userMutation` | A valid identity and an existing `users` row, passed to the handler as `actor`. |
 | `adminQuery`, `adminMutation` | The above, and `actor.role === "admin"`. |
 | internal functions | Not reachable from any client. |
@@ -274,7 +275,7 @@ Names follow the call site: `api.loans.approve`, `api.tools.list`.
 | Function | Kind | Wrapper | Rule |
 |---|---|---|---|
 | `catalog.listed` | query | public | Returns `name`, `category` and `isOnLoan` only, capped at 60 rows. The projection is built on the server. |
-| `users.ensure` | mutation | user | Creates or refreshes the caller's row. Never touches `role`. |
+| `users.ensure` | mutation | identity | Creates or refreshes the caller's row. Never touches `role`. |
 | `users.me` | query | user | Caller's own profile and role. |
 | `tools.list` | query | user | Listed tools with availability. Optional category. Paginated. |
 | `tools.detail` | query | user | One tool, the lender's first name and Trusted Lender badge, and booked ranges. |
@@ -342,7 +343,7 @@ sequenceDiagram
   N->>H: signed claim(key, executionId)
   H-->>N: claimed true
   N->>M: send email once
-  N->>H: signed result(key, sent)
+  N->>H: signed result(key, executionId, sent)
 ```
 
 Convex documents that scheduling from a mutation "is atomic with the rest of the mutation", so the loan change and its notification cannot diverge. It also documents that scheduled actions run at most once and are not retried, so the dispatch action records its own outcome and a cron sweep retries.
@@ -369,7 +370,7 @@ sequenceDiagram
     S->>H: signed claim(key, executionId)
     H-->>S: claimed true, or false with a reason
     S->>M: send email once when claimed
-    S->>H: signed result(key, sent, failed, or unknown)
+    S->>H: signed result(key, executionId, sent, failed, or unknown)
   end
 ```
 
@@ -400,7 +401,7 @@ n8n to Convex, on the Convex site URL:
 |---|---|---|---|
 | `GET /automation/loans/overdue` | none | `{ asOf, loans: [...] }` | Read only. Records the heartbeat. |
 | `POST /automation/notifications/claim` | `{ key, executionId }` | `{ claimed: true }` or `{ claimed: false, reason }` with reason `in-flight`, `sent`, `unconfirmed`, `dead`, or `stale` | Only a `queued`, `dispatched`, or `failed` row, or a new reminder key, can be claimed. |
-| `POST /automation/notifications/result` | `{ key, outcome, channel, error? }` with outcome `sent`, `failed`, or `unknown` | `200` | Repeating an outcome changes nothing. `sent` cannot be overwritten. |
+| `POST /automation/notifications/result` | `{ key, executionId, outcome, channel, error? }` with outcome `sent`, `failed`, or `unknown` | `200` | `executionId` is the id sent in the claim. A report from an execution that does not hold the claim is ignored, so a repeated `failed` report cannot undo a later claim. Repeating an outcome changes nothing. `sent` cannot be overwritten. |
 | `POST /automation/failures` | `{ workflow, executionId, node, message, hasReachedSend }` | `200` | Upsert on `executionId`. |
 
 Unsigned, badly signed, or stale requests get `401` with an empty body.
@@ -410,9 +411,9 @@ Unsigned, badly signed, or stale requests get `401` with an empty body.
 | Direction | Secret | Signed bytes | Freshness | Headers |
 |---|---|---|---|---|
 | Convex to n8n | `CONVEX_TO_N8N_SECRET` | The raw request body | `sentAt` inside the body | `X-LendLoop-Signature: v1=<hex>` |
-| n8n to Convex | `N8N_TO_CONVEX_SECRET` | `<timestamp>.<METHOD>.<path and query>.<raw body>` | `X-LendLoop-Timestamp` | `X-LendLoop-Timestamp`, `X-LendLoop-Signature: v1=<hex>` |
+| n8n to Convex | `N8N_TO_CONVEX_SECRET` | `<timestamp>.<METHOD>.<path and query>.<raw body>` | `X-LendLoop-Timestamp`, Unix time in whole seconds as decimal digits | `X-LendLoop-Timestamp`, `X-LendLoop-Signature: v1=<hex>` |
 
-The algorithm is HMAC-SHA256. Both receivers reject a time more than 300 seconds from their own clock. A replay inside that window changes nothing, because every write is idempotent by key.
+A request with no body signs an empty body, so the signed string of the overdue fetch is `<timestamp>.GET./automation/loans/overdue.` with the trailing dot. The algorithm is HMAC-SHA256. Both receivers reject a time more than 300 seconds from their own clock. A replay inside that window changes nothing, because every write is idempotent by key.
 
 Convex signs and verifies with Web Crypto, which its default runtime provides, and compares signatures in constant time.
 
@@ -618,7 +619,7 @@ lendloop/
 │   ├── admin.ts
 │   ├── automation.ts            # internal dispatch action and mutations
 │   ├── lib/
-│   │   ├── functions.ts         # the five wrappers
+│   │   ├── functions.ts         # the six wrappers
 │   │   └── errors.ts
 │   └── model/
 │       ├── index.ts             # LendLoop: root facade, built per call from ctx and actor
@@ -657,7 +658,7 @@ lendloop/
 Conventions:
 
 - Registered Convex functions are thin. Each one builds the `LendLoop` facade and calls one method on a domain service. Rules live in `convex/model`.
-- The five wrappers are built with `customQuery` and `customMutation` from `convex-helpers/server/customFunctions`.
+- The six wrappers are built with `customQuery` and `customMutation` from `convex-helpers/server/customFunctions`.
 - A domain folder's `index.ts` defines its service class. Specialized classes stay private to their folder.
 - Every constant lives in a `constants.ts` as a key of an exported `as const` object with JSDoc: `LISTING_LIMITS`, `LOAN_POLICY`, `REMINDER_POLICY`, `DISPATCH_POLICY`, `SIGNATURE`, `COMMUNITY`.
 - Types used outside their file live in the nearest `types.ts`.
@@ -679,7 +680,7 @@ Conventions:
 | `OPS_ALERT_EMAIL` | n8n | Recipient of error workflow emails |
 | `N8N_ENCRYPTION_KEY_FILE` | n8n | Path to the file holding the key that encrypts stored credentials |
 | `CONVEX_SELF_HOSTED_URL`, `CONVEX_SELF_HOSTED_ADMIN_KEY` | Convex CLI, local profile | Point the CLI at the self-hosted backend |
-| `GENERIC_TIMEZONE` | n8n | Community time zone for the schedule |
+| `GENERIC_TIMEZONE` | n8n | Community time zone for the schedule. Must equal `COMMUNITY.TIME_ZONE`. |
 
 The SMTP connection is an n8n credential. Locally it points at Mailpit and holds no secret. For local setup `.env` holds the two signing secrets, and a setup script copies them into Convex with `npx convex env set` and into the generated n8n credentials file. Section 8 lists the remaining n8n settings.
 
