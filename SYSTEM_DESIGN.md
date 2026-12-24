@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.4 |
+| Status | Accepted, version 1.5 |
 | Date | 2026-12-25 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -218,6 +218,7 @@ The table stores no message body and no address.
 | `automationFailures` | Run-level failures reported by the n8n error workflow | `workflow`, `executionId` (unique, index `by_executionId`), `node`, `message`, `occurredAt` |
 | `automationHeartbeats` | Last time each scheduled workflow called Convex | `workflow` (index `by_workflow`), `lastSeenAt` |
 | `auditLog` | Admin actions | `actorId`, `action`, `targetType`, `targetId`, `at` |
+| `communityDay` | The community date, at most one row | `date`. Every query reads the row so that writing it runs open queries again. |
 
 ## 6. Domain rules
 
@@ -255,7 +256,7 @@ Rules for approval, all checked in one mutation:
 
 Two lenders' devices approving conflicting requests at the same moment cannot both succeed, because Convex runs the two mutations serializably and retries the loser against the new state.
 
-A daily Convex cron moves `requested` loans whose start date has passed to `expired`.
+Every 10 minutes a Convex cron compares the stored community date with the calendar in `Asia/Kolkata`. When they differ, one mutation writes the new date and moves `requested` loans whose start date has passed to `expired`; otherwise it writes nothing. Queries take today's date from the clock and read the `communityDay` row only as a dependency, through the query wrappers, so an open screen follows midnight within 10 minutes and a fresh read is right at once. If the expiry fails, the row stays on the old date and the next check tries again.
 
 ### Availability
 
@@ -287,7 +288,7 @@ Names follow the call site: `api.loans.approve`, `api.tools.list`.
 | `loans.mine` | query | user | Loans where the caller is the borrower, with activity. |
 | `loans.incoming` | query | user | Loans where the caller is the lender, with activity. |
 | `admin.loans` | query | admin | All loans. Paginated. |
-| `admin.lenders` | query | admin | Users who have listings. |
+| `admin.lenders` | query | admin | Users who own any listing, removed ones included, so a Trusted Lender badge can always be taken away. `listingCount` counts listed tools only. |
 | `admin.removeListing` | mutation | admin | Section 6. |
 | `admin.markTrusted` | mutation | admin | Sets `isTrustedLender`. |
 | `admin.automationHealth` | query | admin | Counts by notification status, recent failures, heartbeats. |
@@ -404,7 +405,7 @@ n8n to Convex, on the Convex site URL:
 | `POST /automation/notifications/result` | `{ key, executionId, outcome, channel, error? }` with outcome `sent`, `failed`, or `unknown` | `200` | `executionId` is the id sent in the claim. A report from an execution that does not hold the claim is ignored, so a repeated `failed` report cannot undo a later claim. Repeating an outcome changes nothing. `sent` cannot be overwritten. |
 | `POST /automation/failures` | `{ workflow, executionId, node, message, hasReachedSend }` | `200` | Upsert on `executionId`. |
 
-Unsigned, badly signed, or stale requests get `401` with an empty body.
+Unsigned, badly signed, or stale requests get `401` with an empty body. n8n itself answers `422` to a body that is not JSON, before any workflow starts.
 
 ### Signatures
 
@@ -417,7 +418,7 @@ A request with no body signs an empty body, so the signed string of the overdue 
 
 Convex signs and verifies with Web Crypto, which its default runtime provides, and compares signatures in constant time.
 
-n8n signs and verifies with the Crypto node's Hmac action, which reads the secret from a Crypto credential. There is one credential per direction, so no secret appears in a workflow, in exported JSON, or in the n8n environment. The Webhook node runs with its Raw Body option, which puts the exact request bytes in the binary property `data`, and the Crypto node signs that property. The dispatch signature covers the body alone because the Hmac action signs one file or one text value, and a header cannot be prepended to a file. An If node then compares the computed signature with the header. A plain string comparison is not constant time, so the workflow passes both values through the Hmac action once more and compares those two outputs, which gives an attacker nothing to measure.
+n8n signs and verifies with the Crypto node's Hmac action, which reads the secret from a Crypto credential. There is one credential per direction, plus a verify-only credential for the Convex to n8n secret being retired, which holds the current secret outside a rotation. No secret appears in a workflow, in exported JSON, or in the n8n environment. The Webhook node runs with its Raw Body option, which puts the exact request bytes in the binary property `data`, and the Crypto node signs that property. The dispatch signature covers the body alone because the Hmac action signs one file or one text value, and a header cannot be prepended to a file. An If node then compares the computed signature with the header. A plain string comparison is not constant time, so the workflow passes both values through the Hmac action once more and compares those two outputs, which gives an attacker nothing to measure.
 
 For calls to Convex, n8n builds the body as a string, signs the string shown in the table, and sends that same string as the request body, so the signed bytes and the sent bytes are identical.
 
@@ -569,6 +570,8 @@ The local profile needs no tunnel and no inbound port from the internet. Clerk i
 
 The compose file starts the Convex backend and dashboard from Convex's published self-hosting images, with the API on port 3210, HTTP actions on 3211, and the dashboard on 6791. `docker compose exec backend ./generate_admin_key.sh` prints the admin key, and the Convex CLI deploys to the backend through `CONVEX_SELF_HOSTED_URL` and `CONVEX_SELF_HOSTED_ADMIN_KEY`.
 
+Every image in the local profile is pinned by tag and digest. n8n is pinned to a 2.x release, the line this design is written against.
+
 In the hosted profile only the n8n `/webhook/*` path is public. The n8n editor and API sit behind access control and are never exposed.
 
 ## 12. Security and data minimization
@@ -612,13 +615,14 @@ lendloop/
 │   ├── auth.config.ts
 │   ├── convex.config.ts         # rate limiter component
 │   ├── http.ts                  # /automation/* routes
-│   ├── crons.ts                 # dispatch sweep, request expiry
+│   ├── crons.ts                 # dispatch sweep, day check with request expiry
 │   ├── catalog.ts               # registered functions, thin
 │   ├── users.ts
 │   ├── tools.ts
 │   ├── loans.ts
 │   ├── admin.ts
 │   ├── automation.ts            # internal dispatch action and mutations
+│   ├── day.ts                   # internal mutation the day check runs
 │   ├── lib/
 │   │   ├── functions.ts         # the six wrappers
 │   │   └── errors.ts
@@ -630,6 +634,7 @@ lendloop/
 │       ├── loans/
 │       │   ├── index.ts         # Loans: the state machine, owns Calendar
 │       │   └── calendar.ts      # overlap, availability, today in the community time zone
+│       ├── day/index.ts         # CommunityDay: the stored date, advanced with request expiry
 │       └── automation/
 │           ├── index.ts         # Automation: the database side, owns Outbox, Reminders, Monitor
 │           ├── gateway.ts       # Gateway: the action side (fetch and HTTP actions), owns Signer
