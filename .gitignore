@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# clerk development instance (claim token and keys)
+/.clerk/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
