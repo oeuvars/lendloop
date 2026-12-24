@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.3 |
+| Status | Accepted, version 1.4 |
 | Date | 2026-12-25 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -504,23 +504,36 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - The request form disables booked dates and shows the same limits the server enforces. Limits come from the shared constants so the two cannot drift.
 - Each loan shows its activity from `notifications`, for example "Reminder sent 2 days ago", "Approval notice could not be delivered", or "Approval notice not confirmed".
 - Layouts are designed for a phone first. Status is always written as text and never conveyed by color alone. All controls work from the keyboard and have visible focus.
-- UI stack: Tailwind CSS and shadcn/ui on Radix primitives, one neutral palette with tulip pink as the accent color. Signed-in views have light and dark themes. The homepage is light only.
+- UI stack: Tailwind CSS and shadcn/ui on Radix primitives, restyled to the visual language below. Signed-in views have light and dark themes. The homepage is light only.
+
+### Visual language
+
+LendLoop looks like the product sheet of a precision instrument. Tools are shown the way a camera maker shows a camera: studio renders on cool grey, a grotesque headline, and specifications set in monospace.
+
+| Element | Rule |
+|---|---|
+| Ground | Cool grey that shifts slowly from light (`#e6e8eb`) to deeper (`#c9ced5`). No pure white page. Dark theme for signed-in views: near-black ground with the same accent. |
+| Ink | Black for text and rules. One mid grey for secondary text. |
+| Accent | Volt, a yellow-green near `#d6f02a`. It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, the selected filter, a pending badge. It is never a text color and never a gradient. |
+| Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
+| Data type | One monospace face, uppercase, small, for specifications, statuses, dates, counts and identifiers. Body copy stays in the sans at small sizes. |
+| Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind a render, circular crops of render details, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
+| Imagery | Studio renders of real tool types in brushed silver and matte black, made with Blender from `art/`. Soft top light, no cast color. Renders are cropped hard by the page edge. |
+| Buttons | Primary: black pill, white monospace uppercase label, arrow glyph. Secondary: 1px black outline. |
+| Motion | One orchestrated moment on the homepage. Controls in the app animate only in answer to an action. Reduced motion gets still images. |
 
 ### Homepage
 
-The homepage is a meadow of pink tulips drawn live with Three.js. A petal stands for a tool on loan.
-
 | Section | Behavior |
 |---|---|
-| Opening | The flowers grow and open behind the tagline and the sign-in button, and lean away from the pointer. Scrolling raises a gust that carries every petal off, then the scene washes out to the page color while the tool list rises over it. |
-| Free to borrow today | Every listed tool grows as a live tulip with its name at the foot, grouped by category. A tool on loan is a bare stem marked "on loan". The names are a plain HTML list, which is what search engines and screen readers get. |
-| Closing | The same meadow, bare. The petals fly back onto their flowers as the visitor scrolls, behind the words "What you lend comes back". |
+| Opening | A large render of a cordless drill, cropped by the top edge. The tagline, a volt block holding the live count of tools free today, and the sign-in button. The drill turns as the visitor scrolls. |
+| Free to borrow today | Every listed tool in a monospace specification list grouped by category, each row with its status written out as `AVAILABLE` or `ON LOAN`. Circular crops of render details sit beside the list. The list is plain HTML and is in the first response. |
+| What you lend comes back | A second render on a thin circle outline, with the three steps of a loan (request, approve, return) and what the reminders do. |
+| Closing | A third render, a volt label, and the sign-in button again. |
 
-- Type is Cormorant Upright in wine ink (`#4b2036`). The sign-in button is a tulip petal drawn in SVG.
-- `src/lib/meadow` holds the drawing code and knows nothing about React. `src/components/home` connects them to the page.
-- Visitors who prefer reduced motion get a still meadow and a still tulip bed. Without WebGL the sections keep their text on a plain background.
-- Drawing stops when a section is off screen, and resolution drops in steps when frames take longer than 26 ms on average.
-- The tools shown come from `SAMPLE_CATALOG` until `catalog.listed` exists. The page shows tools on loan too, so that query returns `isOnLoan` with each name and never says who has the tool or when it is due.
+- The page shows only what section 12 allows an anonymous visitor: tool name, category, and whether it is on loan.
+- `catalog.listed` supplies the list and the count through `preloadQuery`. `SAMPLE_CATALOG` stays only as the seed for local demo data.
+- Without JavaScript the page is complete and still. Reduced motion gets the same still page.
 
 ## 10. Reliability
 
