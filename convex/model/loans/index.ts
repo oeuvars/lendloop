@@ -17,6 +17,7 @@ import type { Automation } from "../automation";
 import type { Actor, ToolOccupancy } from "../types";
 import type { Users } from "../users";
 import type { Calendar } from "./calendar";
+import { LendingRecord } from "./record";
 import { LoanViews } from "./views";
 
 // Automation needs "today" and "days overdue" too, so the folder offers its calendar.
@@ -151,19 +152,24 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 
 	/** The signed-in user's loans as lender. */
 	async incoming(): Promise<IncomingLoan[]> {
-		const loans = this.arrange(await this.lentBy(this.signedIn._id));
+		const lent = await this.lentBy(this.signedIn._id);
+		// Counted before `arrange` drops the older closed loans.
+		const record = new LendingRecord({ loans: lent, calendar: this.calendar });
 		const views = this.makeViews();
 		return await Promise.all(
-			loans.map(async (loan) => {
+			this.arrange(lent).map(async (loan) => {
 				const [view, borrower] = await Promise.all([
 					views.loan(loan),
 					views.user(loan.borrowerId),
 				]);
 				return {
 					...view,
+					tool: { ...view.tool, timesLent: record.timesLent(loan.toolId) },
 					borrower: {
 						...this.users.neighbor(borrower),
 						email: this.contactEmail({ loan, user: borrower }),
+						history: record.history(loan.borrowerId),
+						currentLoanIds: record.currentLoanIds(loan.borrowerId),
 					},
 				};
 			}),
@@ -173,22 +179,23 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 	/** Every loan with both addresses. Only an admin function may call it. */
 	async all(paginationOpts: PaginationOptions): Promise<PaginationResult<AdminLoan>> {
 		const result = await this.ctx.db.query("loans").order("desc").paginate(paginationOpts);
-		const views = this.makeViews();
-		const page = await Promise.all(
-			result.page.map(async (loan) => {
-				const [view, lender, borrower] = await Promise.all([
-					views.loan(loan),
-					views.user(loan.lenderId),
-					views.user(loan.borrowerId),
-				]);
-				return {
-					...view,
-					lender: { ...this.users.lender(lender), email: lender.email },
-					borrower: { ...this.users.neighbor(borrower), email: borrower.email },
-				};
-			}),
+		return { ...result, page: await this.adminViews(result.page) };
+	}
+
+	/**
+	 * The requests and the approved loans on one tool, by start date, with both addresses.
+	 * Only an admin function may call it.
+	 */
+	async openOn(toolId: Id<"tools">): Promise<AdminLoan[]> {
+		const [requested, approved] = await Promise.all([
+			this.requestedFor(toolId),
+			this.approvedFor(toolId),
+		]);
+		return await this.adminViews(
+			[...requested, ...approved].sort((first, second) =>
+				first.startDate.localeCompare(second.startDate),
+			),
 		);
-		return { ...result, page };
 	}
 
 	async expireUnanswered(this: Loans<MutationCtx>): Promise<null> {
@@ -209,13 +216,15 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 	}
 
 	async occupancy(toolId: Id<"tools">): Promise<ToolOccupancy> {
-		const approved = await this.ctx.db
-			.query("loans")
-			.withIndex("by_tool_and_status", (q) => q.eq("toolId", toolId).eq("status", "approved"))
-			.collect();
-		const today = this.calendar.today();
+		const approved = await this.approvedFor(toolId);
+		const out = approved.filter((loan) => this.calendar.isOut(loan));
+		// An overdue loan's borrower still has the tool past the end date, so no day can be promised.
+		const isLate = out.some((loan) => this.calendar.isOverdue(loan));
 		return {
-			isOnLoan: approved.some((loan) => loan.startDate <= today),
+			isOnLoan: out.length > 0,
+			// With none overdue, at most one loan is out, because approval refuses days
+			// that another approved loan holds.
+			dueDate: isLate ? null : (out[0]?.endDate ?? null),
 			hasApprovedLoan: approved.length > 0,
 			bookedRanges: approved
 				.map((loan) => this.calendar.occupied(loan))
@@ -300,8 +309,10 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 		return bookedRanges.some((booked) => this.calendar.overlaps({ range, with: booked }));
 	}
 
-	private isCancellable({ status, startDate }: Doc<"loans">): boolean {
-		return status === "requested" || (status === "approved" && this.calendar.today() < startDate);
+	private isCancellable(loan: Doc<"loans">): boolean {
+		return (
+			loan.status === "requested" || (loan.status === "approved" && !this.calendar.isOut(loan))
+		);
 	}
 
 	private contactEmail({ loan, user }: { loan: Doc<"loans">; user: Doc<"users"> }): string | null {
@@ -315,6 +326,13 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 			.collect();
 	}
 
+	private async approvedFor(toolId: Id<"tools">): Promise<Doc<"loans">[]> {
+		return await this.ctx.db
+			.query("loans")
+			.withIndex("by_tool_and_status", (q) => q.eq("toolId", toolId).eq("status", "approved"))
+			.collect();
+	}
+
 	private async borrowedBy(borrowerId: Id<"users">): Promise<Doc<"loans">[]> {
 		return await this.ctx.db
 			.query("loans")
@@ -322,7 +340,13 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 			.collect();
 	}
 
-	/** Every open loan, and enough of each closed status for `arrange` to cut from. */
+	/**
+	 * Every open and every returned loan, and enough of each other closed status for `arrange`
+	 * to cut from. The lender's record is counted from every returned loan, so that range is read
+	 * whole and grows by one row per return. It is one `by_lender_and_status` range of this
+	 * lender's own rows, and a query may scan 32,000 documents in all, far more than one
+	 * neighbor lends.
+	 */
 	private async lentBy(lenderId: Id<"users">): Promise<Doc<"loans">[]> {
 		const byStatus = await Promise.all(
 			LOAN.STATUSES.map((status) => {
@@ -332,7 +356,8 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 						q.eq("lenderId", lenderId).eq("status", status),
 					)
 					.order("desc");
-				return this.isOpen(status) ? loans.collect() : loans.take(LOAN_HISTORY.CLOSED_LOANS);
+				const isReadWhole = status === "returned" || this.isOpen(status);
+				return isReadWhole ? loans.collect() : loans.take(LOAN_HISTORY.CLOSED_LOANS);
 			}),
 		);
 		return byStatus.flat();
@@ -352,6 +377,24 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 	/** A loan is open while it can still change. */
 	private isOpen(status: LoanStatus): boolean {
 		return LOAN_TRANSITIONS[status].length > 0;
+	}
+
+	private async adminViews(loans: Doc<"loans">[]): Promise<AdminLoan[]> {
+		const views = this.makeViews();
+		return await Promise.all(
+			loans.map(async (loan) => {
+				const [view, lender, borrower] = await Promise.all([
+					views.loan(loan),
+					views.user(loan.lenderId),
+					views.user(loan.borrowerId),
+				]);
+				return {
+					...view,
+					lender: { ...this.users.lender(lender), email: lender.email },
+					borrower: { ...this.users.neighbor(borrower), email: borrower.email },
+				};
+			}),
+		);
 	}
 
 	private makeViews(): LoanViews {

@@ -7,10 +7,19 @@ import { DURATION } from "../../constants";
  * saving change in the community zone cannot shift a date.
  */
 export class Calendar {
-	private readonly timeZone: string;
+	/**
+	 * The only thing that asks the runtime about a named time zone. Each calendar keeps one,
+	 * because building one costs about ten times what reading a date with it does.
+	 */
+	private readonly communityFormat: Intl.DateTimeFormat;
 
 	constructor({ timeZone }: { timeZone: string }) {
-		this.timeZone = timeZone;
+		this.communityFormat = new Intl.DateTimeFormat("en-US", {
+			timeZone,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+		});
 	}
 
 	/** The current date in the community time zone. */
@@ -20,7 +29,7 @@ export class Calendar {
 
 	dateOf(timestamp: number): string {
 		const { year, month, day } = Object.fromEntries(
-			this.communityParts(timestamp).map((part) => [part.type, part.value]),
+			this.communityFormat.formatToParts(timestamp).map((part) => [part.type, part.value]),
 		);
 		return `${year}-${month}-${day}`;
 	}
@@ -53,22 +62,35 @@ export class Calendar {
 		return { startDate, endDate: endDate > today ? endDate : today };
 	}
 
+	/** An approved loan whose start date has come. Its tool counts as on loan. */
+	isOut({ status, startDate }: Pick<Doc<"loans">, "status" | "startDate">): boolean {
+		return status === "approved" && startDate <= this.today();
+	}
+
+	/**
+	 * The tool has left its owner on this loan: it is out, or it was marked returned on or after
+	 * the start date. A returned status alone does not show that, because the lender can mark an
+	 * approved loan returned before it starts, and then the tool never went anywhere.
+	 */
+	hasGoneOut(loan: Pick<Doc<"loans">, "status" | "startDate" | "returnedAt">): boolean {
+		if (this.isOut(loan)) return true;
+		const { status, startDate, returnedAt } = loan;
+		return (
+			status === "returned" && returnedAt !== undefined && this.dateOf(returnedAt) >= startDate
+		);
+	}
+
+	/** Marked returned on a community date after the end date. */
+	isReturnedLate({ returnedAt, endDate }: Pick<Doc<"loans">, "returnedAt" | "endDate">): boolean {
+		return returnedAt !== undefined && this.dateOf(returnedAt) > endDate;
+	}
+
 	isOverdue({ status, endDate }: Pick<Doc<"loans">, "status" | "endDate">): boolean {
 		return status === "approved" && endDate < this.today();
 	}
 
 	daysOverdue(loan: Pick<Doc<"loans">, "status" | "endDate">): number {
 		return this.isOverdue(loan) ? this.daysBetween({ from: loan.endDate, to: this.today() }) : 0;
-	}
-
-	/** The only place that asks the runtime about a named time zone. */
-	private communityParts(timestamp: number): Intl.DateTimeFormatPart[] {
-		return new Intl.DateTimeFormat("en-US", {
-			timeZone: this.timeZone,
-			year: "numeric",
-			month: "2-digit",
-			day: "2-digit",
-		}).formatToParts(timestamp);
 	}
 
 	private midnight(date: string): number {

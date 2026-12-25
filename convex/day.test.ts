@@ -136,6 +136,8 @@ describe("every registered query", () => {
 	const queries: Record<string, (admin: Member, toolId: Id<"tools">) => Promise<unknown>> = {
 		"admin:automationHealth": ({ client }) => client.query(api.admin.automationHealth, {}),
 		"admin:lenders": ({ client }) => client.query(api.admin.lenders, {}),
+		"admin:listedBy": ({ client, userId }) => client.query(api.admin.listedBy, { userId }),
+		"admin:listing": ({ client }, toolId) => client.query(api.admin.listing, { toolId }),
 		"admin:loans": ({ client }) => client.query(api.admin.loans, { paginationOpts: page }),
 		"catalog:listed": ({ client }) => client.query(api.catalog.listed, {}),
 		"loans:incoming": ({ client }) => client.query(api.loans.incoming, {}),

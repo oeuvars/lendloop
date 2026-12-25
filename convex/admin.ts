@@ -1,6 +1,12 @@
 import { paginationOptsValidator, type PaginationResult } from "convex/server";
 import { v } from "convex/values";
-import type { AdminLoan, AutomationHealth, LenderAccount } from "../shared/types";
+import type {
+	AdminListing,
+	AdminLoan,
+	AutomationHealth,
+	LenderAccount,
+	ToolSummary,
+} from "../shared/types";
 import { adminMutation, adminQuery } from "./lib/functions";
 import { LendLoop } from "./model";
 
@@ -14,6 +20,18 @@ export const lenders = adminQuery({
 	args: {},
 	handler: async (ctx): Promise<LenderAccount[]> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.lenders(),
+});
+
+export const listing = adminQuery({
+	args: { toolId: v.id("tools") },
+	handler: async (ctx, { toolId }): Promise<AdminListing> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.detailAsAdmin(toolId),
+});
+
+export const listedBy = adminQuery({
+	args: { userId: v.id("users") },
+	handler: async (ctx, { userId }): Promise<ToolSummary[]> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.listedBy(userId),
 });
 
 export const removeListing = adminMutation({

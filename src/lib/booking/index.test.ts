@@ -9,7 +9,7 @@ const tool = { toolId, isOwn: false };
 
 function loan({ of, status = "requested" }: { of: string; status?: LoanStatus }) {
 	return {
-		tool: { toolId: of as Id<"tools">, name: of, category: "other" as const, isListed: true },
+		tool: { toolId: of as Id<"tools">, name: of, category: "other" as const, condition: "good" as const, isListed: true },
 		status,
 		startDate: "2027-01-04",
 		endDate: "2027-01-06",

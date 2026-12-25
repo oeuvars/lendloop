@@ -154,3 +154,60 @@ describe("loans against today", () => {
 		expect(kolkata.daysOverdue({ status, endDate })).toBe(daysOverdue);
 	});
 });
+
+describe("isOut", () => {
+	it.each([
+		["approved", "2027-01-09", true],
+		["approved", "2027-01-10", true],
+		["approved", "2027-01-11", false],
+		["requested", "2027-01-09", false],
+		["returned", "2027-01-09", false],
+		["cancelled", "2027-01-09", false],
+	] as const)("of a %s loan starting %s is %s", (status, startDate, expected) => {
+		// 2027-01-10 in Asia/Kolkata.
+		freeze("2027-01-10T06:30:00Z");
+		expect(kolkata.isOut({ status, startDate })).toBe(expected);
+	});
+});
+
+describe("isReturnedLate", () => {
+	const endDate = "2027-01-04";
+
+	it.each([
+		["a day early", "2027-01-03T06:00:00Z", false],
+		["in the last millisecond of the end date", "2027-01-04T18:29:59.999Z", false],
+		["at community midnight, still the end date in UTC", "2027-01-04T18:30:00Z", true],
+		["a week later", "2027-01-11T06:00:00Z", true],
+	])("of a loan marked returned %s", (_, instant, expected) => {
+		expect(kolkata.isReturnedLate({ endDate, returnedAt: Date.parse(instant) })).toBe(expected);
+	});
+
+	it("is false for a loan not marked returned", () => {
+		expect(kolkata.isReturnedLate({ endDate })).toBe(false);
+	});
+});
+
+describe("hasGoneOut", () => {
+	const startDate = "2027-01-08";
+
+	it.each([
+		[
+			"returned the day before its start",
+			false,
+			{ status: "returned", startDate, returnedAt: Date.parse("2027-01-07T18:29:59.999Z") },
+		],
+		[
+			// Community midnight, still the day before in UTC.
+			"returned on its start date",
+			true,
+			{ status: "returned", startDate, returnedAt: Date.parse("2027-01-07T18:30:00Z") },
+		],
+		["that is out", true, { status: "approved", startDate }],
+		["booked for later", false, { status: "approved", startDate: "2027-01-11" }],
+		["declined, its start date passed", false, { status: "declined", startDate }],
+	] as const)("of a loan %s is %s", (_, expected, loan) => {
+		// 2027-01-10 in Asia/Kolkata.
+		freeze("2027-01-10T06:30:00Z");
+		expect(kolkata.hasGoneOut(loan)).toBe(expected);
+	});
+});

@@ -9,7 +9,7 @@ describe("LoanUpdates", () => {
 	function loan(id: string, changes: Partial<Loan> = {}): Loan {
 		return {
 			loanId: id as Id<"loans">,
-			tool: { toolId: "drill" as Id<"tools">, name: "Drill", category: "power-tools", isListed: true },
+			tool: { toolId: "drill" as Id<"tools">, name: "Drill", category: "power-tools", condition: "good", isListed: true },
 			startDate: "2027-01-10",
 			endDate: "2027-01-14",
 			status: "requested",
@@ -24,7 +24,18 @@ describe("LoanUpdates", () => {
 	}
 
 	function incoming(id: string, changes: Partial<Loan> = {}): IncomingLoan {
-		return { ...loan(id, changes), borrower: { firstName: "Asha", lastInitial: "K", email: null } };
+		const base = loan(id, changes);
+		return {
+			...base,
+			tool: { ...base.tool, timesLent: 0 },
+			borrower: {
+				firstName: "Asha",
+				lastInitial: "K",
+				email: null,
+				history: { returnedCount: 0, returnedLateCount: 0 },
+				currentLoanIds: [],
+			},
+		};
 	}
 
 	function borrowed(id: string, changes: Partial<BorrowedLoan> = {}): BorrowedLoan {
@@ -45,7 +56,7 @@ describe("LoanUpdates", () => {
 			incoming("shares-last-day", { startDate: "2027-01-14", endDate: "2027-01-18" }),
 			incoming("ends-before", { startDate: "2027-01-07", endDate: "2027-01-09" }),
 			incoming("starts-after", { startDate: "2027-01-15", endDate: "2027-01-18" }),
-			incoming("other-tool", { tool: { toolId: "saw" as Id<"tools">, name: "Saw", category: "other", isListed: true } }),
+			incoming("other-tool", { tool: { toolId: "saw" as Id<"tools">, name: "Saw", category: "other", condition: "good", isListed: true } }),
 			incoming("closed", { status: "cancelled" }),
 		];
 

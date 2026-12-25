@@ -61,6 +61,9 @@ const calls = {
 	"loans:incoming": (client) => client.query(api.loans.incoming, {}),
 	"admin:loans": (client) => client.query(api.admin.loans, { paginationOpts: firstPage }),
 	"admin:lenders": (client) => client.query(api.admin.lenders, {}),
+	"admin:listing": (client, { toolId }) => client.query(api.admin.listing, { toolId }),
+	"admin:listedBy": (client, { lender }) =>
+		client.query(api.admin.listedBy, { userId: lender.userId }),
 	"admin:removeListing": (client, { toolId }) =>
 		client.mutation(api.admin.removeListing, { toolId }),
 	"admin:markTrusted": (client, { lender }) =>
@@ -160,6 +163,8 @@ const matrix: Cell[] = [
 	...anyUser("loans:incoming"),
 	...adminOnly("admin:loans"),
 	...adminOnly("admin:lenders"),
+	...adminOnly("admin:listing"),
+	...adminOnly("admin:listedBy"),
 	...adminOnly("admin:removeListing"),
 	...adminOnly("admin:markTrusted"),
 	...adminOnly("admin:automationHealth"),
@@ -335,6 +340,147 @@ describe("admin.removeListing", () => {
 	});
 });
 
+describe("admin.listing", () => {
+	it("gives the tool, the lender's account and the open loans with both addresses", async () => {
+		const { owner, borrower, admin } = await cast();
+		const toolId = await world.list(owner, { description: "Two batteries." });
+		const loanId = await world.lend({
+			toolId,
+			lender: owner,
+			borrower,
+			startsIn: 0,
+			endsIn: 2,
+		});
+		const tool = { toolId, name: "Cordless drill", category: "power-tools", condition: "good" };
+		const ownerName = { firstName: "Omar", lastInitial: "T", isTrustedLender: false };
+
+		expect(await admin.client.query(api.admin.listing, { toolId })).toEqual({
+			...tool,
+			description: "Two batteries.",
+			isOnLoan: true,
+			dueDate: world.day(2),
+			isOwn: false,
+			isListed: true,
+			lender: { ...ownerName, userId: owner.userId, email: owner.email, listingCount: 1 },
+			openLoans: [
+				{
+					loanId,
+					tool: { ...tool, isListed: true },
+					startDate: world.day(0),
+					endDate: world.day(2),
+					status: "approved",
+					isOverdue: false,
+					daysOverdue: 0,
+					requestedAt: expect.any(Number),
+					decidedAt: expect.any(Number),
+					returnedAt: null,
+					activity: [],
+					lender: { ...ownerName, email: owner.email },
+					borrower: { firstName: "Bea", lastInitial: "T", email: borrower.email },
+				},
+			],
+		});
+	});
+
+	it("holds the requests and approved loans on the tool by start date, and no closed one", async () => {
+		const { owner, borrower, admin } = await cast();
+		const toolId = await world.list(owner);
+		const otherTool = await world.list(owner);
+		const lend = (startsIn: number, status: LoanStatus, on: Id<"tools"> = toolId) =>
+			world.lend({
+				toolId: on,
+				lender: owner,
+				borrower,
+				startsIn,
+				endsIn: startsIn + 1,
+				status,
+			});
+		const fourth = await lend(12, "requested");
+		const first = await lend(0, "approved");
+		const second = await lend(3, "requested");
+		const third = await lend(6, "approved");
+		for (const status of ["returned", "declined", "cancelled", "expired"] as const) {
+			await lend(-5, status);
+		}
+		await lend(1, "approved", otherTool);
+
+		const { openLoans } = await admin.client.query(api.admin.listing, { toolId });
+
+		expect(openLoans.map((loan) => loan.loanId)).toEqual([first, second, third, fourth]);
+	});
+
+	it("still answers once the listing is removed", async () => {
+		const { owner, borrower, admin } = await cast();
+		const toolId = await world.list(owner);
+		const out = await world.lend({ toolId, lender: owner, borrower, startsIn: 0, endsIn: 2 });
+		await admin.client.mutation(api.admin.removeListing, { toolId });
+
+		const listing = await admin.client.query(api.admin.listing, { toolId });
+
+		expect(listing).toMatchObject({ isListed: false, isOnLoan: true });
+		expect(listing.openLoans.map((loan) => loan.loanId)).toEqual([out]);
+	});
+
+	it("counts the lender's listed tools only", async () => {
+		const { owner, stranger, admin } = await cast();
+		const toolId = await world.list(owner);
+		await world.list(owner);
+		await world.list(owner, { isListed: false, removedBy: "owner" });
+		await world.list(stranger);
+
+		const { lender } = await admin.client.query(api.admin.listing, { toolId });
+
+		expect(lender.listingCount).toBe(2);
+	});
+
+	it("does not find a tool that does not exist", async () => {
+		const { owner, admin } = await cast();
+		const toolId = await world.list(owner);
+		await world.t.run((ctx) => ctx.db.delete(toolId));
+
+		await expectRefusal(admin.client.query(api.admin.listing, { toolId }), "NOT_FOUND");
+	});
+});
+
+describe("admin.listedBy", () => {
+	it("gives what one user lists, newest first, without removed tools", async () => {
+		const { owner, borrower, stranger, admin } = await cast();
+		const older = await world.list(owner);
+		await world.list(owner, { isListed: false, removedBy: "owner" });
+		const newer = await world.list(owner, { name: "Stepladder" });
+		await world.list(stranger);
+		await world.lend({ toolId: newer, lender: owner, borrower, startsIn: 0, endsIn: 2 });
+
+		const listed = await admin.client.query(api.admin.listedBy, { userId: owner.userId });
+
+		expect(
+			listed.map(({ toolId, isOnLoan, dueDate }) => ({ toolId, isOnLoan, dueDate })),
+		).toEqual([
+			{ toolId: newer, isOnLoan: true, dueDate: world.day(2) },
+			{ toolId: older, isOnLoan: false, dueDate: null },
+		]);
+	});
+
+	it("gives nothing for a user who lists nothing", async () => {
+		const { owner, stranger, admin } = await cast();
+		await world.list(owner, { isListed: false, removedBy: "admin" });
+
+		for (const { userId } of [owner, stranger]) {
+			expect(await admin.client.query(api.admin.listedBy, { userId })).toEqual([]);
+		}
+	});
+
+	it("does not find a user who does not exist", async () => {
+		const { owner, admin } = await cast();
+		await world.t.run((ctx) => ctx.db.delete(owner.userId));
+
+		await expectRefusal(
+			admin.client.query(api.admin.listedBy, { userId: owner.userId }),
+			"NOT_FOUND",
+		);
+	});
+});
+
 describe("admin.markTrusted", () => {
 	async function audit() {
 		const rows = await world.t.run(async (ctx) => ctx.db.query("auditLog").collect());
@@ -452,6 +598,8 @@ describe("response shapes", () => {
 			await userFacing(admin, toolId),
 			await admin.client.query(api.admin.loans, { paginationOpts: firstPage }),
 			await admin.client.query(api.admin.lenders, {}),
+			await admin.client.query(api.admin.listing, { toolId }),
+			await admin.client.query(api.admin.listedBy, { userId: owner.userId }),
 		];
 		const text = JSON.stringify(responses);
 

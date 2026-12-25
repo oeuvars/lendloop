@@ -9,6 +9,11 @@ export type Actor = Doc<"users"> | null | undefined;
 /** What the loans on one tool mean for its availability. */
 export interface ToolOccupancy {
 	isOnLoan: boolean;
+	/**
+	 * The end date of the loan the tool is out on. Null while it is in, and while a loan on it
+	 * is overdue, because that borrower still has the tool and no day can be promised.
+	 */
+	dueDate: string | null;
 	hasApprovedLoan: boolean;
 	bookedRanges: DateRange[];
 }

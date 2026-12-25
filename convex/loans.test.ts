@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LOAN } from "../shared/constants";
 import type { LoanStatus } from "../shared/types";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { DURATION } from "./constants";
+import { TEST_WORLD } from "./testing/constants";
 import type { Member } from "./testing/types";
 import { World, expectRefusal } from "./testing/world.fixture";
 
@@ -667,13 +668,36 @@ describe("loan lists", () => {
 			});
 			return [mine.tool, incoming.tool, page[0].tool];
 		};
-		const tool = { toolId, name: "Cordless drill", category: "power-tools", isListed: true };
-		expect(await tools()).toEqual([tool, tool, tool]);
+		const tool = {
+			toolId,
+			name: "Cordless drill",
+			category: "power-tools",
+			condition: "good",
+			isListed: true,
+		};
+		expect(await tools()).toEqual([tool, { ...tool, timesLent: 0 }, tool]);
 
 		await admin.client.mutation(api.admin.removeListing, { toolId });
 
 		const removed = { ...tool, isListed: false };
-		expect(await tools()).toEqual([removed, removed, removed]);
+		expect(await tools()).toEqual([removed, { ...removed, timesLent: 0 }, removed]);
+	});
+
+	it("carry the condition of the tool to every viewer, and times lent to the lender only", async () => {
+		const { lender, borrower } = await neighbors();
+		const admin = await world.join({ firstName: "Ada", role: "admin" });
+		const toolId = await world.list(lender, { condition: "worn" });
+		await world.lend({ toolId, lender, borrower, startsIn: -1, endsIn: 1 });
+
+		const [mine] = await borrower.client.query(api.loans.mine, {});
+		const [incoming] = await lender.client.query(api.loans.incoming, {});
+		const { page } = await admin.client.query(api.admin.loans, {
+			paginationOpts: { numItems: 10, cursor: null },
+		});
+
+		for (const { tool } of [mine, incoming, page[0]]) expect(tool.condition).toBe("worn");
+		expect(incoming.tool.timesLent).toBe(1);
+		for (const { tool } of [mine, page[0]]) expect(tool).not.toHaveProperty("timesLent");
 	});
 
 	it("show each user only their own side", async () => {
@@ -741,6 +765,172 @@ describe("loan lists", () => {
 			// Open loans lead, the newer of them first.
 			expect(loanIds.slice(0, 2)).toEqual([open[1], open[0]]);
 			expect(new Set(loanIds.slice(2))).toEqual(new Set(newest));
+		}
+	});
+});
+
+describe("what a lender sees of their past lending", () => {
+	/** What the lender's list says on the row of one loan. */
+	async function recordOn(lender: Member, loanId: Id<"loans">) {
+		const rows = await lender.client.query(api.loans.incoming, {});
+		const row = rows.find((loan) => loan.loanId === loanId);
+		if (!row) throw new Error(`No row for loan ${loanId}`);
+		const { history, currentLoanIds } = row.borrower;
+		return { timesLent: row.tool.timesLent, history, currentLoanIds };
+	}
+
+	const noHistory = { returnedCount: 0, returnedLateCount: 0 };
+
+	it.each([
+		["23:59 on the end date", TEST_WORLD.LAST_MINUTE, 0],
+		["00:00 the next day", TEST_WORLD.MIDNIGHT, 1],
+	])("counts a return marked at %s", async (_, instant, returnedLateCount) => {
+		const { lender, borrower, toolId } = await neighbors();
+		const loanId = await world.lend({ toolId, lender, borrower, startsIn: -2, endsIn: 0 });
+		vi.setSystemTime(new Date(instant));
+
+		await act(lender, "markReturned", loanId);
+
+		expect((await recordOn(lender, loanId)).history).toEqual({
+			returnedCount: 1,
+			returnedLateCount,
+		});
+	});
+
+	it("keeps each borrower apart, and leaves out other lenders", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const otherBorrower = await world.join({ firstName: "Oz" });
+		const otherLender = await world.join({ firstName: "Lou" });
+		const secondTool = await world.list(lender);
+		const theirTool = await world.list(otherLender);
+		const theirSecondTool = await world.list(otherLender);
+		const toBorrower = { lender, borrower };
+		const toOther = { lender, borrower: otherBorrower };
+		const fromOther = { lender: otherLender, borrower };
+
+		const returned = await world.lend({
+			...toBorrower,
+			toolId,
+			startsIn: -3,
+			endsIn: 0,
+			status: "returned",
+		});
+		const out = await world.lend({ ...toBorrower, toolId, startsIn: 0, endsIn: 2 });
+		await world.lend({
+			...fromOther,
+			toolId: theirTool,
+			startsIn: -9,
+			endsIn: -7,
+			status: "returned",
+		});
+		const overdueElsewhere = await world.lend({
+			...fromOther,
+			toolId: theirSecondTool,
+			startsIn: -5,
+			endsIn: -2,
+		});
+		const late = await world.lend({
+			...toOther,
+			toolId: secondTool,
+			startsIn: -9,
+			endsIn: -7,
+			status: "returned",
+		});
+		await world.lend({ ...toOther, toolId, startsIn: -12, endsIn: 0, status: "returned" });
+		const alsoOut = await world.lend({
+			...toOther,
+			toolId: secondTool,
+			startsIn: -1,
+			endsIn: 1,
+		});
+
+		expect(await recordOn(lender, returned)).toEqual({
+			timesLent: 3,
+			history: { returnedCount: 1, returnedLateCount: 0 },
+			currentLoanIds: [out],
+		});
+		expect(await recordOn(lender, late)).toEqual({
+			timesLent: 2,
+			history: { returnedCount: 2, returnedLateCount: 1 },
+			currentLoanIds: [alsoOut],
+		});
+		expect(await recordOn(otherLender, overdueElsewhere)).toEqual({
+			timesLent: 1,
+			history: { returnedCount: 1, returnedLateCount: 1 },
+			currentLoanIds: [overdueElsewhere],
+		});
+	});
+
+	it.each([
+		["declined", -2],
+		["cancelled", -2],
+		["expired", -2],
+		["requested", -2],
+		["approved", 1],
+		["returned", 1],
+	] as const)(
+		"counts nothing for a %s loan starting %i days from today",
+		async (status, startsIn) => {
+			const { lender, borrower, toolId } = await neighbors();
+			const loanId = await world.lend({
+				toolId,
+				lender,
+				borrower,
+				startsIn,
+				endsIn: startsIn + 1,
+				status,
+			});
+
+			expect(await recordOn(lender, loanId)).toEqual({
+				timesLent: 0,
+				history: noHistory,
+				currentLoanIds: [],
+			});
+		},
+	);
+
+	it("counts an overdue loan as out", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const loanId = await world.lend({ toolId, lender, borrower, startsIn: -5, endsIn: -2 });
+
+		expect(await recordOn(lender, loanId)).toEqual({
+			timesLent: 1,
+			history: noHistory,
+			currentLoanIds: [loanId],
+		});
+	});
+
+	it("counts every return, past the 50 closed loans it lists", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const parties = { toolId, lender, borrower };
+		// The 15 late ones are the oldest, so a capped read would lose them first.
+		for (let count = 0; count < 55; count++) {
+			const endsIn = count < 15 ? -1 : 0;
+			await world.lend({ ...parties, startsIn: -3, endsIn, status: "returned" });
+		}
+		const out = await world.lend({ ...parties, startsIn: 0, endsIn: 2 });
+
+		const rows = await lender.client.query(api.loans.incoming, {});
+
+		expect(rows).toHaveLength(51);
+		expect(rows[0]).toMatchObject({
+			loanId: out,
+			tool: { timesLent: 56 },
+			borrower: { history: { returnedCount: 55, returnedLateCount: 15 } },
+		});
+	});
+
+	it("is absent from what the borrower gets", async () => {
+		const { lender, borrower, toolId } = await neighbors();
+		const parties = { toolId, lender, borrower };
+		await world.lend({ ...parties, startsIn: -6, endsIn: -4, status: "returned" });
+		await world.lend({ ...parties, startsIn: 0, endsIn: 2 });
+
+		const mine = await borrower.client.query(api.loans.mine, {});
+
+		expect(mine).toHaveLength(2);
+		for (const field of ["timesLent", "history", "currentLoanIds"]) {
+			expect(JSON.stringify(mine)).not.toContain(field);
 		}
 	});
 });

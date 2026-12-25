@@ -37,6 +37,7 @@ import type * as model_demo_index from "../model/demo/index.js";
 import type * as model_index from "../model/index.js";
 import type * as model_loans_calendar from "../model/loans/calendar.js";
 import type * as model_loans_index from "../model/loans/index.js";
+import type * as model_loans_record from "../model/loans/record.js";
 import type * as model_loans_views from "../model/loans/views.js";
 import type * as model_tools_index from "../model/tools/index.js";
 import type * as model_types from "../model/types.js";
@@ -83,6 +84,7 @@ declare const fullApi: ApiFromModules<{
   "model/index": typeof model_index;
   "model/loans/calendar": typeof model_loans_calendar;
   "model/loans/index": typeof model_loans_index;
+  "model/loans/record": typeof model_loans_record;
   "model/loans/views": typeof model_loans_views;
   "model/tools/index": typeof model_tools_index;
   "model/types": typeof model_types;

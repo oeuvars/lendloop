@@ -57,6 +57,8 @@ export interface ToolSummary {
 	condition: ToolCondition;
 	description: string;
 	isOnLoan: boolean;
+	/** The day the tool is due back. Null while it is in, and once the loan it is out on is late. */
+	dueDate: string | null;
 	isOwn: boolean;
 	lender: Lender;
 }
@@ -95,6 +97,7 @@ export interface Loan {
 		toolId: Id<"tools">;
 		name: string;
 		category: ToolCategory;
+		condition: ToolCondition;
 		/** False once the listing is removed. Its page then opens only for its owner and admins. */
 		isListed: boolean;
 	};
@@ -115,9 +118,34 @@ export interface BorrowedLoan extends Loan {
 	canCancel: boolean;
 }
 
+/** How the past loans between one lender and one borrower went. */
+export interface BorrowerHistory {
+	/**
+	 * Loans from this lender that went out and came back. One marked returned before its start
+	 * date is not counted.
+	 */
+	returnedCount: number;
+	/** Those of them the lender marked returned after the end date. */
+	returnedLateCount: number;
+}
+
 /** A loan as its lender sees it. `email` is set only while the loan is approved. */
 export interface IncomingLoan extends Loan {
-	borrower: Neighbor & { email: string | null };
+	tool: Loan["tool"] & {
+		/** Times the tool has gone out, the loan it is out on now included. */
+		timesLent: number;
+	};
+	borrower: Neighbor & {
+		email: string | null;
+		/** Covers the caller's own loans only, never what the borrower did with another lender. */
+		history: BorrowerHistory;
+		/**
+		 * The caller's loans this borrower has out now. Each of them is in the same list. A
+		 * `Neighbor` carries no id and two borrowers can share a first name and an initial, so
+		 * the browser cannot match the rows of that list to a person itself.
+		 */
+		currentLoanIds: Id<"loans">[];
+	};
 }
 
 export interface AdminLoan extends Loan {
@@ -129,6 +157,14 @@ export interface LenderAccount extends Lender {
 	userId: Id<"users">;
 	email: string;
 	listingCount: number;
+}
+
+/** One listing as an admin opens it, removed or not. */
+export interface AdminListing extends ToolSummary {
+	isListed: boolean;
+	lender: LenderAccount;
+	/** The requests and the approved loans on the tool, by start date. */
+	openLoans: AdminLoan[];
 }
 
 export interface NotificationCount {

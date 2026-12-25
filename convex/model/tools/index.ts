@@ -1,6 +1,7 @@
 import type { PaginationOptions, PaginationResult } from "convex/server";
 import { LISTING_LIMITS, TOOL } from "../../../shared/constants";
 import type {
+	AdminListing,
 	LenderAccount,
 	Listing,
 	ListingRemover,
@@ -15,7 +16,7 @@ import { refuse } from "../../lib/errors";
 import { limiter } from "../../lib/limiter";
 import type { AuditLog } from "../audit";
 import type { Loans } from "../loans";
-import type { Actor } from "../types";
+import type { Actor, ToolOccupancy } from "../types";
 import type { Users } from "../users";
 
 /** The fields of a listing its owner writes. */
@@ -105,11 +106,11 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 			result.page.map(async (tool) => {
 				const owner = owners.get(tool.ownerId) ?? this.users.find(tool.ownerId);
 				owners.set(tool.ownerId, owner);
-				const [lender, { isOnLoan }] = await Promise.all([
+				const [lender, occupancy] = await Promise.all([
 					owner,
 					this.loans.occupancy(tool._id),
 				]);
-				return this.summary({ tool, lender, isOnLoan });
+				return this.summary({ tool, lender, occupancy });
 			}),
 		);
 		return { ...result, page };
@@ -119,21 +120,53 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		const { _id: actorId, role } = this.signedIn;
 		const tool = await this.find(toolId);
 		if (!tool.isListed && tool.ownerId !== actorId && role !== "admin") refuse("NOT_FOUND");
-		const [lender, { isOnLoan, bookedRanges }] = await Promise.all([
+		const [lender, occupancy] = await Promise.all([
 			this.users.find(tool.ownerId),
 			this.loans.occupancy(toolId),
 		]);
-		return { ...this.summary({ tool, lender, isOnLoan }), bookedRanges };
+		return {
+			...this.summary({ tool, lender, occupancy }),
+			bookedRanges: occupancy.bookedRanges,
+		};
+	}
+
+	/**
+	 * One listing with its lender and open loans. It answers for a removed listing too, because
+	 * the pane an admin has open must outlive the removal made from it. Only an admin function
+	 * may call it.
+	 */
+	async detailAsAdmin(toolId: Id<"tools">): Promise<AdminListing> {
+		const tool = await this.find(toolId);
+		const [lender, occupancy, owned, openLoans] = await Promise.all([
+			this.users.find(tool.ownerId),
+			this.loans.occupancy(toolId),
+			this.ownedBy(tool.ownerId),
+			this.loans.openOn(toolId),
+		]);
+		const listingCount = owned.filter(({ isListed }) => isListed).length;
+		return {
+			...this.summary({ tool, lender, occupancy }),
+			isListed: tool.isListed,
+			lender: this.account({ user: lender, listingCount }),
+			openLoans,
+		};
+	}
+
+	/** The tools one user lists, newest first. */
+	async listedBy(userId: Id<"users">): Promise<ToolSummary[]> {
+		const lender = await this.users.find(userId);
+		const listed = (await this.ownedBy(userId)).filter(({ isListed }) => isListed);
+		return await Promise.all(
+			listed.map(async (tool) => {
+				const occupancy = await this.loans.occupancy(tool._id);
+				return this.summary({ tool, lender, occupancy });
+			}),
+		);
 	}
 
 	/** The signed-in user's listings, removed ones included. */
 	async mine(): Promise<Listing[]> {
-		const ownerId = this.signedIn._id;
-		const tools = await this.ctx.db
-			.query("tools")
-			.withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
-			.order("desc")
-			.collect();
+		const tools = await this.ownedBy(this.signedIn._id);
 		return await Promise.all(
 			tools.map(async (tool) => {
 				const { isOnLoan, hasApprovedLoan } = await this.loans.occupancy(tool._id);
@@ -169,10 +202,9 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 			listingCounts.set(ownerId, (listingCounts.get(ownerId) ?? 0) + (isListed ? 1 : 0));
 		}
 		const accounts = await Promise.all(
-			[...listingCounts].map(async ([userId, listingCount]) => {
-				const user = await this.users.find(userId);
-				return { ...this.users.lender(user), userId, email: user.email, listingCount };
-			}),
+			[...listingCounts].map(async ([userId, listingCount]) =>
+				this.account({ user: await this.users.find(userId), listingCount }),
+			),
 		);
 		return accounts.sort(
 			(first, second) =>
@@ -230,6 +262,15 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		await this.loans.declineOpenRequests(toolId);
 	}
 
+	/** Every listing of one user, removed ones included, newest first. */
+	private async ownedBy(ownerId: Id<"users">): Promise<Doc<"tools">[]> {
+		return await this.ctx.db
+			.query("tools")
+			.withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
+			.order("desc")
+			.collect();
+	}
+
 	/** Loads a listing the signed-in user owns and has not removed. */
 	private async editable(toolId: Id<"tools">): Promise<Doc<"tools">> {
 		const actorId = this.signedIn._id;
@@ -266,11 +307,11 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 	private summary({
 		tool,
 		lender,
-		isOnLoan,
+		occupancy,
 	}: {
 		tool: Doc<"tools">;
 		lender: Doc<"users">;
-		isOnLoan: boolean;
+		occupancy: ToolOccupancy;
 	}): ToolSummary {
 		return {
 			toolId: tool._id,
@@ -278,10 +319,21 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 			category: tool.category,
 			condition: tool.condition,
 			description: tool.description,
-			isOnLoan,
+			isOnLoan: occupancy.isOnLoan,
+			dueDate: occupancy.dueDate,
 			isOwn: tool.ownerId === this.signedIn._id,
 			lender: this.users.lender(lender),
 		};
+	}
+
+	private account({
+		user,
+		listingCount,
+	}: {
+		user: Doc<"users">;
+		listingCount: number;
+	}): LenderAccount {
+		return { ...this.users.lender(user), userId: user._id, email: user.email, listingCount };
 	}
 
 	private get signedIn(): Doc<"users"> {

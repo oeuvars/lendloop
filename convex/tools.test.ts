@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ToolCategory } from "../shared/types";
+import type { LoanStatus, ToolCategory } from "../shared/types";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { DURATION } from "./constants";
@@ -328,6 +328,33 @@ describe("availability", () => {
 		expect((await world.t.query(api.catalog.listed, {}))[0].isOnLoan).toBe(isOnLoan);
 	});
 
+	it.each<[string, [status: LoanStatus, startsIn: number, endsIn: number][], number | null]>([
+		["with no loan", [], null],
+		["booked for later", [["approved", 2, 4]], null],
+		["out until a later day", [["approved", -1, 3]], 3],
+		["out and due today", [["approved", -2, 0]], 0],
+		["overdue", [["approved", -6, -2]], null],
+		[
+			"out while an older loan on it is still overdue",
+			[
+				["approved", 0, 2],
+				["approved", -6, -2],
+			],
+			null,
+		],
+		["returned", [["returned", -6, 2]], null],
+		["only requested", [["requested", 0, 2]], null],
+	])("gives the due date of a tool %s", async (_, loans, dueIn) => {
+		const { lender, borrower, toolId } = await neighbors();
+		for (const [status, startsIn, endsIn] of loans) {
+			await world.lend({ toolId, lender, borrower, startsIn, endsIn, status });
+		}
+		const dueDate = dueIn === null ? null : world.day(dueIn);
+
+		expect((await browse(borrower))[0].dueDate).toBe(dueDate);
+		expect((await borrower.client.query(api.tools.detail, { toolId })).dueDate).toBe(dueDate);
+	});
+
 	it("changes when the start date arrives, with no write", async () => {
 		const { lender, borrower, toolId } = await neighbors();
 		await world.lend({ toolId, lender, borrower, startsIn: 1, endsIn: 2 });
@@ -372,6 +399,7 @@ describe("browsing", () => {
 			condition: "good",
 			description: "",
 			isOnLoan: false,
+			dueDate: null,
 			isOwn: false,
 			lender: { firstName: "Lena", lastInitial: "T", isTrustedLender: false },
 		});
