@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
-import { DRILL_OUTLINE, DRILL_TURN, OPENING_LAYOUT, PAGE_LAYOUT, RENDERS } from "./constants";
+import { DRILL_OUTLINE, DRILL_TURN, OPENING_LAYOUT, PAGE_LAYOUT, RENDERS, TOOL_SHADOW } from "./constants";
 import { DrillTurn } from "./drill-turn";
+import { Ground } from "./ground";
 import { RenderImage } from "./render-image";
 import type { DataSaverNavigator } from "./types";
 
@@ -93,9 +94,10 @@ export function DrillStage({ className, children }: { className?: string; childr
 	return (
 		<div ref={trackRef} className={classNames(OPENING_LAYOUT.TRACK, className)}>
 			<div ref={stageRef} className={classNames(PAGE_LAYOUT.GRID, OPENING_LAYOUT.STAGE)}>
+				<Ground light="slant" />
 				<div className={OPENING_LAYOUT.DRILL_ROOM}>
 					<div
-						className={OPENING_LAYOUT.DRILL}
+						className={classNames(OPENING_LAYOUT.DRILL, TOOL_SHADOW.TURNING_CAST)}
 						style={
 							{
 								aspectRatio: `${RENDERS.DRILL.width} / ${RENDERS.DRILL.height}`,

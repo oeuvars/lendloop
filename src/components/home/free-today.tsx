@@ -1,5 +1,6 @@
 import { classNames } from "@/components/ui/class-names";
-import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS } from "./constants";
+import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS, TOOL_SHADOW } from "./constants";
+import { Ground } from "./ground";
 import { RenderImage } from "./render-image";
 import { ToolColumns } from "./tool-columns";
 
@@ -11,8 +12,9 @@ export function FreeToday() {
 	return (
 		<section
 			aria-labelledby="free-today-title"
-			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.FIRST_SECTION_GAP)}
+			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.FIRST_SECTION_GAP, "relative isolate")}
 		>
+			<Ground light="rays" />
 			<div
 				className={classNames(
 					CUTOUT_LAYOUT.FREE_TOOLS,
@@ -24,7 +26,7 @@ export function FreeToday() {
 						render={RENDERS.TORCH}
 						sizes="(min-width: 768px) 32vw, 45vw"
 						loading="lazy"
-						className={CUTOUT_LAYOUT.BLEED}
+						className={classNames(CUTOUT_LAYOUT.BLEED, TOOL_SHADOW.CAST)}
 					/>
 				</div>
 				<div>
@@ -32,7 +34,7 @@ export function FreeToday() {
 						render={RENDERS.SANDER}
 						sizes="(min-width: 768px) 32vw, 55vw"
 						loading="lazy"
-						className={CUTOUT_LAYOUT.BLEED}
+						className={classNames(CUTOUT_LAYOUT.BLEED, TOOL_SHADOW.CAST)}
 					/>
 				</div>
 			</div>

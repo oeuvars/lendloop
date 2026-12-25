@@ -2,7 +2,8 @@ import { classNames } from "@/components/ui/class-names";
 import { RegistrationFrame } from "@/components/ui/registration-marks";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { LOAN_POLICY, REMINDER_POLICY } from "../../../shared/constants";
-import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS } from "./constants";
+import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS, TOOL_SHADOW } from "./constants";
+import { Ground } from "./ground";
 import { RenderImage } from "./render-image";
 
 /** The three steps of a loan and what the reminders do, beside the tape measure. */
@@ -10,8 +11,9 @@ export function LoanSteps() {
 	return (
 		<section
 			aria-labelledby="loan-steps-title"
-			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "items-start")}
+			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "relative isolate items-start")}
 		>
+			<Ground light="pool" />
 			<div className="col-span-4 md:col-span-5">
 				<h2 id="loan-steps-title" className="isolate text-display-2 whitespace-nowrap">
 					What you lend <br />
@@ -49,7 +51,7 @@ export function LoanSteps() {
 						render={RENDERS.TAPE_MEASURE}
 						sizes="(min-width: 768px) 55vw, 90vw"
 						loading="lazy"
-						className="relative size-full"
+						className={classNames("relative size-full", TOOL_SHADOW.CAST)}
 					/>
 				</div>
 			</RegistrationFrame>

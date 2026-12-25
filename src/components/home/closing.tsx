@@ -2,7 +2,8 @@ import { classNames } from "@/components/ui/class-names";
 import { Logo } from "@/components/ui/logo";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { LOAN_POLICY } from "../../../shared/constants";
-import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS } from "./constants";
+import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS, TOOL_SHADOW } from "./constants";
+import { Ground } from "./ground";
 import { RenderImage } from "./render-image";
 import { SignInButton } from "./sign-in-button";
 
@@ -11,8 +12,9 @@ export function Closing() {
 	return (
 		<section
 			aria-labelledby="closing-title"
-			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "items-start")}
+			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "relative isolate items-start")}
 		>
+			<Ground light="window" />
 			<div className="col-span-4 md:col-span-6 md:row-start-1">
 				<h2 id="closing-title" className="text-display-2">
 					Ask for a tool <br />
@@ -53,7 +55,7 @@ export function Closing() {
 					render={RENDERS.SOCKET_SET}
 					sizes="(min-width: 1440px) 1100px, (min-width: 768px) 72vw, 96vw"
 					loading="lazy"
-					className={classNames(CUTOUT_LAYOUT.BLEED, CUTOUT_LAYOUT.STAND)}
+					className={classNames(CUTOUT_LAYOUT.BLEED, CUTOUT_LAYOUT.STAND, TOOL_SHADOW.CAST)}
 				/>
 			</div>
 		</section>

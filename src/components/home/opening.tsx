@@ -3,6 +3,7 @@ import { CategoryList } from "./category-list";
 import { OPENING_LAYOUT, PAGE_LAYOUT } from "./constants";
 import { DrillStage } from "./drill-stage";
 import { FreeCount } from "./free-count";
+import { Ground } from "./ground";
 import { SignInButton } from "./sign-in-button";
 
 /** The drill, the tagline, how many tools are free, and a list of categories. */
@@ -29,6 +30,7 @@ export function Opening() {
 			</DrillStage>
 
 			<div className={OPENING_LAYOUT.OVERLAY}>
+				<Ground className="md:hidden" />
 				<div className={classNames(PAGE_LAYOUT.GRID, "h-full content-end pt-16 md:pt-0 md:pb-12")}>
 					<CategoryList />
 				</div>

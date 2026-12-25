@@ -1,5 +1,5 @@
 import { PUBLIC_ROUTES } from "@/lib/routes/constants";
-import type { RenderSource } from "./types";
+import type { LightLayer, LightName, RenderSource } from "./types";
 
 /**
  * Places the homepage links to.
@@ -19,11 +19,11 @@ export const PAGE_LAYOUT = {
 	/** 4 columns inside 20px margins on a phone, 12 columns inside 64px margins on a desktop. */
 	GRID: "grid grid-cols-4 gap-x-4 px-5 md:grid-cols-12 md:gap-x-6 md:px-8 lg:px-16",
 
-	/** Empty ground above a section. */
-	SECTION_GAP: "mt-28 md:mt-52",
+	/** Empty ground above a section. Padding, so each section's ground starts where the last one ends. */
+	SECTION_GAP: "pt-28 md:pt-52",
 
 	/** Half that ground, under the opening, whose scroll track already leaves room. */
-	FIRST_SECTION_GAP: "mt-14 md:mt-26",
+	FIRST_SECTION_GAP: "pt-14 md:pt-26",
 } as const;
 
 /**
@@ -46,10 +46,13 @@ export const OPENING_LAYOUT = {
 	 * The screen that holds still while the track scrolls past. On a phone the first row takes
 	 * whatever the copy leaves, and the drill stands in it.
 	 */
-	STAGE: "relative min-h-svh grid-rows-[minmax(10rem,1fr)_auto_auto_auto] content-end overflow-clip pt-14 pb-6 md:grid-rows-[auto_1fr_auto_auto] md:pt-28 md:pb-12 turning:sticky turning:top-0",
+	STAGE: "relative isolate min-h-svh grid-rows-[minmax(10rem,1fr)_auto_auto_auto] content-end overflow-clip pt-14 pb-6 md:grid-rows-[auto_1fr_auto_auto] md:pt-28 md:pb-12 turning:sticky turning:top-0",
 
-	/** The layer of the category list, which lies over the stage from tablet width up. */
-	OVERLAY: "pointer-events-none z-20 md:col-start-1 md:row-start-1 turning:md:sticky turning:md:top-0 turning:md:h-svh turning:md:self-start",
+	/**
+	 * The layer of the category list, which lies over the stage from tablet width up. On a phone it
+	 * lies below, and is positioned to hold a ground of its own.
+	 */
+	OVERLAY: "pointer-events-none z-20 max-md:relative md:col-start-1 md:row-start-1 turning:md:sticky turning:md:top-0 turning:md:h-svh turning:md:self-start",
 
 	/**
 	 * The space the drill is placed in: the row above the headline on a phone, and the whole
@@ -119,6 +122,168 @@ export const CUTOUT_LAYOUT = {
 	/** Holds the socket set under 1100px, half its largest file. */
 	SOCKET_SET: "max-w-[64rem]",
 } as const;
+
+/**
+ * The shadow the tools cast, away from the light at the top left.
+ */
+export const TOOL_SHADOW = {
+	/** A wide soft shadow and a close one. Both are shorter on a phone, where the tools are small. */
+	CAST: "[filter:drop-shadow(6px_12px_13px_rgb(26_32_44/0.18))_drop-shadow(1px_3px_3px_rgb(26_32_44/0.1))] md:[filter:drop-shadow(12px_24px_26px_rgb(26_32_44/0.18))_drop-shadow(2px_5px_5px_rgb(26_32_44/0.1))]",
+
+	/**
+	 * The drill's shadow: the wide one alone, a little stronger. The drill is redrawn on every frame
+	 * of its turn, and a second shadow doubles the time of a frame on a device that draws without a
+	 * graphics chip.
+	 */
+	TURNING_CAST: "[filter:drop-shadow(6px_12px_13px_rgb(26_32_44/0.2))] md:[filter:drop-shadow(12px_24px_26px_rgb(26_32_44/0.2))]",
+} as const;
+
+/**
+ * The speckled tile over every section's ground: black and white specks, each as strong as the
+ * noise is far from its middle. The ground is near white, so a black speck moves it about five
+ * times as far as a white one, and white needs that much more strength to keep the ground's color.
+ */
+export const GRAIN = {
+	/** Width and height of the square tile (in pixels). */
+	TILE_SIZE: 256,
+
+	/** Base frequency of the noise, in specks per pixel. */
+	FREQUENCY: 1.25,
+
+	/** Layers of noise added together. */
+	OCTAVES: 2,
+
+	/** Picks the noise pattern. */
+	SEED: 4,
+
+	/** Strength of a black speck at the far end of the noise, from 0 to 1. */
+	DARK_ALPHA: 0.097,
+
+	/** Strength of a white speck at the other end, from 0 to 1. */
+	LIGHT_ALPHA: 0.524,
+} as const;
+
+/**
+ * How the daylight is drawn.
+ */
+export const DAYLIGHT = {
+	/**
+	 * `svh` for each `vw` of blur, the shape of the 1440 by 900 screen the lights were drawn on.
+	 * Without it the blur would be too narrow to soften anything on a tall screen.
+	 */
+	BLUR_HEIGHT_RATIO: 1.6,
+} as const;
+
+/**
+ * The colors light and shade are made of, as red, green and blue.
+ */
+export const LIGHT_TINTS = {
+	/** Daylight. */
+	WHITE: "255 255 255",
+
+	/** The blue grey of shade. */
+	SLATE: "104 116 138",
+} as const;
+
+/**
+ * The daylight on each section, all from the top left, as layers that each fade by their own CSS
+ * mask. Shapes are placed against the section, or the opening's stage, in `vw` and `svh`, so a light
+ * scales with the screen.
+ */
+export const LIGHTS = {
+	/**
+	 * Slanted patches of shade and light on the opening, thinning toward the drill. The low shade is
+	 * left out on a phone, where the copy lies over it.
+	 */
+	slant: [
+		{
+			/** Fades at the bottom only, as the page starts at the top. */
+			className: "[mask-image:linear-gradient(#000_80%,transparent)]",
+			/** The patches, from the large shade in the corner down. */
+			shapes: [
+				{ left: "-16vw", top: "-40svh", width: "66vw", height: "66svh", tint: LIGHT_TINTS.SLATE, strength: 0.34, blur: 4.4, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "24vw", top: "-7svh", width: "max(40vw, 64svh)", height: "15svh", tint: LIGHT_TINTS.WHITE, strength: 0.7, blur: 1.8, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "30vw", top: "6svh", width: "max(30vw, 48svh)", height: "11svh", tint: LIGHT_TINTS.SLATE, strength: 0.22, blur: 2.1, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "44vw", top: "-12svh", width: "max(22vw, 35svh)", height: "9svh", tint: LIGHT_TINTS.SLATE, strength: 0.22, blur: 1.7, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "6vw", top: "30svh", width: "max(30vw, 48svh)", height: "12svh", tint: LIGHT_TINTS.WHITE, strength: 0.6, blur: 1.8, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "10vw", top: "42svh", width: "max(22vw, 35svh)", height: "9svh", tint: LIGHT_TINTS.SLATE, strength: 0.22, blur: 1.4, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "52vw", top: "12svh", width: "max(16vw, 26svh)", height: "8svh", tint: LIGHT_TINTS.SLATE, strength: 0.16, blur: 1.7, transform: "rotate(-27deg)", isEllipse: true },
+				{ left: "-10vw", top: "58svh", width: "40vw", height: "30svh", tint: LIGHT_TINTS.SLATE, strength: 0.16, blur: 3.9, transform: "rotate(-27deg)", isEllipse: true, isWideOnly: true },
+			],
+		},
+	],
+
+	/**
+	 * Rays fanning from one point above the top left, behind the torch and the sander, with the shade
+	 * between them laid over. Each ray hangs by the middle of its top edge.
+	 */
+	rays: [
+		{
+			/**
+			 * Fades in from above and is gone before the lower half of the list. From tablet width it thins
+			 * across the list's columns, where white only lifts the text, though not on a tall screen, which
+			 * has too little width to show the fan otherwise. A phone's tools span the screen, so there the
+			 * source moves left to put a ray behind each.
+			 */
+			className: "max-md:-left-[28vw] portrait:[--blur-share:0.5] [mask-image:linear-gradient(transparent,#000_10svh,#000_26svh,transparent_52svh)] md:[mask-image:linear-gradient(transparent,rgb(0_0_0/0.45)_11svh,#000_20svh,#000_50svh,transparent_84svh),linear-gradient(to_right,#000_30%,rgb(0_0_0/var(--far-share,0.5))_75%)] md:portrait:[--far-share:1]",
+			/** The rays of light. */
+			shapes: [
+				{ left: "calc(14vw - max(6vw, min(9.5svh, 12vw)))", top: "-34svh", width: "max(12vw, min(19svh, 24vw))", height: "185svh", tint: LIGHT_TINTS.WHITE, strength: 0.95, blur: 2.6, transform: "rotate(-18deg)", pivot: "50% 0", falloff: [[24, 1], [74, 0]] },
+				{ left: "calc(14vw - max(9vw, min(14.5svh, 18vw)))", top: "-34svh", width: "max(18vw, min(29svh, 36vw))", height: "185svh", tint: LIGHT_TINTS.WHITE, strength: 0.95, blur: 3.5, transform: "rotate(-42deg)", pivot: "50% 0", falloff: [[24, 1], [74, 0]] },
+				{ left: "calc(14vw - max(5vw, min(8svh, 10vw)))", top: "-34svh", width: "max(10vw, min(16svh, 20vw))", height: "185svh", tint: LIGHT_TINTS.WHITE, strength: 0.65, blur: 2.5, transform: "rotate(-66deg)", pivot: "50% 0", falloff: [[24, 1], [74, 0]] },
+			],
+		},
+		{
+			/**
+			 * Shade would cost muted text its contrast, so it is nearly gone where the list's columns start.
+			 * On a phone it is weaker and ends above the heading's paragraph.
+			 */
+			className: "max-md:-left-[28vw] portrait:[--blur-share:0.5] [mask-image:linear-gradient(transparent,rgb(0_0_0/0.6)_10svh,rgb(0_0_0/0.6)_22svh,transparent_37svh)] md:[mask-image:linear-gradient(transparent,rgb(0_0_0/0.45)_11svh,#000_20svh,#000_50svh,transparent_84svh),linear-gradient(to_right,#000_26%,rgb(0_0_0/0.18)_45%)]",
+			/** The rays of shade. */
+			shapes: [
+				{ left: "calc(14vw - max(8vw, min(13svh, 16vw)))", top: "-34svh", width: "max(16vw, min(26svh, 32vw))", height: "185svh", tint: LIGHT_TINTS.SLATE, strength: 0.28, blur: 3.5, transform: "rotate(-6deg)", pivot: "50% 0", falloff: [[24, 1], [74, 0]], isWideOnly: true },
+				{ left: "calc(14vw - max(5vw, min(8svh, 10vw)))", top: "-34svh", width: "max(10vw, min(16svh, 20vw))", height: "185svh", tint: LIGHT_TINTS.SLATE, strength: 0.3, blur: 2.4, transform: "rotate(-30deg)", pivot: "50% 0", falloff: [[24, 1], [74, 0]] },
+				{ left: "calc(14vw - max(6vw, min(9.5svh, 12vw)))", top: "-34svh", width: "max(12vw, min(19svh, 24vw))", height: "185svh", tint: LIGHT_TINTS.SLATE, strength: 0.18, blur: 2.8, transform: "rotate(-55deg)", pivot: "50% 0", falloff: [[24, 1], [74, 0]], isWideOnly: true },
+			],
+		},
+	],
+
+	/**
+	 * A pool of light behind the tape measure and a faint shade in the far corner. The pool is placed
+	 * from the section's foot, where the tape measure stands in every layout. On a phone it is smaller
+	 * and further left, so it stays on the screen. Both end inside their own boxes, so the mask cuts
+	 * neither off flat.
+	 */
+	pool: [
+		{
+			/** Fades at both ends of the section. */
+			className: "[mask-image:linear-gradient(transparent,#000_12%,#000_90%,transparent)]",
+			/** The pool, then the corner's shade. */
+			shapes: [
+				{ left: "calc(min(70vw, 90vw - 7rem) - max(30vw, min(12rem, 37vw)))", top: "calc(100% - min(44svh, 40vw + 6rem, 90vw - 9.25rem) - min(29svh, 20vw + 4.5rem))", width: "max(60vw, min(24rem, 74vw))", height: "min(58svh, 40vw + 9rem)", tint: LIGHT_TINTS.WHITE, strength: 0.85, falloff: [[45, 0.8], [72, 0.4], [100, 0]], isEllipse: true },
+				{ left: "70vw", top: "calc(90% - min(45svh, 40vw))", width: "60vw", height: "min(45svh, 40vw)", tint: LIGHT_TINTS.SLATE, strength: 0.22, falloff: [[50, 0.6], [100, 0]], isEllipse: true },
+			],
+		},
+	],
+
+	/**
+	 * One slanted pane of light in the right half, behind the socket set, with the shadow of its
+	 * frame. The upright bar is left out on a phone, where it would cross the heading.
+	 */
+	window: [
+		{
+			/** Fades at both ends of the section. */
+			className: "[mask-image:linear-gradient(transparent,#000_14%,#000_88%,transparent)]",
+			/** The pane, then the upright and level bars of its frame. */
+			shapes: [
+				{ left: "min(50vw + 16svh, 60vw)", top: "-6svh", width: "max(38vw, 16rem)", height: "100svh", tint: LIGHT_TINTS.WHITE, strength: 0.8, blur: 1.6, transform: "skewX(-22deg)", falloff: [[70, 0.7], [100, 0]] },
+				{ left: "calc(min(50vw + 16svh, 60vw) + max(17.9vw, 7.5rem))", top: "-6svh", width: "max(1.15vw, 0.5rem)", height: "100svh", tint: LIGHT_TINTS.SLATE, strength: 0.42, blur: 1.4, transform: "skewX(-22deg)", isWideOnly: true },
+				// Each shape skews about its own middle, so the level bar is moved to stay inside the pane.
+				{ left: "calc(min(50vw + 16svh, 60vw) - 2.2svh)", top: "48svh", width: "max(38vw, 16rem)", height: "3svh", tint: LIGHT_TINTS.SLATE, strength: 0.4, blur: 1.4, transform: "skewX(-22deg)" },
+			],
+		},
+	],
+} as const satisfies Record<LightName, readonly LightLayer[]>;
 
 /**
  * Where the drill lies inside its still and first frame, as fractions of the file measured from
