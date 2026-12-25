@@ -10,28 +10,26 @@
   "ink_on_dark": "#eceef1"
  },
  "colors": {
-  "color": "Light grounds. The loop is ink. The gate is the accent with an ink edge.",
-  "dark": "Dark grounds. The loop and the name are ink_on_dark. The gate is the accent, with a clear gap between it and the loop.",
-  "ink": "One color, for print. A clear gap sets the gate apart from the loop.",
-  "reversed": "One color on a dark ground, with the same gap."
+  "color": "Light grounds. The loop and the name are ink. The gate is the accent.",
+  "dark": "Dark grounds. The loop and the name are ink_on_dark. The gate is the accent.",
+  "ink": "One color, for print. The loop and the gate are one outline.",
+  "reversed": "One color on a dark ground, the same outline."
  },
  "drawing": {
   "grid": 48,
-  "loop_width": 7.7,
+  "line_width": 7.7,
   "side_x": 10.6,
   "bend_radius": 11.2,
   "upper_bend_y": 14.6,
   "lower_bend_y": 33.2,
   "nose_length": 1.0,
-  "gate_width": 7.2,
-  "gate_edge": 1.5,
   "gate_hinge": [
-   32.7,
+   33.0,
    33.2
   ],
   "gate_tip": [
    22.6,
-   19.5
+   19.0
   ],
   "lean_degrees": 22
  },

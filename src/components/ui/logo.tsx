@@ -3,26 +3,14 @@ import { classNames } from "./class-names";
 import { LOGO } from "./constants";
 
 /**
- * The loop takes the color of the text around it. The gate is volt in both themes, and its black edge
- * keeps it apart from a light ground and from a light loop.
+ * The loop takes the color of the text around it. The gate is volt in both themes, and with forced colors,
+ * which have no volt, it takes the color of the loop.
  */
 function Carabiner() {
 	return (
-		<g fill="none">
-			<path d={LOGO.LOOP} stroke="currentColor" strokeWidth={LOGO.LOOP_WIDTH} />
-			{/* Forced colors have no volt, so a gap in the color of the page sets the gate apart. */}
-			<g strokeLinecap="round">
-				<path
-					d={LOGO.GATE}
-					strokeWidth={LOGO.GATE_EDGE_WIDTH}
-					className="stroke-on-volt forced-colors:stroke-[Canvas]"
-				/>
-				<path
-					d={LOGO.GATE}
-					strokeWidth={LOGO.GATE_WIDTH}
-					className="stroke-volt forced-colors:stroke-current"
-				/>
-			</g>
+		<g fill="none" strokeWidth={LOGO.LINE_WIDTH}>
+			<path d={LOGO.LOOP} stroke="currentColor" />
+			<path d={LOGO.GATE} strokeLinecap="round" className="stroke-volt forced-colors:stroke-current" />
 		</g>
 	);
 }
