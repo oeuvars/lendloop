@@ -1,0 +1,13 @@
+{
+ "name": "LendLoop",
+ "does": "A board where neighbors list the tools they can lend and borrow each other's for set dates",
+ "idea": "What you lend comes back; drawn from hardware to match the instrument look in SYSTEM_DESIGN.md section 9",
+ "likes": "none given; defaults used",
+ "use": [
+  "app icon",
+  "site header"
+ ],
+ "color": "the app's own palette: black on paper #e6e8eb or on volt #dffd0a, paper on black; volt is never the color of the logo",
+ "deliver": "mark and wordmark",
+ "recommended": "1-corner-brace"
+}

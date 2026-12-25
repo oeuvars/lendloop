@@ -1,0 +1,144 @@
+{
+ "name": "LendLoop",
+ "title": "Closed wrench",
+ "idea": "A wrench bent round until its jaws reach its own tail, so it ends where it started.",
+ "grid": 48,
+ "mark": [
+  {
+   "shape": "arc",
+   "cx": 24,
+   "cy": 24,
+   "r": 19.75,
+   "width": 7.5,
+   "start": -45,
+   "end": 295
+  },
+  {
+   "op": "add",
+   "shape": "circle",
+   "cx": 35.314,
+   "cy": 12.686,
+   "r": 12
+  },
+  {
+   "op": "add",
+   "shape": "polygon",
+   "points": [
+    [
+     43.646,
+     26.021
+    ],
+    [
+     65.531,
+     28.272
+    ],
+    [
+     45.979,
+     18.187
+    ],
+    [
+     35.893,
+     18.979
+    ]
+   ]
+  },
+  {
+   "op": "cut",
+   "shape": "circle",
+   "cx": 65.531,
+   "cy": 28.272,
+   "r": 22
+  },
+  {
+   "op": "add",
+   "shape": "polygon",
+   "points": [
+    [
+     35.373,
+     28.551
+    ],
+    [
+     32.588,
+     27.437
+    ],
+    [
+     33.133,
+     24.486
+    ],
+    [
+     37.508,
+     23.676
+    ]
+   ]
+  },
+  {
+   "op": "cut",
+   "shape": "circle",
+   "cx": 32.588,
+   "cy": 27.437,
+   "r": 3
+  },
+  {
+   "op": "cut",
+   "shape": "rect",
+   "x": 21.314,
+   "y": 0.186,
+   "w": 28,
+   "h": 4.5,
+   "r": 0,
+   "rotate": 286,
+   "about": [
+    35.314,
+    12.686
+   ]
+  },
+  {
+   "op": "cut",
+   "shape": "polygon",
+   "points": [
+    [
+     29.814,
+     4.186
+    ],
+    [
+     40.814,
+     4.186
+    ],
+    [
+     40.814,
+     11.186
+    ],
+    [
+     35.314,
+     14.362
+    ],
+    [
+     29.814,
+     11.186
+    ]
+   ],
+   "rotate": 286,
+   "about": [
+    35.314,
+    12.686
+   ]
+  }
+ ],
+ "wordmark": {
+  "text": "LendLoop",
+  "font": "Outfit",
+  "weight": 600,
+  "tracking": -20
+ },
+ "lockup": {
+  "mark_scale": 1.6,
+  "gap": 0.5
+ },
+ "palette": {
+  "ink": "#000000",
+  "paper": "#e6e8eb",
+  "accent": "#dffd0a",
+  "neutral": "#c9ced5",
+  "tint": "#f0f2f4"
+ }
+}

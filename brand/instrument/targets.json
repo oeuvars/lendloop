@@ -1,0 +1,63 @@
+{
+ "source": "default Are.na set plus geometric, German industrial and library identity channels; no logo references from the owner",
+ "measured": 137,
+ "marks_only": 83,
+ "range": {
+  "separation": {
+   "p10": 0.97,
+   "median": 0.9876,
+   "p90": 0.9962
+  },
+  "ink_colours": {
+   "p10": 1.0,
+   "median": 1.0,
+   "p90": 3.0
+  },
+  "aspect": {
+   "p10": 0.7872,
+   "median": 1.009,
+   "p90": 2.1404
+  },
+  "coverage": {
+   "p10": 0.1601,
+   "median": 0.3549,
+   "p90": 0.6247
+  },
+  "solidity": {
+   "p10": 0.2003,
+   "median": 0.4712,
+   "p90": 0.7017
+  },
+  "stroke": {
+   "p10": 20.1,
+   "median": 53.2,
+   "p90": 169.6
+  },
+  "stroke_contrast": {
+   "p10": 1.306,
+   "median": 4.24,
+   "p90": 9.918
+  },
+  "components": {
+   "p10": 1.0,
+   "median": 4.0,
+   "p90": 18.0
+  },
+  "counters": {
+   "p10": 0.0,
+   "median": 4.0,
+   "p90": 13.8
+  },
+  "compactness": {
+   "p10": 8.84,
+   "median": 34.26,
+   "p90": 108.004
+  },
+  "corners": {
+   "p10": 20.0,
+   "median": 61.0,
+   "p90": 194.8
+  }
+ },
+ "lean": "heavy strokes, few pieces, open counters and flat geometry, to sit beside the app's grotesque and hold at 16 px"
+}

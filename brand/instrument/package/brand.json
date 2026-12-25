@@ -1,0 +1,14 @@
+{
+ "name": "LendLoop",
+ "direction": "Corner brace",
+ "palette": {
+  "ink": "#000000",
+  "paper": "#e6e8eb",
+  "accent": "#dffd0a",
+  "neutral": "#c9ced5",
+  "tint": "#f0f2f4"
+ },
+ "fonts": [
+  "Special Gothic Expanded One"
+ ]
+}

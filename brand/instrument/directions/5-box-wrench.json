@@ -1,0 +1,114 @@
+{
+ "name": "LendLoop",
+ "title": "Box wrench",
+ "idea": "The double o is one box wrench, with an end for the lender and an end for the borrower.",
+ "note": "The wordmark is the lockup: Lexend with the double o redrawn as one box wrench, after the build.",
+ "grid": 48,
+ "mark": [
+  {
+   "op": "add",
+   "shape": "rect",
+   "x": 12,
+   "y": 20,
+   "w": 24,
+   "h": 8,
+   "r": 0,
+   "rotate": -45,
+   "about": [
+    24,
+    24
+   ]
+  },
+  {
+   "op": "add",
+   "shape": "circle",
+   "cx": 12.5,
+   "cy": 35.5,
+   "r": 10.5
+  },
+  {
+   "op": "add",
+   "shape": "circle",
+   "cx": 35.5,
+   "cy": 12.5,
+   "r": 10.5
+  },
+  {
+   "op": "cut",
+   "shape": "polygon",
+   "points": [
+    [
+     14.053,
+     29.704
+    ],
+    [
+     18.296,
+     33.947
+    ],
+    [
+     16.743,
+     39.743
+    ],
+    [
+     10.947,
+     41.296
+    ],
+    [
+     6.704,
+     37.053
+    ],
+    [
+     8.257,
+     31.257
+    ]
+   ]
+  },
+  {
+   "op": "cut",
+   "shape": "polygon",
+   "points": [
+    [
+     37.053,
+     6.704
+    ],
+    [
+     41.296,
+     10.947
+    ],
+    [
+     39.743,
+     16.743
+    ],
+    [
+     33.947,
+     18.296
+    ],
+    [
+     29.704,
+     14.053
+    ],
+    [
+     31.257,
+     8.257
+    ]
+   ]
+  }
+ ],
+ "wordmark": {
+  "text": "LendLoop",
+  "font": "Lexend",
+  "weight": 700,
+  "tracking": -40
+ },
+ "lockup": {
+  "mark_scale": 1.6,
+  "gap": 0.5
+ },
+ "palette": {
+  "ink": "#000000",
+  "paper": "#e6e8eb",
+  "accent": "#dffd0a",
+  "neutral": "#c9ced5",
+  "tint": "#f0f2f4"
+ }
+}
