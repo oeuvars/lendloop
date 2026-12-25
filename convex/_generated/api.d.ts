@@ -34,6 +34,7 @@ import type * as model_automation_validators from "../model/automation/validator
 import type * as model_day_index from "../model/day/index.js";
 import type * as model_demo_constants from "../model/demo/constants.js";
 import type * as model_demo_index from "../model/demo/index.js";
+import type * as model_demo_standIns from "../model/demo/standIns.js";
 import type * as model_index from "../model/index.js";
 import type * as model_loans_calendar from "../model/loans/calendar.js";
 import type * as model_loans_index from "../model/loans/index.js";
@@ -81,6 +82,7 @@ declare const fullApi: ApiFromModules<{
   "model/day/index": typeof model_day_index;
   "model/demo/constants": typeof model_demo_constants;
   "model/demo/index": typeof model_demo_index;
+  "model/demo/standIns": typeof model_demo_standIns;
   "model/index": typeof model_index;
   "model/loans/calendar": typeof model_loans_calendar;
   "model/loans/index": typeof model_loans_index;

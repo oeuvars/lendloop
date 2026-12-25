@@ -89,17 +89,27 @@ export class Users<Ctx extends QueryCtx = QueryCtx> {
 		return null;
 	}
 
-	/** The one way to grant the admin role. It is reachable from the CLI only. */
-	async promote(this: Users<MutationCtx>, email: string): Promise<null> {
+	/**
+	 * The one user with that address. It throws when no user has the address and when
+	 * more than one does. It reads the whole table, which is acceptable only because
+	 * every caller is reached from the CLI alone.
+	 */
+	async withEmail(email: string): Promise<Doc<"users">> {
 		const matches = await this.ctx.db
 			.query("users")
 			.filter((q) => q.eq(q.field("email"), email))
 			.take(2);
 		if (matches.length === 0) throw new Error("No user has that email address.");
 		if (matches.length > 1) {
-			throw new Error("More than one user has that email address. No role was changed.");
+			throw new Error("More than one user has that email address. Nothing was written.");
 		}
-		await this.ctx.db.patch(matches[0]._id, { role: "admin" });
+		return matches[0];
+	}
+
+	/** The one way to grant the admin role. It is reachable from the CLI only. */
+	async promote(this: Users<MutationCtx>, email: string): Promise<null> {
+		const user = await this.withEmail(email);
+		await this.ctx.db.patch(user._id, { role: "admin" });
 		return null;
 	}
 

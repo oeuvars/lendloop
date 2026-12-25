@@ -78,13 +78,15 @@ export class World {
 		firstName,
 		role = "user",
 		isTrustedLender = false,
+		email: address,
 	}: {
 		firstName: string;
 		role?: Role;
 		isTrustedLender?: boolean;
+		email?: string;
 	}): Promise<Member> {
 		this.joined += 1;
-		const email = `${firstName.toLowerCase()}.${this.joined}@example.com`;
+		const email = address ?? `${firstName.toLowerCase()}.${this.joined}@example.com`;
 		const tokenIdentifier = `${TEST_WORLD.ISSUER}|${this.joined}`;
 		const client = this.t.withIdentity({
 			tokenIdentifier,

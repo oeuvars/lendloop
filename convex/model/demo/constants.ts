@@ -1,6 +1,8 @@
 /**
  * Fictional neighbors for the demo board. No issuer can produce these token
- * identifiers, so nobody can sign in as one of them.
+ * identifiers, so nobody can sign in with one. A Clerk test account can stand in
+ * for a neighbor through the CLI, which puts the account's token on that
+ * neighbor's row until the stand-in ends.
  */
 export const DEMO_NEIGHBORS = {
 	/** One admin, one trusted lender, three other users. */
@@ -46,6 +48,20 @@ export const DEMO_NEIGHBORS = {
 			isTrustedLender: false,
 		},
 	],
+} as const;
+
+/**
+ * How a Clerk test account stands in for a demo neighbor.
+ */
+export const DEMO_STAND_IN = {
+	/** Clerk treats every address with this subaddress as a test address, on any domain. */
+	TEST_ADDRESS_MARK: "+clerk_test@",
+
+	/** Sits between the neighbor's token and the account's in the token of a parked row. */
+	TOKEN_SEPARATOR: "|",
+
+	/** Sorts right after the separator, so it closes the range of a neighbor's parked rows. */
+	AFTER_SEPARATOR: "}",
 } as const;
 
 /**

@@ -2,19 +2,24 @@ import type { Id } from "../../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../../_generated/server";
 import { DISPATCH_POLICY, DURATION, NOTIFICATION_ROUTING } from "../../constants";
 import type { Calendar } from "../loans";
+import type { Users } from "../users";
 import { DEMO_LOANS, DEMO_NEIGHBORS, DEMO_TOOLS } from "./constants";
+import { StandIns } from "./standIns";
 
 /**
- * Seeds an empty deployment with a believable board. Every notification it writes
- * is in a state the sweep leaves alone, so seeding sends nothing.
+ * The demo board. Seeds an empty deployment with believable data, and lets a
+ * Clerk test account stand in for one of its neighbors. Every notification the
+ * seed writes is in a state the sweep leaves alone, so seeding sends nothing.
  */
 export class Demo<Ctx extends QueryCtx = QueryCtx> {
 	private readonly ctx: Ctx;
 	private readonly calendar: Calendar;
+	private readonly standIns: StandIns<Ctx>;
 
-	constructor({ ctx, calendar }: { ctx: Ctx; calendar: Calendar }) {
+	constructor({ ctx, calendar, users }: { ctx: Ctx; calendar: Calendar; users: Users<Ctx> }) {
 		this.ctx = ctx;
 		this.calendar = calendar;
+		this.standIns = new StandIns({ ctx, users });
 	}
 
 	async fill(this: Demo<MutationCtx>): Promise<null> {
@@ -23,6 +28,19 @@ export class Demo<Ctx extends QueryCtx = QueryCtx> {
 		const listings = await this.addListings(neighbors);
 		await this.addLoans({ neighbors, listings });
 		return null;
+	}
+
+	/** Shows a test account the tools and loans of a demo neighbor. */
+	async standIn(
+		this: Demo<MutationCtx>,
+		request: { email: string; for: string },
+	): Promise<null> {
+		return await this.standIns.begin(request);
+	}
+
+	/** Gives the account and the neighbor their own tokens back. */
+	async standDown(this: Demo<MutationCtx>, request: { for: string }): Promise<null> {
+		return await this.standIns.end(request);
 	}
 
 	private async assertEmpty(): Promise<void> {

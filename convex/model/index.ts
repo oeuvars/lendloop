@@ -35,7 +35,7 @@ export class LendLoop<Ctx extends QueryCtx = QueryCtx> {
 		});
 		this.day = new CommunityDay({ ctx, calendar, loans: this.loans });
 		this.tools = new Tools({ ctx, actor, users: this.users, loans: this.loans, audit });
-		this.demo = new Demo({ ctx, calendar });
+		this.demo = new Demo({ ctx, calendar, users: this.users });
 	}
 
 	/** Actions have no database, so their side of the domain is entered here. */
