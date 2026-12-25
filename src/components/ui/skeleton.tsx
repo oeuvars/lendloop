@@ -2,13 +2,13 @@ import type { ComponentProps } from "react";
 import { classNames } from "./class-names";
 import { SKELETON } from "./constants";
 
-/** A flat block that stands where content will be. Size it with `className`. */
+/** A still block that stands where content will be. Size it with `className`. */
 export function Skeleton({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="skeleton"
 			aria-hidden="true"
-			className={classNames("bg-ink/10 motion-safe:animate-pulse", className)}
+			className={classNames("rounded-label bg-rule opacity-55", className)}
 			{...props}
 		/>
 	);

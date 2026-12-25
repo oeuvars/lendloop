@@ -1,8 +1,8 @@
-import { APP_ROUTES } from "@/lib/routes/constants";
+import { paths } from "@/lib/routes";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { LISTING_LIMITS, TOOL } from "../../../shared/constants";
 import type { Listing, ToolCategory, ToolCondition } from "../../../shared/types";
-import { LISTING_PROBLEMS, TOOL_BROWSE } from "./constants";
+import { LISTING_PROBLEMS } from "./constants";
 import type { ListingCheck, ListingDraft, ListingProblems } from "./types";
 
 /** Rules for showing and listing tools. */
@@ -19,14 +19,12 @@ export class Tools {
 
 	/** The list of tools, narrowed to a category when one is given. */
 	browsePath(category?: ToolCategory) {
-		if (!category) return APP_ROUTES.TOOLS;
-
-		return `${APP_ROUTES.TOOLS}?${TOOL_BROWSE.CATEGORY_PARAM}=${category}`;
+		return paths.tools({ category });
 	}
 
 	/** The page of one tool. */
 	pathTo(toolId: Id<"tools">) {
-		return `${APP_ROUTES.TOOLS}/${toolId}`;
+		return paths.tool(toolId);
 	}
 
 	/** Listed ones first, then removed ones, each group in the order it arrived. */

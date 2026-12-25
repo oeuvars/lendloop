@@ -12,6 +12,12 @@
 
 	/* Volt blocks, fields, and panels. Buttons are `rounded-full`, the rest is square. */
 	--radius-panel: 0.25rem;
+	/* Label blocks: the count, a request's status. */
+	--radius-label: 0.125rem;
+
+	/* The sidebar, and the list, which gives way before the opened thing gets less than 30rem. */
+	--spacing-sidebar: 13.5rem;
+	--spacing-list: clamp(20rem, 100vw - 43.5rem, 25rem);
 
 	--font-sans: var(--font-special-gothic), Arial, sans-serif;
 	--font-mono: var(--font-spline-sans-mono), ui-monospace, monospace;
@@ -39,6 +45,19 @@
 /* Scroll-driven motion: scripting on, motion allowed, and a viewport tall enough to hold a stage. */
 @custom-variant turning {
 	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 40rem) {
+		@slot;
+	}
+}
+
+/* What is inside a pane arranges itself by the width of the pane, not of the window. */
+@custom-variant pane-wide {
+	@container pane (width >= 40rem) {
+		@slot;
+	}
+}
+
+@custom-variant pane-narrow {
+	@container pane (width < 40rem) {
 		@slot;
 	}
 }
@@ -162,15 +181,21 @@
 	}
 }
 
+/* Fixed display sizes. Where this is not set, they grow with the window. */
+@utility desk-type {
+	--display-1: 6rem;
+	--display-2: 4rem;
+}
+
 @utility text-display-1 {
-	font-size: clamp(2.75rem, 1.35rem + 5.2vw, 6rem);
+	font-size: var(--display-1, clamp(2.75rem, 1.35rem + 5.2vw, 6rem));
 	font-stretch: 106%;
 	line-height: 1;
 	letter-spacing: -0.045em;
 }
 
 @utility text-display-2 {
-	font-size: clamp(2.25rem, 1.5rem + 2.9vw, 4rem);
+	font-size: var(--display-2, clamp(2.25rem, 1.5rem + 2.9vw, 4rem));
 	font-stretch: 106%;
 	line-height: 1;
 	letter-spacing: -0.045em;

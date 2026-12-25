@@ -36,7 +36,9 @@ export const TAILWIND_SCALE = {
 	/** Names that follow `text-` and set type rather than color. */
 	TEXT: ["display-1", "display-2", "title", "heading", "body", "small", "data", "data-small"],
 	/** Names that follow `rounded-`. */
-	RADIUS: ["panel"],
+	RADIUS: ["panel", "label"],
+	/** Names that follow `w-`, `h-`, `p-` and the other utilities that take a length. */
+	SPACING: ["sidebar", "list"],
 } as const;
 
 /**
@@ -94,6 +96,14 @@ export const GLYPH = {
 	MENU: "M2 4h12M2 8h12M2 12h12",
 	/** Solid wedge that marks the current row. Filled, not stroked. */
 	POINTER: "M2 4.5 14 8 2 11.5Z",
+} as const;
+
+/**
+ * The drawing on a round button.
+ */
+export const ICON_BUTTON = {
+	/** Stroke width in glyph grid units, heavier than a glyph's so that it holds at 14px. */
+	STROKE_WIDTH: 1.75,
 } as const;
 
 /**
@@ -272,6 +282,18 @@ export const CONFIRM_DIALOG = {
 	CANCEL: "Cancel",
 	/** Shown when the action fails and the caller does not describe the error. */
 	FAILURE: "That did not work. Try again.",
+} as const;
+
+/**
+ * How a delivery stage writes its count.
+ */
+export const STAGE_COUNT = {
+	/** Locale of the number, which puts a comma between thousands. */
+	LOCALE: "en-GB",
+	/** Follows a count that stops short of the real one. */
+	CAPPED_SUFFIX: "+",
+	/** Most characters a count can have and still be set in display type. */
+	DISPLAY_MAX_LENGTH: 3,
 } as const;
 
 /**

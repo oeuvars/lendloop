@@ -17,7 +17,7 @@ export function Switch({ className, ...props }: Omit<ComponentProps<typeof Switc
 		<SwitchPrimitive.Root
 			data-slot="switch"
 			className={classNames(
-				"group/switch inline-flex min-h-11 cursor-pointer items-center gap-3 disabled:cursor-not-allowed disabled:opacity-40",
+				"group/switch inline-flex min-h-11 cursor-pointer items-center gap-3 justify-self-start disabled:cursor-not-allowed disabled:opacity-40",
 				className,
 			)}
 			{...props}
@@ -30,10 +30,10 @@ export function Switch({ className, ...props }: Omit<ComponentProps<typeof Switc
 			>
 				<SwitchPrimitive.Thumb
 					data-slot="switch-thumb"
-					className="absolute top-0.5 left-0.5 flex h-4.5 w-6 items-center justify-center gap-0.5 bg-ink motion-safe:transition-[translate] motion-safe:duration-150 motion-safe:ease-out data-[state=checked]:translate-x-4.5"
+					className="absolute top-0.5 left-0.5 flex h-4.5 w-6 items-center justify-center gap-0.5 bg-ink motion-safe:transition-[translate] motion-safe:duration-150 motion-safe:ease-out data-[state=checked]:translate-x-4.5 forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
 				>
 					{Array.from(Array(SWITCH.RIB_COUNT).keys(), (rib) => (
-						<span key={rib} className="h-2.5 w-px bg-ground" />
+						<span key={rib} className="h-2.5 w-px bg-ground forced-colors:bg-[Canvas]" />
 					))}
 				</SwitchPrimitive.Thumb>
 			</span>

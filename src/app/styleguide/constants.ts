@@ -1,9 +1,9 @@
 import { shiftCalendarDate } from "@/components/ui/calendar-date";
-import type { NavigationLink } from "@/components/ui/types";
+import type { StatusTone } from "@/components/ui/types";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
 import { TOOL } from "../../../shared/constants";
-import type { DateRange, PublicTool, ToolCondition } from "../../../shared/types";
-import type { GuideSection, PaletteToken, SampleLoan, SpecimenTheme } from "./types";
+import type { DateRange, ToolCondition, ToolSummary } from "../../../shared/types";
+import type { GuideSection, PaletteToken, SampleStrip, SampleTableLoan, SpecimenTheme } from "./types";
 
 /**
  * The fixed day every sample date counts from, so the page renders the same on any day.
@@ -11,6 +11,9 @@ import type { GuideSection, PaletteToken, SampleLoan, SpecimenTheme } from "./ty
 export const SAMPLE_CLOCK = {
 	/** A Monday. */
 	TODAY: "2027-01-11",
+
+	/** Noon of that day in the community, for what takes a moment. */
+	NOW: Date.parse("2027-01-11T12:00:00+05:30"),
 } as const;
 
 function daysFromToday(days: number) {
@@ -43,22 +46,30 @@ export const SECTIONS = {
 	TYPE: { id: "type", title: "Type scale" },
 	/** The logo, registration marks, barcode, volt blocks, and icons. */
 	MARKS: { id: "marks", title: "Marks" },
+	/** What stands for a tool and for a person. */
+	TOOLS: { id: "tools", title: "Tools and people" },
 	/** Every button variant and state. */
 	BUTTONS: { id: "buttons", title: "Buttons" },
 	/** Statuses and counts. */
 	STATUS: { id: "status", title: "Status and counts" },
-	/** Specification lists. */
-	SPECIFICATIONS: { id: "specifications", title: "Specification lists" },
-	/** The listing and request forms. */
+	/** The list pane. */
+	LIST: { id: "list", title: "The list" },
+	/** Day strips and weeks. */
+	DAYS: { id: "days", title: "Days" },
+	/** The pieces of the opened pane. */
+	OPENED: { id: "opened", title: "The opened thing" },
+	/** The pictured tools in the opened pane. */
+	PICTURES: { id: "pictures", title: "Tool pictures" },
+	/** Fields and the listing form. */
 	FORMS: { id: "forms", title: "Forms" },
-	/** Filter chips, tabs, and the switch. */
-	CONTROLS: { id: "controls", title: "Filters, tabs, and switch" },
-	/** Loan lists and the admin table. */
-	RECORDS: { id: "records", title: "Records" },
-	/** Notices, loading, empty states, toasts, and confirmations. */
-	FEEDBACK: { id: "feedback", title: "Feedback" },
-	/** The signed-in frame. */
-	NAVIGATION: { id: "navigation", title: "Navigation" },
+	/** Menus and filter chips. */
+	MENUS: { id: "menus", title: "Menus and chips" },
+	/** The table of every loan. */
+	TABLE: { id: "table", title: "Loans table" },
+	/** Notices, failures, loading, toasts, and confirmations. */
+	MESSAGES: { id: "messages", title: "Messages" },
+	/** What the public pages are made of. */
+	PUBLIC: { id: "public", title: "Public pages" },
 } as const satisfies Record<string, GuideSection>;
 
 /**
@@ -109,8 +120,16 @@ export const LUMINANCE = {
 export const TYPE_SCALE = {
 	/** Largest first. Each `className` is written whole so Tailwind finds it. */
 	STEPS: [
-		{ className: "text-display-1", size: "clamp(2.75rem, 1.35rem + 5.2vw, 6rem)", copy: "Borrow what you need." },
-		{ className: "text-display-2", size: "clamp(2.25rem, 1.5rem + 2.9vw, 4rem)", copy: "Lend what you don’t." },
+		{
+			className: "text-display-1",
+			size: "6rem in the app. On public pages clamp(2.75rem, 1.35rem + 5.2vw, 6rem)",
+			copy: "Borrow what you need.",
+		},
+		{
+			className: "text-display-2",
+			size: "4rem in the app. On public pages clamp(2.25rem, 1.5rem + 2.9vw, 4rem)",
+			copy: "Lend what you don’t.",
+		},
 		{ className: "text-title", size: "1.75rem", copy: "Cordless drill" },
 		{ className: "text-heading", size: "1.25rem", copy: "You have no requests" },
 		{ className: "text-body", size: "1rem", copy: "Pick your dates and the lender approves or declines." },
@@ -135,6 +154,14 @@ export const BUTTON_SPECIMENS = {
 } as const;
 
 /**
+ * What the status specimens go through.
+ */
+export const STATUS_SPECIMENS = {
+	/** Every tone a status can take. */
+	TONES: ["normal", "quiet", "pending", "alert"] satisfies StatusTone[],
+} as const;
+
+/**
  * How tool conditions read on screen.
  */
 export const CONDITION_DISPLAY = {
@@ -148,188 +175,167 @@ export const CONDITION_DISPLAY = {
 } as const;
 
 /**
- * Days already lent out in the request form.
+ * Tools the specimens are about.
  */
-export const SAMPLE_BOOKINGS = {
-	/** Two booked ranges ahead of today. */
-	RANGES: [
-		{ startDate: daysFromToday(3), endDate: daysFromToday(5) },
-		{ startDate: daysFromToday(12), endDate: daysFromToday(18) },
-	] satisfies DateRange[],
+export const SAMPLE_TOOLS = {
+	/** Every tool that has a picture. */
+	PICTURED: [
+		{ name: "Cordless drill", category: "power-tools" },
+		{ name: "Orbital sander", category: "power-tools" },
+		{ name: "Socket set", category: "hand-tools" },
+		{ name: "Tape measure", category: "hand-tools" },
+		{ name: "Work torch", category: "other" },
+	] satisfies Pick<ToolSummary, "name" | "category">[],
+
+	/** Three without one, which show the drawing of their category. */
+	DRAWN: [
+		{ name: "Extension ladder", category: "other" },
+		{ name: "Stand mixer", category: "kitchen" },
+		{ name: "Camp stove", category: "camping" },
+	] satisfies Pick<ToolSummary, "name" | "category">[],
 } as const;
 
 /**
- * Invented loans that cover every status.
+ * Days of the rows in the list specimens and of the booked days in the week.
  */
-export const SAMPLE_LOANS = {
-	/** Requests for the caller's tools. */
-	INCOMING: [
-		{
-			tool: "Cordless drill",
-			category: "power-tools",
-			person: "Ravi M.",
-			status: "requested",
-			startDate: daysFromToday(2),
-			endDate: daysFromToday(4),
-			activity: ["Request notice sent 3 hours ago"],
+export const SAMPLE_RANGES = {
+	/** A request for the days ahead. */
+	ASKED: { startDate: daysFromToday(3), endDate: daysFromToday(5) } satisfies DateRange,
+
+	/** A loan that is out. */
+	OUT: { startDate: daysFromToday(-2), endDate: daysFromToday(3) } satisfies DateRange,
+
+	/** A request that reaches into the next month. */
+	ACROSS_MONTHS: { startDate: daysFromToday(18), endDate: daysFromToday(21) } satisfies DateRange,
+
+	/** Days another neighbor already has, in the week of buttons. */
+	BOOKED: { startDate: daysFromToday(8), endDate: daysFromToday(10) } satisfies DateRange,
+} as const;
+
+/**
+ * The day strips, one for each thing a strip has to draw, in the order they are shown.
+ */
+export const SAMPLE_STRIPS = {
+	/** One bar of each look, over fourteen days. */
+	EVERY_STATE: {
+		title: "Every state of a bar, over fourteen days",
+		label:
+			"Ravi M. had the tool from 8 to 10 January and is 1 day late. Meera S. has it on 12 and 13 January. You asked for 14 and 15 January. 16 and 17 January are booked. Tom H. asks for 18 and 19 January.",
+		bars: [
+			{ id: "out", startDate: daysFromToday(-3), endDate: daysFromToday(-1), state: "out", label: "Ravi M." },
+			{ id: "late", startDate: daysFromToday(0), endDate: daysFromToday(0), state: "late", label: "1 day late" },
+			{
+				id: "approved",
+				startDate: daysFromToday(1),
+				endDate: daysFromToday(2),
+				state: "approved",
+				label: "Meera S.",
+			},
+			{
+				id: "waiting",
+				startDate: daysFromToday(3),
+				endDate: daysFromToday(4),
+				state: "waiting",
+				label: "You asked",
+			},
+			{ id: "booked", startDate: daysFromToday(5), endDate: daysFromToday(6), state: "booked" },
+			{ id: "asks", startDate: daysFromToday(7), endDate: daysFromToday(8), state: "asks", label: "Tom H." },
+		],
+	} satisfies SampleStrip,
+
+	/** The days both ask for are hatched. */
+	OVERLAP: {
+		title: "Two requests that share a day",
+		label: "Ravi M. asks for 13 to 15 January. Meera S. asks for 15 to 17 January.",
+		bars: [
+			{ id: "ravi", startDate: daysFromToday(2), endDate: daysFromToday(4), state: "asks", label: "Ravi M." },
+			{ id: "meera", startDate: daysFromToday(4), endDate: daysFromToday(6), state: "asks", label: "Meera S." },
+		],
+	} satisfies SampleStrip,
+
+	/** The late days join the bar of the loan, with a row of notes under both. */
+	LATE: {
+		title: "A late loan with its reminders",
+		label: "Daniel O. had the tool from 2 to 8 January and is 3 days late.",
+		bars: [
+			{ id: "out", startDate: daysFromToday(-9), endDate: daysFromToday(-3), state: "out", label: "Daniel O." },
+			{ id: "late", startDate: daysFromToday(-2), endDate: daysFromToday(0), state: "late", label: "3 days late" },
+		],
+		notes: {
+			label: "Reminders",
+			days: [
+				{ date: daysFromToday(-2), text: "Sent" },
+				{ date: daysFromToday(0), text: "Sent" },
+				{ date: daysFromToday(2), text: "Next", isQuiet: true },
+			],
+			summary: "Reminders went on 9 and 11 January.\nThe next goes on 13 January.",
 		},
+	} satisfies SampleStrip,
+
+	/** Seven days, with room in the bar for a note. */
+	WEEK: {
+		title: "A week, with a note at the end of the bar",
+		label: "You have the torch until Thursday 14 January.",
+		bars: [
+			{
+				id: "torch",
+				startDate: daysFromToday(-2),
+				endDate: daysFromToday(3),
+				state: "out",
+				label: "You have it",
+				note: "Until Thu 14",
+			},
+		],
+	} satisfies SampleStrip,
+
+	/** A week from today with no bar. */
+	EMPTY: {
+		title: "Nothing booked",
+		label: "Nothing is booked in the next seven days.",
+		bars: [],
+	} satisfies SampleStrip,
+} as const;
+
+/**
+ * Loans as the table of every loan shows them.
+ */
+export const SAMPLE_TABLE = {
+	/** One with earlier messages, one whose last message failed, and one without any. */
+	LOANS: [
 		{
-			tool: "Stand mixer",
-			category: "kitchen",
-			person: "Meera S.",
-			email: "meera.s@example.com",
+			tool: { name: "Cordless drill", category: "power-tools" },
+			borrower: { firstName: "Ravi", lastInitial: "M", email: "ravi.m@example.com" },
+			lender: { firstName: "Asha", lastInitial: "K", email: "asha.k@example.com" },
+			range: { startDate: daysFromToday(-2), endDate: daysFromToday(3) },
 			status: "approved",
-			startDate: daysFromToday(-1),
-			endDate: daysFromToday(2),
-			activity: ["Approval notice not confirmed"],
+			daysOverdue: 0,
+			messages: [
+				{ id: "approved", sentence: "Approval notice sent 3 days ago", isFailed: false },
+				{ id: "requested", sentence: "Request notice sent 4 days ago", isFailed: false },
+			],
 		},
 		{
-			tool: "Pressure washer",
-			category: "cleaning",
-			person: "Daniel O.",
-			email: "daniel.o@example.com",
+			tool: { name: "Orbital sander", category: "power-tools" },
+			borrower: { firstName: "Meera", lastInitial: "S", email: "meera.srinivasan.long.address@example.com" },
+			lender: { firstName: "Tom", lastInitial: "H", email: "tom.h@example.com" },
+			range: { startDate: daysFromToday(-9), endDate: daysFromToday(-3) },
 			status: "overdue",
-			daysLate: 6,
-			startDate: daysFromToday(-9),
-			endDate: daysFromToday(-6),
-			activity: ["Approval notice sent 11 days ago", "Reminder sent 2 days ago"],
+			daysOverdue: 3,
+			messages: [
+				{ id: "second", sentence: "Reminder could not be delivered", isFailed: true },
+				{ id: "first", sentence: "Reminder sent 2 days ago", isFailed: false },
+			],
 		},
 		{
-			tool: "Extension ladder",
-			category: "other",
-			person: "Tom H.",
-			status: "returned",
-			startDate: daysFromToday(-20),
-			endDate: daysFromToday(-18),
-			activity: ["Return notice sent 17 days ago"],
-		},
-	] satisfies SampleLoan[],
-
-	/** The caller's own requests. */
-	MINE: [
-		{
-			tool: "Jigsaw",
-			category: "power-tools",
-			person: "Asha K.",
+			tool: { name: "Extension ladder", category: "other" },
+			borrower: { firstName: "Daniel", lastInitial: "O", email: "daniel.o@example.com" },
+			lender: { firstName: "Asha", lastInitial: "K", email: "asha.k@example.com" },
+			range: { startDate: daysFromToday(6), endDate: daysFromToday(8) },
 			status: "requested",
-			canCancel: true,
-			startDate: daysFromToday(9),
-			endDate: daysFromToday(11),
-			activity: ["Request notice sent 1 day ago"],
+			daysOverdue: 0,
+			messages: [],
 		},
-		{
-			tool: "Two-person tent",
-			category: "camping",
-			person: "Ravi M.",
-			email: "ravi.m@example.com",
-			status: "approved",
-			canCancel: true,
-			startDate: daysFromToday(14),
-			endDate: daysFromToday(20),
-			activity: ["Approval notice could not be delivered"],
-		},
-		{
-			tool: "Circular saw",
-			category: "power-tools",
-			person: "Meera S.",
-			status: "declined",
-			startDate: daysFromToday(6),
-			endDate: daysFromToday(7),
-			activity: ["Decline notice sent 4 days ago"],
-		},
-		{
-			tool: "Camp stove",
-			category: "camping",
-			person: "Daniel O.",
-			status: "cancelled",
-			startDate: daysFromToday(4),
-			endDate: daysFromToday(4),
-			activity: ["Cancellation notice sent 5 days ago"],
-		},
-		{
-			tool: "Hedge trimmer",
-			category: "garden",
-			person: "Tom H.",
-			status: "expired",
-			startDate: daysFromToday(-6),
-			endDate: daysFromToday(-5),
-			activity: ["Expiry notice sent 5 days ago"],
-		},
-	] satisfies SampleLoan[],
-} as const;
-
-/**
- * Lenders as the admin sees them.
- */
-export const SAMPLE_LENDERS = {
-	/** Name, listing count, and badge. */
-	ACCOUNTS: [
-		{ name: "Asha K.", listings: 9, isTrusted: true },
-		{ name: "Ravi M.", listings: 4, isTrusted: false },
-		{ name: "Meera S.", listings: 1, isTrusted: false },
-	],
-} as const;
-
-/**
- * The empty state of every list the app has.
- */
-export const SAMPLE_EMPTY_STATES = {
-	/** My listings, my requests, incoming, and tools under a filter. */
-	LISTS: [
-		{
-			title: "You have no listings",
-			sentence: "Add a tool you own and neighbors can ask to borrow it.",
-			action: { label: "Add a tool", href: "/listings" },
-		},
-		{
-			title: "You have no requests",
-			sentence: "Pick a tool, choose your dates, and send the lender a request.",
-			action: { label: "Browse tools", href: "/tools" },
-		},
-		{
-			title: "No one has asked yet",
-			sentence: "Requests for your tools show up here for you to approve or decline.",
-			action: { label: "View my listings", href: "/listings" },
-		},
-		{
-			title: "No automotive tools listed",
-			sentence: "Nothing in this category is listed right now.",
-			action: { label: "Show all tools", href: "/tools" },
-		},
-	],
-} as const;
-
-/**
- * Made-up listings for the specimens.
- */
-export const SAMPLE_CATALOG = {
-	/** Listed tools as an anonymous visitor sees them. */
-	TOOLS: [
-		{ name: "Cordless drill", category: "power-tools", isOnLoan: false },
-		{ name: "Circular saw", category: "power-tools", isOnLoan: false },
-		{ name: "Jigsaw", category: "power-tools", isOnLoan: true },
-		{ name: "Orbital sander", category: "power-tools", isOnLoan: false },
-		{ name: "Tape measure", category: "hand-tools", isOnLoan: false },
-		{ name: "Socket set", category: "hand-tools", isOnLoan: false },
-		{ name: "Claw hammer", category: "hand-tools", isOnLoan: false },
-		{ name: "Spirit level", category: "hand-tools", isOnLoan: false },
-		{ name: "Hedge trimmer", category: "garden", isOnLoan: false },
-		{ name: "Wheelbarrow", category: "garden", isOnLoan: false },
-		{ name: "Leaf rake", category: "garden", isOnLoan: false },
-		{ name: "Watering can", category: "garden", isOnLoan: false },
-		{ name: "Stand mixer", category: "kitchen", isOnLoan: false },
-		{ name: "Pasta machine", category: "kitchen", isOnLoan: false },
-		{ name: "Preserving pan", category: "kitchen", isOnLoan: false },
-		{ name: "Two-person tent", category: "camping", isOnLoan: false },
-		{ name: "Camp stove", category: "camping", isOnLoan: true },
-		{ name: "Cool box", category: "camping", isOnLoan: false },
-		{ name: "Pressure washer", category: "cleaning", isOnLoan: true },
-		{ name: "Carpet cleaner", category: "cleaning", isOnLoan: false },
-		{ name: "Car jack", category: "automotive", isOnLoan: false },
-		{ name: "Jump starter", category: "automotive", isOnLoan: false },
-		{ name: "Stepladder", category: "other", isOnLoan: false },
-		{ name: "Extension ladder", category: "other", isOnLoan: true },
-	] satisfies PublicTool[],
+	] satisfies SampleTableLoan[],
 } as const;
 
 /**
@@ -338,37 +344,13 @@ export const SAMPLE_CATALOG = {
 export const SAMPLE_FILTER = {
 	/** Where the filter starts. */
 	ALL_HREF: "/tools",
-	/** All tools, then the design's eight categories. */
+	/** All tools, then the eight categories, with made-up counts. */
 	CHOICES: [
-		{ href: "/tools", label: "All", count: SAMPLE_CATALOG.TOOLS.length },
+		{ href: "/tools", label: "All", count: 24 },
 		...TOOL.CATEGORIES.map((category) => ({
 			href: `/tools?category=${category}`,
 			label: CATEGORY_DISPLAY.NAMES[category],
-			count: SAMPLE_CATALOG.TOOLS.filter((tool) => tool.category === category).length,
+			count: 3,
 		})),
 	],
-} as const;
-
-/**
- * The signed-in navigation of an admin with three requests waiting.
- */
-export const SAMPLE_NAVIGATION = {
-	/** Links in bar order, with the current one marked by hand. */
-	LINKS: [
-		{ href: "/tools", label: "All tools" },
-		{ href: "/listings", label: "My listings" },
-		{ href: "/requests", label: "My requests" },
-		{ href: "/incoming", label: "Incoming", isCurrent: true, badge: { count: 3, label: "3 pending requests" } },
-		{ href: "/admin", label: "Admin" },
-	] satisfies NavigationLink[],
-} as const;
-
-/**
- * Dates as the lists write them, for example "12 Jan".
- */
-export const SHORT_DATE = {
-	/** Day before month, with the month named. */
-	LOCALE: "en-GB",
-	/** Day and short month. */
-	OPTIONS: { day: "numeric", month: "short" },
 } as const;

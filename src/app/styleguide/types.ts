@@ -1,5 +1,7 @@
+import type { StripBar, StripNotes } from "@/components/ui/day-strip/types";
+import type { LoanMessage } from "@/components/ui/loan-table/types";
 import type { LoanDisplayStatus, ThemeName } from "@/components/ui/types";
-import type { DateRange, ToolCategory } from "../../../shared/types";
+import type { DateRange, Neighbor, ToolSummary } from "../../../shared/types";
 
 /** A theme the style guide shows a specimen in. */
 export type SpecimenTheme = Exclude<ThemeName, "system">;
@@ -20,18 +22,23 @@ export interface PaletteToken {
 	on?: string;
 }
 
-/** An invented loan, shaped like the ones the request lists show. */
-export interface SampleLoan extends DateRange {
-	tool: string;
-	category: ToolCategory;
-	/** The other party, as first name and last initial. */
-	person: string;
-	status: LoanDisplayStatus;
-	email?: string;
-	daysLate?: number;
-	canCancel?: boolean;
-	activity: readonly string[];
+/** One day strip and what it is there to show. */
+export interface SampleStrip {
+	title: string;
+	/** The strip in words. */
+	label: string;
+	bars: StripBar[];
+	notes?: StripNotes;
 }
 
-/** Whether a list shows the caller's requests or the requests for the caller's tools. */
-export type LoanSide = "incoming" | "mine";
+/** An invented loan of the table. */
+export interface SampleTableLoan {
+	tool: Pick<ToolSummary, "name" | "category">;
+	borrower: Neighbor & { email: string };
+	lender: Neighbor & { email: string };
+	range: DateRange;
+	status: LoanDisplayStatus;
+	/** Zero for a loan that is not late. */
+	daysOverdue: number;
+	messages: LoanMessage[];
+}

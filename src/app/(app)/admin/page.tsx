@@ -1,16 +1,6 @@
-import type { Metadata } from "next";
-import { AdminScreen } from "@/components/admin/admin-screen";
-import { PageHeader } from "@/components/shell/page-header";
-
-export const metadata: Metadata = { title: "Admin" };
+import { redirect } from "next/navigation";
+import { APP_ROUTES } from "@/lib/routes/constants";
 
 export default function AdminPage() {
-	return (
-		<>
-			<PageHeader title="Admin" />
-			<div className="mt-8">
-				<AdminScreen />
-			</div>
-		</>
-	);
+	redirect(APP_ROUTES.ADMIN_LOANS);
 }

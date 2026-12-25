@@ -12,7 +12,8 @@ const voltLabelVariants = cva(
 				// 1.15em tall and 0.14em outside the column, so the text inside stays on it.
 				// The negative margins keep the headline's line spacing unchanged.
 				headline: "my-[-0.075em] ml-[-0.14em] px-[0.14em] leading-[1.15]",
-				data: "-mx-1 px-1 text-data leading-[1.45]",
+				// A label block: it hangs left by its padding, so its text stays on the column.
+				data: "-ml-1.5 rounded-label px-1.5 py-px text-data",
 			},
 		},
 		defaultVariants: {

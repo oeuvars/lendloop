@@ -2,36 +2,33 @@
 
 import { useQuery } from "convex/react";
 import type { ReactNode } from "react";
-import { NavigationShell } from "@/components/ui/navigation-shell";
-import type { NavigationLink } from "@/components/ui/types";
+import { APP_ROUTES } from "@/lib/routes/constants";
 import { api } from "../../../convex/_generated/api";
-import { AccountMenu } from "./account-menu";
-import { APP_NAVIGATION, PENDING_BADGE } from "./constants";
+import { DESK_NAVIGATION, PENDING_BADGE } from "./constants";
+import { DeskFrame } from "./desk-frame";
+import { PhoneAccount } from "./phone-account";
+import { SidebarAccount } from "./sidebar-account";
+import type { NavigationLink } from "./types";
 import { useProfile } from "./use-profile";
 
-/** The top bar over a signed-in page. */
+/** The frame of a signed-in person, with the count of requests that wait for their answer. */
 export function SignedInFrame({ children }: { children: ReactNode }) {
 	const { role } = useProfile();
 	const incoming = useQuery(api.loans.incoming);
 	const pendingCount = incoming?.filter((loan) => loan.status === "requested").length ?? 0;
+	const badge = {
+		count: pendingCount,
+		label: `${pendingCount} ${pendingCount === 1 ? PENDING_BADGE.ONE : PENDING_BADGE.MANY}`,
+	};
 
 	const links: NavigationLink[] = [
-		APP_NAVIGATION.TOOLS,
-		APP_NAVIGATION.LISTINGS,
-		APP_NAVIGATION.REQUESTS,
-		{
-			...APP_NAVIGATION.INCOMING,
-			badge: {
-				count: pendingCount,
-				label: `${pendingCount} ${pendingCount === 1 ? PENDING_BADGE.ONE : PENDING_BADGE.MANY}`,
-			},
-		},
-		...(role === "admin" ? [APP_NAVIGATION.ADMIN] : []),
+		...DESK_NAVIGATION.LINKS.map((link) => (link.href === APP_ROUTES.INCOMING ? { ...link, badge } : link)),
+		...(role === "admin" ? [DESK_NAVIGATION.ADMIN] : []),
 	];
 
 	return (
-		<NavigationShell links={links} account={<AccountMenu />} skipLabel={APP_NAVIGATION.SKIP_LABEL}>
+		<DeskFrame links={links} account={<SidebarAccount />} phoneAccount={<PhoneAccount />}>
 			{children}
-		</NavigationShell>
+		</DeskFrame>
 	);
 }

@@ -21,7 +21,7 @@ export function HomeHeader() {
 			</div>
 			{/* A phone shows the sign-in button on the same screen. */}
 			<Link
-				href={isSignedIn ? APP_ROUTES.TOOLS : HOME_LINKS.SIGN_IN}
+				href={isSignedIn ? APP_ROUTES.HOME : HOME_LINKS.SIGN_IN}
 				className="hidden min-h-11 min-w-11 items-center justify-end justify-self-end text-data underline-offset-4 hover:underline md:col-span-3 md:col-start-10 md:inline-flex"
 			>
 				{isSignedIn ? "Open the board" : "Sign in"}

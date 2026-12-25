@@ -1,7 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { classNames } from "./class-names";
 
-/** An inline message. The `alert` tone interrupts a screen reader and `normal` waits its turn. */
+/**
+ * Why something is not possible here, and where to go instead. The `alert` tone is for a failure and
+ * interrupts a screen reader. A `normal` one is read in place with the page around it, so pass
+ * `role="status"` only to one that stays mounted while its words change. `title` may hold a heading.
+ */
 export function Notice({
 	tone = "normal",
 	title,
@@ -12,6 +16,7 @@ export function Notice({
 }: Omit<ComponentProps<"div">, "title"> & {
 	tone?: "normal" | "alert";
 	title: ReactNode;
+	/** One button, or several that wrap. */
 	action?: ReactNode;
 }) {
 	const isAlert = tone === "alert";
@@ -20,18 +25,24 @@ export function Notice({
 		<div
 			data-slot="notice"
 			data-tone={tone}
-			role={isAlert ? "alert" : "status"}
-			className={classNames("border-l pl-4", isAlert ? "border-signal" : "border-ink", className)}
+			role={isAlert ? "alert" : undefined}
+			className={classNames(
+				"border-l py-0.5 pl-4 wrap-break-word",
+				isAlert ? "border-signal" : "border-ink",
+				className,
+			)}
 			{...props}
 		>
-			<p data-slot="notice-title" className={classNames("text-body font-medium", isAlert && "text-signal")}>
+			<div data-slot="notice-title" className={classNames("text-heading text-balance", isAlert && "text-signal")}>
 				{title}
-			</p>
-			<p data-slot="notice-description" className="text-small text-ink-muted">
-				{children}
-			</p>
+			</div>
+			{children && (
+				<div data-slot="notice-description" className="mt-1 text-small text-pretty text-ink-muted">
+					{children}
+				</div>
+			)}
 			{action && (
-				<div data-slot="notice-action" className="mt-3">
+				<div data-slot="notice-action" className="mt-3 flex flex-wrap gap-2 empty:hidden">
 					{action}
 				</div>
 			)}

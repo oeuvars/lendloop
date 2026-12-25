@@ -1,9 +1,10 @@
-import { CLOCK, COMMUNITY_DATE } from "./constants";
+import { CLOCK, COMMUNITY_DATE, COMMUNITY_TIME } from "./constants";
 
 /** The time every screen reads. It moves once a minute and runs a timer only while someone listens. */
 export class Clock {
 	private readonly listeners = new Set<() => void>();
 	private readonly calendar = new Intl.DateTimeFormat(COMMUNITY_DATE.LOCALE, COMMUNITY_DATE.FORMAT);
+	private readonly time = new Intl.DateTimeFormat(COMMUNITY_TIME.LOCALE, COMMUNITY_TIME.FORMAT);
 	private timer: ReturnType<typeof setTimeout> | null = null;
 
 	subscribe = (listener: () => void) => {
@@ -32,6 +33,11 @@ export class Clock {
 		const read = (wanted: Intl.DateTimeFormatPartTypes) => parts.find(({ type }) => type === wanted)?.value;
 
 		return `${read("year")}-${read("month")}-${read("day")}`;
+	}
+
+	/** The community's time of day at a moment, for example "18:40". */
+	timeOfDay({ at }: { at: number }) {
+		return this.time.format(at);
 	}
 
 	private schedule() {

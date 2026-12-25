@@ -14,7 +14,7 @@ export function SignInButton() {
 	if (isSignedIn) {
 		return (
 			<Button asChild>
-				<Link href={APP_ROUTES.TOOLS}>
+				<Link href={APP_ROUTES.HOME}>
 					{/* The hidden label holds the button at the size it had. */}
 					<span className="invisible inline-flex items-center gap-2">
 						Sign in to lend or borrow

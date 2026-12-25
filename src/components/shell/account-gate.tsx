@@ -9,10 +9,12 @@ import { AccountProblem } from "./account-problem";
 import { AccountSession } from "./account-session";
 import { AfterDelay } from "./after-delay";
 import { ACCOUNT_GATE } from "./constants";
-import { FrameSkeleton } from "./frame-skeleton";
 
-/** Renders its children only for a signed-in person whose account exists. */
-export function AccountGate({ children }: { children: ReactNode }) {
+/**
+ * Renders its children only for a signed-in person whose account exists, and `placeholder` until that
+ * is known.
+ */
+export function AccountGate({ placeholder, children }: { placeholder: ReactNode; children: ReactNode }) {
 	const clerk = useAuth();
 	const convex = useConvexAuth();
 	const router = useRouter();
@@ -22,14 +24,14 @@ export function AccountGate({ children }: { children: ReactNode }) {
 		if (isSignedOut) router.replace(PUBLIC_ROUTES.SIGN_IN);
 	}, [isSignedOut, router]);
 
-	if (!clerk.isLoaded || !clerk.isSignedIn || convex.isLoading) return <FrameSkeleton />;
+	if (!clerk.isLoaded || !clerk.isSignedIn || convex.isLoading) return placeholder;
 
 	if (!convex.isAuthenticated) {
 		return (
 			<AfterDelay
 				key={clerk.sessionId}
 				delayMs={ACCOUNT_GATE.CONFIRMATION_GRACE_MS}
-				placeholder={<FrameSkeleton />}
+				placeholder={placeholder}
 			>
 				<AccountProblem title="We could not confirm your sign-in" onRetry={() => window.location.reload()}>
 					LendLoop did not accept this sign-in. Try again, or sign out and sign in once more.
@@ -39,7 +41,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
 	}
 
 	return (
-		<AccountSession key={clerk.sessionId} sessionId={clerk.sessionId}>
+		<AccountSession key={clerk.sessionId} sessionId={clerk.sessionId} placeholder={placeholder}>
 			{children}
 		</AccountSession>
 	);

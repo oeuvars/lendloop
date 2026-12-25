@@ -7,15 +7,16 @@ import { ArrowUpRightGlyph } from "./glyphs";
 /** The button's classes, for elements that have to look like a button without being one. */
 export const buttonVariants = cva(
 	// The transparent border keeps every variant the same size as the outlined ones.
-	"relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity] duration-100 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
+	"relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity] duration-100 ease-out hover:opacity-85 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
 	{
 		variants: {
 			variant: {
-				primary: "bg-action text-on-action hover:opacity-85",
-				secondary: "border-ink text-ink hover:bg-surface-raised",
-				destructive: "border-signal text-signal hover:bg-surface-raised",
-				"destructive-solid": "bg-signal-fill text-on-signal hover:opacity-85",
-				quiet: "text-ink underline decoration-transparent underline-offset-4 hover:decoration-current pointer-coarse:min-w-11",
+				primary: "bg-action text-on-action",
+				// The border of an outlined button is its text color, also where a caller changes it.
+				secondary: "border-current text-ink",
+				destructive: "border-current text-signal",
+				"destructive-solid": "bg-signal-fill text-on-signal",
+				quiet: "text-ink underline decoration-1 underline-offset-4 pointer-coarse:min-w-11",
 			},
 			size: {
 				medium: "min-h-11 py-2 text-data leading-[1.3]",
@@ -26,6 +27,14 @@ export const buttonVariants = cva(
 		compoundVariants: [
 			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "medium", className: "px-6" },
 			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "small", className: "px-4" },
+			// Words with a line under them, 32px high at either size and 44px to touch. No border, because
+			// forced colors would paint a transparent one.
+			{
+				variant: "quiet",
+				size: ["medium", "small"],
+				className:
+					"min-h-8 rounded-none border-0 py-1 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
+			},
 		],
 		defaultVariants: {
 			variant: "primary",

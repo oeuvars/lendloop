@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { LoanDates } from "./index";
+
+/** Noon of 25 December 2026 in the community. */
+const now = Date.parse("2026-12-25T06:30:00Z");
+const dates = new LoanDates().at(now);
+
+describe("DateWriter", () => {
+	it.each([
+		["2026-12-25T06:30:00Z", "2026-12-25"],
+		["2026-12-25T18:29:59.999Z", "2026-12-25"],
+		["2026-12-25T18:30:00Z", "2026-12-26"],
+		["2026-12-31T18:30:00Z", "2027-01-01"],
+	])("reads the day of %s in the community", (at, today) => {
+		expect(new LoanDates().at(Date.parse(at)).today).toBe(today);
+	});
+
+	it.each([
+		["2027-01-02", "2027-01-04", "2 to 4 Jan", "2 to 4 January"],
+		["2026-12-29", "2027-01-01", "29 Dec to 1 Jan", "29 December to 1 January"],
+		["2026-12-08", "2026-12-09", "8 to 9 Dec", "8 and 9 December"],
+		["2026-12-31", "2027-01-01", "31 Dec to 1 Jan", "31 December and 1 January"],
+		["2027-01-04", "2027-01-04", "4 Jan", "4 January"],
+		["2028-02-28", "2028-03-01", "28 Feb to 1 Mar 2028", "28 February to 1 March 2028"],
+		["2027-09-01", "2027-09-03", "1 to 3 Sep 2027", "1 to 3 September 2027"],
+		// The year is left out up to 180 days either way and written from 181.
+		["2027-06-23", "2027-06-23", "23 Jun", "23 June"],
+		["2027-06-24", "2027-06-24", "24 Jun 2027", "24 June 2027"],
+		["2026-06-28", "2026-06-28", "28 Jun", "28 June"],
+		["2026-06-27", "2026-06-27", "27 Jun 2026", "27 June 2026"],
+		["2025-12-12", "2025-12-13", "12 to 13 Dec 2025", "12 and 13 December 2025"],
+		["2025-12-30", "2026-01-02", "30 Dec 2025 to 2 Jan 2026", "30 December 2025 to 2 January 2026"],
+	])("writes %s to %s", (startDate, endDate, short, long) => {
+		expect(dates.short({ startDate, endDate })).toBe(short);
+		expect(dates.long({ startDate, endDate })).toBe(long);
+	});
+
+	it.each([
+		["2027-01-04", "2027-01-04", "1 day"],
+		["2026-12-30", "2027-01-01", "3 days"],
+		["2028-02-28", "2028-03-01", "3 days"],
+		["2027-02-28", "2027-03-01", "2 days"],
+	])("counts %s to %s", (startDate, endDate, length) => {
+		expect(dates.length({ startDate, endDate })).toBe(length);
+	});
+
+	it.each([
+		[[], ""],
+		[["2026-12-22"], "22 December"],
+		[["2026-12-22", "2026-12-24"], "22 and 24 December"],
+		[["2026-12-24", "2026-12-20", "2026-12-22"], "20, 22 and 24 December"],
+		[["2026-12-20", "2026-12-24", "2026-12-20"], "20 and 24 December"],
+		[["2026-12-31", "2027-01-02"], "31 December and 2 January"],
+		[["2026-11-30", "2026-12-02", "2026-12-04"], "30 November, 2 and 4 December"],
+		[["2025-12-29", "2025-12-31"], "29 and 31 December 2025"],
+		[["2025-12-31", "2026-01-02"], "31 December 2025 and 2 January 2026"],
+	])("lists %j", (days, words) => {
+		expect(dates.list(days)).toBe(words);
+	});
+
+	it.each([
+		["2026-12-27", "Sun 27", "Sun 27 Dec"],
+		["2026-12-28", "Mon 28", "Mon 28 Dec"],
+		["2027-01-04", "Mon 4 Jan", "Mon 4 Jan"],
+		["2027-12-27", "Mon 27 Dec 2027", "Mon 27 Dec 2027"],
+	])("names the day %s", (date, plain, withMonth) => {
+		expect(dates.day(date)).toBe(plain);
+		expect(dates.day(date, { hasMonth: true })).toBe(withMonth);
+	});
+
+	it.each([
+		["2026-12-25", "today"],
+		["2026-12-26", "tomorrow"],
+		["2026-12-27", "Sunday"],
+		["2026-12-31", "Thursday"],
+		["2027-01-01", "1 January"],
+		["2027-01-12", "12 January"],
+		["2026-12-24", "24 December"],
+		["2027-07-01", "1 July 2027"],
+	])("names the deadline %s", (date, words) => {
+		expect(dates.deadline(date)).toBe(words);
+	});
+
+	it.each([
+		["2026-12-25T03:42:00Z", "Today, 09:12", "Today"],
+		["2026-12-24T18:30:00Z", "Today, 00:00", "Today"],
+		["2026-12-24T18:29:00Z", "Yesterday, 23:59", "Yesterday"],
+		["2026-12-24T13:10:00Z", "Yesterday, 18:40", "Yesterday"],
+		["2026-12-22T11:50:00Z", "22 December, 17:20", "3 days ago"],
+		["2026-12-12T11:50:00Z", "12 December, 17:20", "13 days ago"],
+		["2025-12-12T11:50:00Z", "12 December 2025, 17:20", "378 days ago"],
+		// The server's clock can run ahead, across midnight too.
+		["2026-12-25T06:35:00Z", "Today, 12:05", "Today"],
+		["2026-12-25T18:35:00Z", "Today, 00:05", "Today"],
+	])("writes the moment %s", (at, moment, age) => {
+		expect(dates.moment(Date.parse(at))).toBe(moment);
+		expect(dates.age(Date.parse(at))).toBe(age);
+	});
+
+	it("writes today and yesterday in lower case inside a sentence", () => {
+		const yesterday = Date.parse("2026-12-24T13:10:00Z");
+
+		expect(dates.age(now, { isMidSentence: true })).toBe("today");
+		expect(dates.age(yesterday, { isMidSentence: true })).toBe("yesterday");
+		expect(dates.moment(yesterday, { isMidSentence: true })).toBe("yesterday, 18:40");
+	});
+});

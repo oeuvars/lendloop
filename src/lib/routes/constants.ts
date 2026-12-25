@@ -2,11 +2,17 @@
  * Pages that need a signed-in user. The proxy protects each one and everything below it.
  */
 export const APP_ROUTES = {
-	/** Every listed tool. Where sign-in lands. */
+	/** What needs the person now. Where sign-in lands. */
+	HOME: "/home",
+
+	/** Every listed tool. */
 	TOOLS: "/tools",
 
 	/** The person's own listings. */
 	LISTINGS: "/listings",
+
+	/** The form for a new listing. */
+	LISTING_NEW: "/listings/new",
 
 	/** Requests the person sent as a borrower. */
 	REQUESTS: "/requests",
@@ -16,6 +22,26 @@ export const APP_ROUTES = {
 
 	/** Loans, listings, lenders, and automation health, for admins. */
 	ADMIN: "/admin",
+
+	/** Every loan, for admins. */
+	ADMIN_LOANS: "/admin/loans",
+
+	/** Every listed tool, for admins. */
+	ADMIN_LISTINGS: "/admin/listings",
+
+	/** People who own a listing, for admins. */
+	ADMIN_LENDERS: "/admin/lenders",
+
+	/** Health of the notification workflows, for admins. */
+	ADMIN_AUTOMATION: "/admin/automation",
+} as const;
+
+/**
+ * Query parameters the pages read.
+ */
+export const ROUTE_QUERY = {
+	/** The category the tools are narrowed to. */
+	CATEGORY: "category",
 } as const;
 
 /**

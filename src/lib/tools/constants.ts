@@ -1,3 +1,4 @@
+import { ROUTE_QUERY } from "@/lib/routes/constants";
 import { LISTING_LIMITS } from "../../../shared/constants";
 import type { ListingRemover, ToolCondition } from "../../../shared/types";
 import type { ListingDraft } from "./types";
@@ -10,7 +11,7 @@ export const TOOL_BROWSE = {
 	PAGE_SIZE: 20,
 
 	/** Query parameter that holds the chosen category. */
-	CATEGORY_PARAM: "category",
+	CATEGORY_PARAM: ROUTE_QUERY.CATEGORY,
 
 	/** Label of the filter that shows every category. */
 	ALL_LABEL: "All",

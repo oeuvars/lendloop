@@ -15,7 +15,9 @@ export function Toaster(props: ToasterProps) {
 	// Sonner's stylesheet is outside Tailwind's layers, so it wins over a plain utility. The
 	// important ones replace its timing, its travel distance, and its removed outline.
 	const toastClasses = classNames(
-		"flex w-(--width) items-center gap-4 border border-ink bg-surface px-4 py-3 font-sans text-small text-ink",
+		"flex w-(--width) items-center gap-4 rounded-panel border border-ink bg-surface-raised px-4 py-3 font-sans text-small text-ink",
+		// The type selector outranks the plain colors above.
+		"data-[type=error]:border-signal data-[type=error]:text-signal",
 		"motion-safe:duration-150! motion-safe:*:duration-150! motion-reduce:transition-none!",
 		"data-[mounted=false]:[--y:translateY(0.5rem)]! data-[front=true]:data-[removed=true]:data-[swipe-out=false]:[--y:translateY(0.5rem)]!",
 		"data-[expanded=false]:data-[front=false]:*:opacity-0",

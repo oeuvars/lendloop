@@ -6,6 +6,7 @@ import { classNames } from "./class-names";
 import { SELECT } from "./constants";
 import { controlVariants, useFieldControl } from "./field";
 import { CheckGlyph, ChevronDownGlyph } from "./glyphs";
+import { MENU } from "./menu/constants";
 import { useThemePortal } from "./theme-scope";
 import "./motion.css";
 
@@ -44,7 +45,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
 	);
 }
 
-/** The menu. It opens under the trigger inside the nearest theme scope and scrolls when tall. */
+/** The list of choices. It opens under the trigger inside the nearest theme scope and scrolls when tall. */
 export function SelectContent({
 	className,
 	children,
@@ -62,7 +63,7 @@ export function SelectContent({
 				position={position}
 				sideOffset={sideOffset}
 				className={classNames(
-					"relative z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] overflow-hidden rounded-panel border border-ink bg-surface text-ink motion-safe:data-[state=open]:animate-[ui-enter_140ms_ease-out]",
+					"relative z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] overflow-hidden rounded-panel border border-ink bg-surface-raised py-1 text-ink motion-safe:data-[state=open]:animate-[ui-enter_140ms_ease-out]",
 					position === "popper" && "w-(--radix-select-trigger-width)",
 					className,
 				)}
@@ -96,8 +97,11 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
 		<SelectPrimitive.Item
 			data-slot="select-item"
 			className={classNames(
-				// The ring is inset because the scrolling menu would clip an outer one.
-				"flex min-h-11 cursor-pointer select-none items-center justify-between gap-3 px-3 py-2 text-body focus-visible:-outline-offset-2 data-highlighted:bg-surface-raised data-disabled:pointer-events-none data-disabled:opacity-40",
+				MENU.ITEM_CLASSES,
+				"justify-between py-1.5 wrap-anywhere",
+				// Radix highlights the choice the pointer or the keyboard moved to last. A pointer at rest on
+				// another one must not light it too. Forced colors drop the fill, so an outline stands in.
+				"hover:bg-transparent hover:text-inherit forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:-outline-offset-2",
 				className,
 			)}
 			{...props}

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import AppError from "@/app/(app)/error";
+import { PANE_FAILURE } from "@/components/shell/constants";
 import { PageHeader } from "@/components/shell/page-header";
+import { PaneFailure } from "@/components/shell/pane-boundary";
 import { Button } from "@/components/ui/button";
 import { EmptyLoop } from "@/components/ui/logo";
 import { errorMessages } from "@/lib/errors";
@@ -31,5 +32,5 @@ export default function ToolError({ error, retry }: { error: unknown; retry: () 
 		);
 	}
 
-	return <AppError error={error} retry={retry} />;
+	return <PaneFailure title={PANE_FAILURE.PAGE_TITLE} error={error} retry={retry} />;
 }

@@ -1,5 +1,9 @@
 import type { ThemeName } from "@/components/ui/types";
+import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
+import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
+import { TOOL_BROWSE } from "@/lib/tools/constants";
+import { TOOL } from "../../../shared/constants";
 
 /**
  * How long the gate waits before it reports a failure.
@@ -19,6 +23,9 @@ export const APP_NAVIGATION = {
 	/** Link that jumps past the top bar. */
 	SKIP_LABEL: "Skip to content",
 
+	/** What needs the person now. */
+	HOME: { href: APP_ROUTES.HOME, label: "Home" },
+
 	/** Every listed tool. */
 	TOOLS: { href: APP_ROUTES.TOOLS, label: "Tools" },
 
@@ -31,8 +38,8 @@ export const APP_NAVIGATION = {
 	/** Requests received. */
 	INCOMING: { href: APP_ROUTES.INCOMING, label: "Incoming" },
 
-	/** Shown to admins only. */
-	ADMIN: { href: APP_ROUTES.ADMIN, label: "Admin" },
+	/** Shown to admins only. Leads to the loans. */
+	ADMIN: { href: APP_ROUTES.ADMIN_LOANS, label: "Admin" },
 } as const;
 
 /**
@@ -44,14 +51,6 @@ export const PENDING_BADGE = {
 
 	/** Follows any other count. */
 	MANY: "pending requests",
-} as const;
-
-/**
- * The Clerk account button.
- */
-export const ACCOUNT_MENU = {
-	/** A 44px round target around the avatar. */
-	ELEMENTS: { userButtonTrigger: "flex size-11 items-center justify-center rounded-full" },
 } as const;
 
 /**
@@ -70,3 +69,87 @@ export const THEME_ACTIONS = {
 	/** A screen on a stand. */
 	system: { label: "Follow device theme", path: "M2 3h12v8H2ZM5.5 14h5M8 11v3" },
 } as const satisfies Record<ThemeName, { label: string; path: string }>;
+
+/**
+ * The links of the signed-in frame, with the places under them.
+ */
+export const DESK_NAVIGATION = {
+	/** What everyone signed in can open, in order. */
+	LINKS: [
+		APP_NAVIGATION.HOME,
+		{
+			...APP_NAVIGATION.TOOLS,
+			everythingLabel: TOOL_BROWSE.ALL_LABEL,
+			places: TOOL.CATEGORIES.map((category) => ({
+				href: paths.tools({ category }),
+				label: CATEGORY_DISPLAY.NAMES[category],
+			})),
+		},
+		APP_NAVIGATION.LISTINGS,
+		APP_NAVIGATION.REQUESTS,
+		APP_NAVIGATION.INCOMING,
+	],
+
+	/** Comes after the others, for admins only. Leads to its first place, and is current on any of them. */
+	ADMIN: {
+		...APP_NAVIGATION.ADMIN,
+		places: [
+			{ href: APP_ROUTES.ADMIN_LOANS, label: "Loans" },
+			{ href: APP_ROUTES.ADMIN_LISTINGS, label: "Listings" },
+			{ href: APP_ROUTES.ADMIN_LENDERS, label: "Lenders" },
+			{ href: APP_ROUTES.ADMIN_AUTOMATION, label: "Automation" },
+		],
+	},
+} as const;
+
+/**
+ * How the signed-in frame arranges itself.
+ */
+export const DESK_LAYOUT = {
+	/** From here the sidebar, the list and the opened thing stand side by side. Matches `lg`. */
+	WIDE_QUERY: "(min-width: 64rem)",
+} as const;
+
+/**
+ * Said while the account opens, where a pane has nothing more exact to say.
+ */
+export const ACCOUNT_PENDING = {
+	/** Read by screen readers over the placeholder rows. */
+	LABEL: "Loading your account",
+} as const;
+
+/**
+ * Titles of the notice a pane shows when what it holds fails.
+ */
+export const PANE_FAILURE = {
+	/** The opened thing, or a page that has one pane. */
+	PAGE_TITLE: "This page could not load",
+
+	/** The list beside the opened thing. */
+	LIST_TITLE: "This list could not load",
+} as const;
+
+/**
+ * The account actions that are not themes, with their icons on the 16px glyph grid.
+ */
+export const ACCOUNT_ACTIONS = {
+	/** Opens the account dialog. A person's head and shoulders. */
+	MANAGE: {
+		label: "Manage account",
+		path: "M8 2.5a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5ZM2.75 13.75c.4-2.4 2.5-3.75 5.25-3.75s4.85 1.35 5.25 3.75",
+	},
+
+	/** Ends the session. An arrow leaving a box. */
+	SIGN_OUT: { label: "Sign out", path: "M6 2.75H2.75v10.5H6M6.5 8h7M10.5 4.75 13.75 8l-3.25 3.25" },
+} as const;
+
+/**
+ * The line under a person's name in their own account.
+ */
+export const ACCOUNT_ROLES = {
+	/** An admin, whether or not they are also a Trusted Lender. */
+	ADMIN: "Admin",
+
+	/** A lender whom an admin has marked as trusted. */
+	TRUSTED_LENDER: "Trusted Lender",
+} as const;

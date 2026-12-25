@@ -1,10 +1,28 @@
 import { parseCalendarDate } from "@/components/ui/calendar-date";
 import type { DateRange } from "../../../shared/types";
+import { CalendarNames } from "./calendar-names";
 import { AGE_WORDS, RANGE_WORDS } from "./constants";
+import { DateWriter } from "./writer";
 
 /** Writes lending days and the age of a moment the way every screen shows them. */
 export class LoanDates {
 	private readonly months = new Intl.DateTimeFormat(RANGE_WORDS.MONTH_LOCALE, RANGE_WORDS.MONTH_FORMAT);
+	private readonly names = new CalendarNames();
+
+	/** A writer that knows the moment, so it can say "tomorrow" and leave out a year nobody needs. */
+	at(now: number) {
+		return new DateWriter({ now, names: this.names });
+	}
+
+	/** "Sun" for a `YYYY-MM-DD` day. */
+	weekday(date: string) {
+		return this.names.weekday(date);
+	}
+
+	/** "Jan" for a `YYYY-MM-DD` day. */
+	month(date: string) {
+		return this.names.month(date);
+	}
 
 	/** "4 to 6 Jan 2027". The month and year are written once when both days share them. */
 	describeRange({ startDate, endDate }: DateRange) {

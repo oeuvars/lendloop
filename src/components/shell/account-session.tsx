@@ -7,11 +7,19 @@ import { errorMessages } from "@/lib/errors";
 import { api } from "../../../convex/_generated/api";
 import type { Profile } from "../../../shared/types";
 import { AccountProblem } from "./account-problem";
-import { FrameSkeleton } from "./frame-skeleton";
 import { ProfileContext } from "./use-profile";
 
 /** Creates or refreshes the account of one session, then provides its live profile. */
-export function AccountSession({ sessionId, children }: { sessionId: string; children: ReactNode }) {
+export function AccountSession({
+	sessionId,
+	placeholder,
+	children,
+}: {
+	sessionId: string;
+	/** Shows while the account is on its way. */
+	placeholder: ReactNode;
+	children: ReactNode;
+}) {
 	const ensureUser = useMutation(api.users.ensure);
 	const [enrolled, setEnrolled] = useState<Profile | null>(null);
 	const [failure, setFailure] = useState<{ error: unknown } | null>(null);
@@ -35,7 +43,7 @@ export function AccountSession({ sessionId, children }: { sessionId: string; chi
 	}, [sessionId, attempt, ensureUser]);
 
 	if (enrolled) return <ProfileContext value={liveProfile ?? enrolled}>{children}</ProfileContext>;
-	if (!failure) return <FrameSkeleton />;
+	if (!failure) return placeholder;
 
 	return (
 		<AccountProblem

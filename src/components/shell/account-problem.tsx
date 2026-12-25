@@ -3,11 +3,12 @@
 import { useClerk } from "@clerk/nextjs";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { LogoBar } from "@/components/ui/logo-bar";
-import { PUBLIC_ROUTES } from "@/lib/routes/constants";
+import { Heading } from "@/components/ui/heading";
+import { Notice } from "@/components/ui/notice";
+import { DeskFrame } from "./desk-frame";
+import { WidePane } from "./wide-pane";
 
-/** Stands in for the whole frame when the account cannot be opened. */
+/** Stands in for the page when the account cannot be opened, in a frame with nowhere to go. */
 export function AccountProblem({
 	title,
 	onRetry,
@@ -20,24 +21,26 @@ export function AccountProblem({
 	const { signOut } = useClerk();
 
 	return (
-		<>
-			<LogoBar href={PUBLIC_ROUTES.HOME} />
-			<main className="mx-auto w-full max-w-md px-4 py-16">
-				<EmptyState
-					role="alert"
-					title={title}
+		<DeskFrame links={[]}>
+			<WidePane>
+				<Notice
+					tone="alert"
+					title={<Heading>{title}</Heading>}
+					className="max-w-md"
 					action={
-						<div className="flex flex-wrap gap-3">
-							<Button onClick={onRetry}>Try again</Button>
-							<Button variant="secondary" onClick={() => void signOut()}>
+						<>
+							<Button variant="secondary" size="small" onClick={onRetry}>
+								Try again
+							</Button>
+							<Button variant="secondary" size="small" onClick={() => void signOut()}>
 								Sign out
 							</Button>
-						</div>
+						</>
 					}
 				>
 					{children}
-				</EmptyState>
-			</main>
-		</>
+				</Notice>
+			</WidePane>
+		</DeskFrame>
 	);
 }

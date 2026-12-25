@@ -80,14 +80,14 @@ export function ConfirmDialog({
 				<AlertDialog.Content
 					data-slot="confirm-dialog"
 					className={classNames(
-						"fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-panel border-t border-ink bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-left text-ink [--motion-shift:0.5rem] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-exit_120ms_ease-in_forwards] md:inset-0 md:m-auto md:h-fit md:w-full md:max-w-md md:rounded-panel md:border md:p-6",
+						"fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-3rem)] w-[min(28rem,100vw-3rem)] overflow-y-auto rounded-panel border border-ink bg-surface-raised p-8 text-left wrap-break-word text-ink [--motion-shift:0.5rem] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-exit_120ms_ease-in_forwards]",
 						className,
 					)}
 				>
-					<AlertDialog.Title data-slot="confirm-dialog-title" className="text-heading">
+					<AlertDialog.Title data-slot="confirm-dialog-title" className="text-title text-balance">
 						{title}
 					</AlertDialog.Title>
-					<AlertDialog.Description data-slot="confirm-dialog-description" className="mt-2 text-body">
+					<AlertDialog.Description data-slot="confirm-dialog-description" className="mt-3 text-body">
 						{description}
 					</AlertDialog.Description>
 					{failure && (
@@ -95,7 +95,7 @@ export function ConfirmDialog({
 							{ERROR_TEXT.PREFIX} {failure}
 						</p>
 					)}
-					<div data-slot="confirm-dialog-actions" className="mt-5 flex flex-wrap gap-3">
+					<div data-slot="confirm-dialog-actions" className="mt-6 flex flex-wrap gap-2">
 						<Button type="button" variant={confirmVariant} isPending={isPending} onClick={confirm}>
 							{confirmLabel}
 						</Button>

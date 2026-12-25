@@ -1,0 +1,27 @@
+import { TOOL_RENDERS } from "./constants";
+import type { ToolRender } from "./types";
+
+/** Finds the studio picture of a tool by the name it was listed under. */
+export class ToolRenders {
+	private readonly renders = new Map<string, ToolRender>(
+		TOOL_RENDERS.TOOLS.map(({ name, id, middleWidth, width, height }): [string, ToolRender] => {
+			const file = (size: number) =>
+				`${TOOL_RENDERS.PATH}/${id}/${TOOL_RENDERS.FILE_NAME.replace("{width}", String(size))}`;
+			const widths = [...TOOL_RENDERS.THUMBNAIL_WIDTHS, middleWidth, width];
+			const srcSet = widths.map((size) => `${file(size)} ${size}w`).join(", ");
+
+			return [this.keyOf(name), { id, src: file(middleWidth), srcSet, width, height }];
+		}),
+	);
+
+	/** Ignores case and the space around the name. Null for a tool nobody has photographed. */
+	find(name: string) {
+		return this.renders.get(this.keyOf(name)) ?? null;
+	}
+
+	private keyOf(name: string) {
+		return name.trim().toLowerCase();
+	}
+}
+
+export const toolRenders = new ToolRenders();

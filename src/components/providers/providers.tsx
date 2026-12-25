@@ -9,8 +9,8 @@ export function Providers({ children }: { children: ReactNode }) {
 		<ClerkProvider
 			appearance={CLERK_APPEARANCE}
 			localization={CLERK_LOCALIZATION}
-			signInFallbackRedirectUrl={APP_ROUTES.TOOLS}
-			signUpFallbackRedirectUrl={APP_ROUTES.TOOLS}
+			signInFallbackRedirectUrl={APP_ROUTES.HOME}
+			signUpFallbackRedirectUrl={APP_ROUTES.HOME}
 			afterSignOutUrl={PUBLIC_ROUTES.HOME}
 		>
 			<ConvexClientProvider>{children}</ConvexClientProvider>

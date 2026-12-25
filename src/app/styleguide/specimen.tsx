@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
+import { HeadingLevel } from "@/components/ui/heading";
 import { ThemeScope } from "@/components/ui/theme-scope";
 import { SPECIMEN } from "./constants";
 import type { GuideSection, SpecimenTheme } from "./types";
@@ -19,8 +20,8 @@ export function Section({ section, children }: { section: GuideSection; children
 }
 
 /**
- * The same content in the light and dark themes, side by side from `lg`. `isStacked` keeps
- * them one above the other, for content that needs the full width.
+ * The same content in the light and dark themes, side by side from `lg`, with the type sizes of the app.
+ * `isStacked` keeps them one above the other, for content that needs the full width.
  */
 export function Specimen({
 	title,
@@ -29,16 +30,21 @@ export function Specimen({
 }: {
 	title: string;
 	isStacked?: boolean;
-	/** A function when the content has to know which theme it is in. */
-	children: ReactNode | ((theme: SpecimenTheme) => ReactNode);
+	/**
+	 * Called once for each theme, so each copy has its own elements. One element put in both themes
+	 * renders a server component once, so both copies carry the same ids, and a `url(#…)` fill or an
+	 * `aria-labelledby` in the second copy points at the first.
+	 */
+	children: (theme: SpecimenTheme) => ReactNode;
 }) {
 	return (
 		<div>
 			<h3 className="text-data">{title}</h3>
 			<div className={classNames("mt-3 grid grid-cols-1", !isStacked && "lg:grid-cols-2")}>
 				{SPECIMEN.THEMES.map((theme) => (
-					<ThemeScope key={theme} theme={theme} className="min-w-0 p-4 md:p-6">
-						{typeof children === "function" ? children(theme) : children}
+					<ThemeScope key={theme} theme={theme} className="desk-type min-w-0 p-4 md:p-6">
+						{/* The headings of the kit stand under the title of the specimen. */}
+						<HeadingLevel level={4}>{children(theme)}</HeadingLevel>
 					</ThemeScope>
 				))}
 			</div>

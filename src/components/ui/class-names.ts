@@ -8,6 +8,7 @@ const mergeTailwind = extendTailwindMerge({
 		theme: {
 			text: [...TAILWIND_SCALE.TEXT],
 			radius: [...TAILWIND_SCALE.RADIUS],
+			spacing: [...TAILWIND_SCALE.SPACING],
 		},
 	},
 });

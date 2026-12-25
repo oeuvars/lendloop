@@ -14,6 +14,15 @@ describe("Clock", () => {
 		expect(clock.today({ at: Date.parse("2026-12-31T18:30:00.000Z") })).toBe("2027-01-01");
 	});
 
+	it.each([
+		["2026-03-14T13:10:00Z", "18:40"],
+		["2026-03-14T18:29:59.999Z", "23:59"],
+		["2026-03-14T18:30:00.000Z", "00:00"],
+		["2026-03-14T03:42:00Z", "09:12"],
+	])("reads the time of %s in Asia/Kolkata", (at, time) => {
+		expect(new Clock().timeOfDay({ at: Date.parse(at) })).toBe(time);
+	});
+
 	it("moves on each minute and runs no timer without a listener", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-03-14T10:00:30Z"));
