@@ -1,0 +1,86 @@
+{
+ "name": "LendLoop",
+ "title": "Two L’s",
+ "idea": "An L for Lend with an L for Loop inside it, both cut at 45 degrees.",
+ "traced_from": "arena 15804747",
+ "grid": 48,
+ "mark": [
+  {
+   "op": "add",
+   "shape": "polygon",
+   "points": [
+    [
+     3,
+     45
+    ],
+    [
+     3,
+     12.6
+    ],
+    [
+     12.6,
+     3.0
+    ],
+    [
+     12.6,
+     35.4
+    ],
+    [
+     45.0,
+     35.4
+    ],
+    [
+     35.4,
+     45
+    ]
+   ]
+  },
+  {
+   "op": "add",
+   "shape": "polygon",
+   "points": [
+    [
+     15.2,
+     32.8
+    ],
+    [
+     15.2,
+     12.6
+    ],
+    [
+     24.8,
+     3.0
+    ],
+    [
+     24.8,
+     23.2
+    ],
+    [
+     45.0,
+     23.2
+    ],
+    [
+     35.4,
+     32.8
+    ]
+   ]
+  }
+ ],
+ "wordmark": {
+  "text": "LendLoop",
+  "font": "Special Gothic",
+  "weight": 500,
+  "tracking": -25
+ },
+ "lockup": {
+  "mark_scale": 1.75,
+  "gap": 0.52
+ },
+ "palette": {
+  "ink": "#000000",
+  "paper": "#e6e8eb",
+  "accent": "#dffd0a",
+  "neutral": "#c9ced5",
+  "tint": "#f0f2f4"
+ }
+}

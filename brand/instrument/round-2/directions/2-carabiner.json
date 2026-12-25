@@ -1,0 +1,33 @@
+{
+ "name": "LendLoop",
+ "title": "Carabiner",
+ "idea": "A loop with a gate. It opens to let a tool go and shuts when the tool is back.",
+ "grid": 48,
+ "mark": [
+  {
+   "op": "add",
+   "shape": "trace",
+   "file": "paths/carabiner.svg",
+   "x": 0,
+   "y": 0,
+   "size": 48
+  }
+ ],
+ "wordmark": {
+  "text": "LendLoop",
+  "font": "Special Gothic Condensed One",
+  "weight": 400,
+  "tracking": 8
+ },
+ "lockup": {
+  "mark_scale": 1.42,
+  "gap": 0.42
+ },
+ "palette": {
+  "ink": "#000000",
+  "paper": "#e6e8eb",
+  "accent": "#dffd0a",
+  "neutral": "#c9ced5",
+  "tint": "#f0f2f4"
+ }
+}
