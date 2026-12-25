@@ -122,7 +122,10 @@ describe("which loans are due", () => {
 		const after = await heartbeats();
 		expect(after).toHaveLength(1);
 		expect(after[0].workflow).toBe("overdue-reminders");
-		expect(after[0].lastSeenAt - first.lastSeenAt).toBeGreaterThanOrEqual(DURATION.DAY_MS);
+		// Compared with the clock, because convex-test runs `first` a millisecond late: it
+		// moves on a little for every commit made while the clock stands still.
+		expect(after[0].lastSeenAt).toBe(Date.now());
+		expect(after[0].lastSeenAt).toBeGreaterThan(first.lastSeenAt);
 	});
 });
 

@@ -229,9 +229,7 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 `.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
 
-`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. It starts only by hand and needs three repository secrets from a claimed Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends.
-
-The project has no remote repository yet, so CI has never run. The tests are written and have never been run, here or anywhere else.
+`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. It starts only by hand and needs three repository secrets from a claimed Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. This workflow has never been run.
 
 | Command | What it does |
 |---|---|
@@ -257,7 +255,7 @@ The project has no remote repository yet, so CI has never run. The tests are wri
 
 The setup above was followed once from step 1 to step 6, with empty volumes, in a checkout that already had its packages installed. A scripted browser then took one loan from listing to return with two accounts, and all three emails arrived in Mailpit. The following was not checked:
 
-- No test and no CI workflow has been run.
+- The end-to-end workflow and its Playwright test were never run.
 - The Clerk steps for claiming an instance or creating a new one were not run. The setup used the unclaimed instance with its JWT template.
 - The containers were run with Colima on an Apple silicon Mac. Linux and Docker Desktop were not tried.
 - Email was sent to Mailpit only, never through a real provider.
