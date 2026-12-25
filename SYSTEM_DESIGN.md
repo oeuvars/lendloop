@@ -490,6 +490,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 | `/incoming` | Signed in | Incoming requests, with approve, decline, mark returned, the borrower's email once approved, and activity. |
 | `/admin` | Admin | All loans, all listings with remove, lenders with the Trusted Lender toggle, automation health. |
 | Any other address | Public | A 404 page with the hand of the logo, without its nut, and a button to the homepage. |
+| Any address, when the server fails | Public | The logo, one sentence and a button that loads the page again. The server can fail before it renders, for example in the proxy, and then Next.js sends a static page that only the Pages Router can replace. `src/pages/500.tsx` is that page and the only one outside `src/app/`. |
 
 ### Rendering and data flow
 
