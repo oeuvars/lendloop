@@ -270,6 +270,19 @@ describe("authorization matrix", () => {
 		const all = await admin.client.query(api.admin.loans, { paginationOpts: firstPage });
 		expect(idsOf(all.page)).toEqual([loanId]);
 	});
+
+	it("forbids both admin lookups to a non-admin, even for an id that names nothing", async () => {
+		const { stranger } = await cast();
+
+		await expectRefusal(
+			stranger.client.query(api.admin.listing, { toolId: "abc" }),
+			"FORBIDDEN",
+		);
+		await expectRefusal(
+			stranger.client.query(api.admin.listedBy, { userId: "abc" }),
+			"FORBIDDEN",
+		);
+	});
 });
 
 describe("admin.removeListing", () => {
@@ -440,6 +453,14 @@ describe("admin.listing", () => {
 
 		await expectRefusal(admin.client.query(api.admin.listing, { toolId }), "NOT_FOUND");
 	});
+
+	it("does not find a tool by an id that names no tool", async () => {
+		const { owner, admin } = await cast();
+
+		for (const toolId of ["abc", owner.userId]) {
+			await expectRefusal(admin.client.query(api.admin.listing, { toolId }), "NOT_FOUND");
+		}
+	});
 });
 
 describe("admin.listedBy", () => {
@@ -478,6 +499,15 @@ describe("admin.listedBy", () => {
 			admin.client.query(api.admin.listedBy, { userId: owner.userId }),
 			"NOT_FOUND",
 		);
+	});
+
+	it("does not find a user by an id that names no user", async () => {
+		const { owner, admin } = await cast();
+		const toolId = await world.list(owner);
+
+		for (const userId of ["abc", toolId]) {
+			await expectRefusal(admin.client.query(api.admin.listedBy, { userId }), "NOT_FOUND");
+		}
 	});
 });
 

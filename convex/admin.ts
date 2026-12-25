@@ -23,13 +23,13 @@ export const lenders = adminQuery({
 });
 
 export const listing = adminQuery({
-	args: { toolId: v.id("tools") },
+	args: { toolId: v.string() },
 	handler: async (ctx, { toolId }): Promise<AdminListing> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.detailAsAdmin(toolId),
 });
 
 export const listedBy = adminQuery({
-	args: { userId: v.id("users") },
+	args: { userId: v.string() },
 	handler: async (ctx, { userId }): Promise<ToolSummary[]> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.listedBy(userId),
 });

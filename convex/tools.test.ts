@@ -491,6 +491,14 @@ describe("browsing", () => {
 
 		await expectRefusal(borrower.client.query(api.tools.detail, { toolId }), "NOT_FOUND");
 	});
+
+	it("does not find a tool by an id that names no tool", async () => {
+		const { lender, borrower } = await neighbors();
+
+		for (const toolId of ["abc", lender.userId]) {
+			await expectRefusal(borrower.client.query(api.tools.detail, { toolId }), "NOT_FOUND");
+		}
+	});
 });
 
 describe("my listings", () => {

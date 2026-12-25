@@ -128,7 +128,7 @@ Rules that apply to every handler:
 
 - The acting user comes from `ctx.auth`. No function accepts a user id for "who is acting".
 - Ownership is checked against the loaded document inside the same transaction as the write.
-- Every argument has a validator.
+- Every argument has a validator. The three queries whose id comes from a URL (`tools.detail`, `admin.listing`, `admin.listedBy`) take it as text and resolve it in the model, so an id that names nothing is `NOT_FOUND` whatever its shape.
 - Every response goes through an explicit mapper to a response type. Documents are never returned raw, so the email and the Clerk subject cannot leak by accident.
 - A loan requested by someone who is not a party to it returns `NOT_FOUND`, so loan ids cannot be probed.
 

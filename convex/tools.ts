@@ -13,7 +13,7 @@ export const list = userQuery({
 });
 
 export const detail = userQuery({
-	args: { toolId: v.id("tools") },
+	args: { toolId: v.string() },
 	handler: async (ctx, { toolId }): Promise<ToolDetail> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.detail(toolId),
 });

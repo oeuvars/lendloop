@@ -10,7 +10,7 @@ import type {
 	ToolDetail,
 	ToolSummary,
 } from "../../../shared/types";
-import type { Doc, Id } from "../../_generated/dataModel";
+import type { Doc, Id, TableNames } from "../../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../../_generated/server";
 import { refuse } from "../../lib/errors";
 import { limiter } from "../../lib/limiter";
@@ -116,13 +116,13 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		return { ...result, page };
 	}
 
-	async detail(toolId: Id<"tools">): Promise<ToolDetail> {
+	async detail(toolId: string): Promise<ToolDetail> {
 		const { _id: actorId, role } = this.signedIn;
-		const tool = await this.find(toolId);
+		const tool = await this.find(this.resolved(toolId, { in: "tools" }));
 		if (!tool.isListed && tool.ownerId !== actorId && role !== "admin") refuse("NOT_FOUND");
 		const [lender, occupancy] = await Promise.all([
 			this.users.find(tool.ownerId),
-			this.loans.occupancy(toolId),
+			this.loans.occupancy(tool._id),
 		]);
 		return {
 			...this.summary({ tool, lender, occupancy }),
@@ -135,13 +135,13 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 	 * the pane an admin has open must outlive the removal made from it. Only an admin function
 	 * may call it.
 	 */
-	async detailAsAdmin(toolId: Id<"tools">): Promise<AdminListing> {
-		const tool = await this.find(toolId);
+	async detailAsAdmin(toolId: string): Promise<AdminListing> {
+		const tool = await this.find(this.resolved(toolId, { in: "tools" }));
 		const [lender, occupancy, owned, openLoans] = await Promise.all([
 			this.users.find(tool.ownerId),
-			this.loans.occupancy(toolId),
+			this.loans.occupancy(tool._id),
 			this.ownedBy(tool.ownerId),
-			this.loans.openOn(toolId),
+			this.loans.openOn(tool._id),
 		]);
 		const listingCount = owned.filter(({ isListed }) => isListed).length;
 		return {
@@ -153,9 +153,9 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 	}
 
 	/** The tools one user lists, newest first. */
-	async listedBy(userId: Id<"users">): Promise<ToolSummary[]> {
-		const lender = await this.users.find(userId);
-		const listed = (await this.ownedBy(userId)).filter(({ isListed }) => isListed);
+	async listedBy(userId: string): Promise<ToolSummary[]> {
+		const lender = await this.users.find(this.resolved(userId, { in: "users" }));
+		const listed = (await this.ownedBy(lender._id)).filter(({ isListed }) => isListed);
 		return await Promise.all(
 			listed.map(async (tool) => {
 				const occupancy = await this.loans.occupancy(tool._id);
@@ -284,6 +284,20 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		const tool = await this.ctx.db.get(toolId);
 		if (!tool) refuse("NOT_FOUND");
 		return tool;
+	}
+
+	/**
+	 * A page passes on whatever stands in its URL. Text that is no id of the table names
+	 * nothing, so it is refused like the id of a row that is gone. The queries take text
+	 * because `v.id` would fail before the handler, without a code a page can read.
+	 */
+	private resolved<Table extends TableNames>(
+		id: string,
+		{ in: table }: { in: Table },
+	): Id<Table> {
+		const resolvedId = this.ctx.db.normalizeId(table, id);
+		if (!resolvedId) refuse("NOT_FOUND");
+		return resolvedId;
 	}
 
 	/** Trims the text, then checks its length. Only the draft's own fields pass through. */
