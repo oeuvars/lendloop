@@ -22,14 +22,13 @@ const late = loan({ startDate: "2026-12-15", endDate: "2026-12-21", isOverdue: t
 
 describe("loanBars", () => {
 	it.each([
-		[loan({ status: "requested" }), false, "asks"],
-		[loan({ status: "requested" }), true, "waiting"],
+		[loan({ status: "requested" }), "asks"],
 		// Starting tomorrow, starting today, and started.
-		[loan({ startDate: "2026-12-26" }), false, "approved"],
-		[loan({ startDate: today }), false, "out"],
-		[loan(), false, "out"],
-	])("draws %o, own %s, as %s", (drawn, isOwn, state) => {
-		expect(loanBars(drawn, { today, isOwn })).toEqual([
+		[loan({ startDate: "2026-12-26" }), "approved"],
+		[loan({ startDate: today }), "out"],
+		[loan(), "out"],
+	])("draws %o as %s", (drawn, state) => {
+		expect(loanBars(drawn, { today })).toEqual([
 			{ id: "loan", startDate: drawn.startDate, endDate: drawn.endDate, state },
 		]);
 	});

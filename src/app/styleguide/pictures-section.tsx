@@ -41,7 +41,7 @@ export function PicturesSection() {
 			<ToolHeader
 				tool={tool}
 				specifications={[CATEGORY_DISPLAY.NAMES[tool.category], "Condition good", "Lent 9 times"]}
-				description="Comes with everything that was in the box. Bring it back clean, please."
+				description={"Comes with everything that was in the box.\nBring it back clean, please."}
 			/>
 			{/* Long enough to reach the picture, so it shows that the first title stays clear of it. */}
 			<DetailSection title="Two neighbors want this tool on the same three days." />

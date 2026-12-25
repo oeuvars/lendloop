@@ -7,7 +7,8 @@ import { countCalendarDays, shiftCalendarDate } from "@/components/ui/calendar-d
 import { CALENDAR } from "@/components/ui/constants";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import type { AdminLoan, IncomingLoan, Loan, LoanActivity } from "../../../../shared/types";
-import { SAMPLE_ACCOUNT, SAMPLE_LOANS } from "./constants";
+import { SAMPLE_ACCOUNT } from "./constants";
+import { useSampleStore } from "./sample-store";
 import type { SampleLoan } from "./types";
 
 /** The part of a loan that every person who may see it gets. */
@@ -42,15 +43,16 @@ function loanFrom(sample: SampleLoan, { now, today }: { now: number; today: stri
 
 /** The sample loans as `useQuery(api.loans.incoming)` would return them. Undefined while they load. */
 export function useSampleLoans(): IncomingLoan[] | undefined {
+	const { loans } = useSampleStore();
 	const now = useNow();
 	const { today } = useDates();
 
 	return useMemo(
 		() =>
-			SAMPLE_LOANS.ALL.map((sample): IncomingLoan => {
+			loans.map((sample): IncomingLoan => {
 				const loan = loanFrom(sample, { now, today });
 				const { firstName, lastInitial, email, history } = sample.borrower;
-				const out = SAMPLE_LOANS.ALL.filter(
+				const out = loans.filter(
 					(other) => other.borrower === sample.borrower && other.status === "approved" && other.startsIn <= 0,
 				);
 
@@ -66,18 +68,19 @@ export function useSampleLoans(): IncomingLoan[] | undefined {
 					},
 				};
 			}),
-		[now, today],
+		[loans, now, today],
 	);
 }
 
 /** The same loans with both people and their addresses, as an admin gets them. */
 export function useSampleAdminLoans(): AdminLoan[] | undefined {
+	const { loans } = useSampleStore();
 	const now = useNow();
 	const { today } = useDates();
 
 	return useMemo(
 		() =>
-			SAMPLE_LOANS.ALL.map((sample): AdminLoan => {
+			loans.map((sample): AdminLoan => {
 				const { firstName, lastInitial, email } = sample.borrower;
 
 				return {
@@ -86,6 +89,6 @@ export function useSampleAdminLoans(): AdminLoan[] | undefined {
 					borrower: { firstName, lastInitial, email },
 				};
 			}),
-		[now, today],
+		[loans, now, today],
 	);
 }

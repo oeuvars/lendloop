@@ -10,7 +10,7 @@ import { Specifications } from "./specifications";
  * The header of an opened tool, with its picture when it has one. `picture="beside-form"` is for a page
  * whose form follows the header: the picture stands beside the form in a wide pane and not at all in a
  * narrow one. Under a picture that hangs beside the name in a narrow pane, the description takes the
- * whole width.
+ * whole width. It keeps its line breaks, which a lender types in a `Textarea`.
  */
 export function ToolHeader({
 	tool,
@@ -37,7 +37,7 @@ export function ToolHeader({
 						{specifications && <Specifications items={specifications} />}
 						{description && (
 							// Starts under the fourth of seven days, inset like their numbers.
-							<p className="wrap-break-word not-first:mt-3 pane-wide:col-start-2 pane-wide:pl-2 pane-wide:not-first:mt-0">
+							<p className="wrap-break-word whitespace-pre-line not-first:mt-3 pane-wide:col-start-2 pane-wide:pl-2 pane-wide:not-first:mt-0">
 								{description}
 							</p>
 						)}
@@ -68,7 +68,7 @@ export function ToolHeader({
 					/>
 				}
 			>
-				{description}
+				{description && <p className="wrap-break-word whitespace-pre-line">{description}</p>}
 			</DetailHeader>
 		);
 	}
@@ -108,7 +108,9 @@ export function ToolHeader({
 		>
 			{description && (
 				// In a wide pane it stands beside the picture, so it is narrow enough to stay clear of it.
-				<p className="wrap-break-word pane-wide:max-w-72 pane-wide:text-small">{description}</p>
+				<p className="wrap-break-word whitespace-pre-line pane-wide:max-w-72 pane-wide:text-small">
+					{description}
+				</p>
 			)}
 		</DetailHeader>
 	);

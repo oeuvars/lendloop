@@ -1,6 +1,9 @@
 import type { DateRange } from "../../../../shared/types";
 
-/** What a bar says about its loan, which sets its look. */
+/**
+ * What a bar says about its loan, which sets its look. An unanswered request is `asks` on both sides.
+ * No frame of the design uses `waiting`.
+ */
 export type LoanBarState = "out" | "late" | "asks" | "approved" | "waiting" | "booked";
 
 /** How many days a row shows. */

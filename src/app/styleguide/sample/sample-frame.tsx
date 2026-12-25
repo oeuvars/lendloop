@@ -6,6 +6,7 @@ import { PENDING_BADGE } from "@/components/shell/constants";
 import { DeskFrame } from "@/components/shell/desk-frame";
 import { PendingFrame } from "@/components/shell/pending-frame";
 import { SAMPLE_ACCOUNT, SAMPLE_NAVIGATION, SAMPLE_ROUTES } from "./constants";
+import { SampleStore } from "./sample-store";
 import { useSampleLoans } from "./use-sample-loans";
 
 /** Nothing to listen to: a browser that has taken the page over keeps it. */
@@ -44,5 +45,9 @@ export function SampleFrame({ children }: { children: ReactNode }) {
 	);
 	if (!isInBrowser) return <PendingFrame links={[...SAMPLE_NAVIGATION.LINKS]}>{children}</PendingFrame>;
 
-	return <LoadedFrame>{children}</LoadedFrame>;
+	return (
+		<SampleStore>
+			<LoadedFrame>{children}</LoadedFrame>
+		</SampleStore>
+	);
 }

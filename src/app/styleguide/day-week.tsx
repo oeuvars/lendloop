@@ -9,14 +9,23 @@ import { loanDates } from "@/lib/dates";
 import type { DateRange } from "../../../shared/types";
 import { SAMPLE_CLOCK, SAMPLE_RANGES } from "./constants";
 
-/** Three weeks to choose days in. A first press chooses one day, a later day after it makes a range. */
+/**
+ * Three weeks to choose days in, of which the last days are closed. A first press chooses one day, a
+ * later day after it makes a range.
+ */
 export function DayWeeks() {
 	const [range, setRange] = useState<DateRange | null>(null);
 	const dates = loanDates.at(SAMPLE_CLOCK.NOW);
 	const { TODAY } = SAMPLE_CLOCK;
-	const { BOOKED } = SAMPLE_RANGES;
+	const { OPEN, BOOKED } = SAMPLE_RANGES;
 	const bars: StripBar[] = [{ ...BOOKED, id: "booked", state: "booked" }];
 	if (range) bars.push({ ...range, id: "chosen", state: "asks", label: "You" });
+
+	function stateOf(date: string) {
+		if (date < OPEN.startDate || date > OPEN.endDate) return "closed";
+
+		return date >= BOOKED.startDate && date <= BOOKED.endDate ? "booked" : "open";
+	}
 
 	function choose(date: string) {
 		const isExtending = range && range.startDate === range.endDate && date > range.startDate;
@@ -36,15 +45,15 @@ export function DayWeeks() {
 					today={TODAY}
 					bars={bars}
 					renderDay={(date) => {
-						const isBooked = date >= BOOKED.startDate && date <= BOOKED.endDate;
+						const state = stateOf(date);
 						const isChosen = range !== null && date >= range.startDate && date <= range.endDate;
 
 						return (
 							<button
 								type="button"
-								disabled={isBooked}
+								disabled={state !== "open"}
 								aria-pressed={isChosen}
-								aria-label={`${dates.long({ startDate: date, endDate: date })}${isBooked ? ", booked" : ""}`}
+								aria-label={`${dates.long({ startDate: date, endDate: date })}${state === "booked" ? ", booked" : ""}`}
 								onClick={() => choose(date)}
 								className="cursor-pointer text-left -outline-offset-2 disabled:cursor-default"
 							>
@@ -53,7 +62,7 @@ export function DayWeeks() {
 									today={TODAY}
 									note="month"
 									hasMonth={date === TODAY}
-									state={isBooked ? "booked" : "open"}
+									state={state}
 									size="small"
 								/>
 							</button>

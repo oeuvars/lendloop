@@ -208,7 +208,10 @@ export const SAMPLE_RANGES = {
 	/** A request that reaches into the next month. */
 	ACROSS_MONTHS: { startDate: daysFromToday(18), endDate: daysFromToday(21) } satisfies DateRange,
 
-	/** Days another neighbor already has, in the week of buttons. */
+	/** The days that can be chosen in the weeks of buttons. */
+	OPEN: { startDate: daysFromToday(0), endDate: daysFromToday(17) } satisfies DateRange,
+
+	/** Days among them that another neighbor already has. */
 	BOOKED: { startDate: daysFromToday(8), endDate: daysFromToday(10) } satisfies DateRange,
 } as const;
 
@@ -220,7 +223,7 @@ export const SAMPLE_STRIPS = {
 	EVERY_STATE: {
 		title: "Every state of a bar, over fourteen days",
 		label:
-			"Ravi M. had the tool from 8 to 10 January and is 1 day late. Meera S. has it on 12 and 13 January. You asked for 14 and 15 January. 16 and 17 January are booked. Tom H. asks for 18 and 19 January.",
+			"Ravi M. had the tool from 8 to 10 January and is 1 day late. Meera S. has it on 12 and 13 January. 14 and 15 January are waiting. 16 and 17 January are booked. Tom H. asks for 18 and 19 January.",
 		bars: [
 			{ id: "out", startDate: daysFromToday(-3), endDate: daysFromToday(-1), state: "out", label: "Ravi M." },
 			{ id: "late", startDate: daysFromToday(0), endDate: daysFromToday(0), state: "late", label: "1 day late" },
@@ -236,7 +239,7 @@ export const SAMPLE_STRIPS = {
 				startDate: daysFromToday(3),
 				endDate: daysFromToday(4),
 				state: "waiting",
-				label: "You asked",
+				label: "Waiting",
 			},
 			{ id: "booked", startDate: daysFromToday(5), endDate: daysFromToday(6), state: "booked" },
 			{ id: "asks", startDate: daysFromToday(7), endDate: daysFromToday(8), state: "asks", label: "Tom H." },

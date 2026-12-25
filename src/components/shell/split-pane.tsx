@@ -1,7 +1,7 @@
 "use client";
 
 import { useSelectedLayoutSegment } from "next/navigation";
-import { Suspense, useId, useState, type ReactNode, type Ref, type RefObject } from "react";
+import { Suspense, useId, useOptimistic, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { DetailSkeleton } from "@/components/ui/detail/detail-skeleton";
 import { Heading, HeadingLevel } from "@/components/ui/heading";
@@ -103,18 +103,19 @@ function RoutedSplitPane({
 	list: ReactNode;
 	children: ReactNode;
 }) {
-	const openedId = useSelectedLayoutSegment();
+	// Ahead of the URL while `useShowInstead` replaces what it names.
+	const [openedId, showAhead] = useOptimistic(useSelectedLayoutSegment());
 	const isPending = useIsAccountPending();
 	const isWide = useIsWide();
-	const { listRef, openedRef } = usePaneChange(openedId);
 	const [lastShownId, keepShown] = useState<string | null>(null);
+	const { listRef, openedRef } = usePaneChange({ openedId, lastShownId });
 	const isOpened = openedId !== null;
 	// A phone does not render the pane it hides until that pane has held something, so nothing in it runs.
 	// From then on it stays, and so does what a person typed into one of its pages.
 	const [hasHeld, setHasHeld] = useState(false);
 	const isHolding = isOpened || isWide;
 	if (isHolding && !hasHeld) setHasHeld(true);
-	const selection = { openedId, lastShownId, keepShown };
+	const selection = { openedId, showAhead, lastShownId, keepShown };
 	const listPlaceholder = <QueueSkeleton label={loadingLabel} />;
 
 	return (
