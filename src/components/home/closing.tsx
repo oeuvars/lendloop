@@ -34,10 +34,10 @@ export function Closing() {
 				</div>
 			</div>
 
-			{/* The logo ends the page. From tablet width the hand stands on the bottom edge, beside the render. */}
-			<div className="col-span-4 mt-16 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-0 md:self-end">
+			{/* The logo ends the page. From tablet width it is the carabiner alone, beside the render. */}
+			<div className="col-span-4 mt-16 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-0 md:self-end md:pb-12">
 				<Logo className="h-9 md:hidden" />
-				<Logo variant="mark" className="hidden h-[clamp(9rem,18vw,18rem)] md:block" />
+				<Logo variant="mark" className="hidden h-[clamp(8rem,15vw,15rem)] md:block" />
 			</div>
 
 			<div className="col-span-4 -mx-[15%] mt-10 -mb-[9%] aspect-[5/3] md:col-span-9 md:col-start-4 md:row-start-2 md:mx-0 md:mt-8 md:-mb-[5%]">

@@ -34,6 +34,8 @@
 	--color-signal-fill: var(--signal-fill);
 	--color-on-signal: var(--on-signal);
 	--color-scrim: var(--scrim);
+	--color-logo-loop: var(--logo-loop);
+	--color-logo-held: var(--logo-held);
 }
 
 /* Scroll-driven motion: scripting on, motion allowed, and a viewport tall enough to hold a stage. */
@@ -64,6 +66,9 @@
 		--signal-fill: #b3121d;
 		--on-signal: #ffffff;
 		--scrim: rgb(0 0 0 / 0.4);
+		/* The logo: its loop, and what the loop holds. */
+		--logo-loop: var(--ink);
+		--logo-held: var(--volt);
 	}
 
 	/* The `:has` selectors carry a page-level scope to the canvas, scrollbar, and overscroll. */
@@ -85,6 +90,8 @@
 		--signal-fill: #b3121d;
 		--on-signal: #ffffff;
 		--scrim: rgb(0 0 0 / 0.6);
+		--logo-loop: var(--volt);
+		--logo-held: transparent;
 	}
 
 	@media (prefers-color-scheme: dark) {
@@ -106,6 +113,8 @@
 			--signal-fill: #b3121d;
 			--on-signal: #ffffff;
 			--scrim: rgb(0 0 0 / 0.6);
+			--logo-loop: var(--volt);
+			--logo-held: transparent;
 		}
 	}
 

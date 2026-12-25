@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { EmptyHand } from "@/components/ui/logo";
+import { EmptyLoop } from "@/components/ui/logo";
 import { LogoBar } from "@/components/ui/logo-bar";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { PUBLIC_ROUTES } from "@/lib/routes/constants";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-/** Any address without a page. The hand of the logo has no nut in it here. */
+/** Any address without a page. The loop of the logo is empty here. */
 export default function NotFound() {
 	return (
 		<div className="flex min-h-dvh flex-col">
@@ -31,8 +31,7 @@ export default function NotFound() {
 						<Link href={PUBLIC_ROUTES.HOME}>Go to the homepage</Link>
 					</Button>
 				</div>
-				{/* It stands on the bottom edge of the page. */}
-				<EmptyHand className="h-[45svh] self-end md:h-[min(78svh,58vw)]" />
+				<EmptyLoop className="mb-8 h-[38svh] self-end md:mb-12 md:h-[min(72svh,54vw)]" />
 			</main>
 		</div>
 	);

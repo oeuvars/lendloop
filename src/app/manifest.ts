@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
 		icons: [
 			{ src: "/brand/app-icon-192.png", sizes: "192x192", type: "image/png" },
 			{ src: "/brand/app-icon-512.png", sizes: "512x512", type: "image/png" },
-			// The hand is smaller here, so it stays whole when a phone cuts the icon to a circle.
+			// The mark is smaller here, so it stays whole when a phone cuts the icon to a circle.
 			{ src: "/brand/app-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 		],
 	};

@@ -25,7 +25,7 @@ export const CLERK_APPEARANCE = {
 
 	/** Choices about what Clerk's cards contain. */
 	options: {
-		/** Clerk names its logo image after the Clerk application, so `signIn` below draws the hand. */
+		/** Clerk names its logo image after the Clerk application, so `signIn` below draws the mark. */
 		logoPlacement: "none",
 
 		/** Sign-up asks for a first and last name, which are optional here. Neighbors see the first name. */
@@ -134,9 +134,9 @@ export const CLERK_APPEARANCE = {
 	signIn: {
 		/** Classes on top of the shared ones. */
 		elements: {
-			/** The hand of the logo above the title of every step. */
+			/** The carabiner of the logo above the title of every step, in its light colors like the page. */
 			header:
-				"before:mx-auto before:h-12 before:w-10 before:bg-ink before:mask-[url(/brand/mark.svg)] before:mask-contain before:mask-center before:mask-no-repeat",
+				"before:mx-auto before:h-12 before:w-10 before:bg-[url(/brand/mark.svg)] before:bg-contain before:bg-center before:bg-no-repeat",
 		},
 	},
 } as const satisfies ComponentProps<typeof ClerkProvider>["appearance"];

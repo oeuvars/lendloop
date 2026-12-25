@@ -484,12 +484,12 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 | `/` | Public | Name, tagline "Borrow what you need. Lend what you don't.", available tools as name and category, the button "Sign in to lend or borrow". |
 | `/sign-in` | Public | Clerk sign-in and sign-up. |
 | `/tools` | Signed in | All listed tools with availability. Category filter held in the URL as `?category=`. |
-| `/tools/[toolId]` | Signed in | Tool details, lender first name, Trusted Lender badge, booked ranges, request form. A tool that is gone gets a message and the hand of the 404 page. |
+| `/tools/[toolId]` | Signed in | Tool details, lender first name, Trusted Lender badge, booked ranges, request form. A tool that is gone gets a message and the empty loop of the 404 page. |
 | `/listings` | Signed in | My listings, with create, edit, and remove. |
 | `/requests` | Signed in | My requests, with status, the lender's email once approved, cancel, and activity. |
 | `/incoming` | Signed in | Incoming requests, with approve, decline, mark returned, the borrower's email once approved, and activity. |
 | `/admin` | Admin | All loans, all listings with remove, lenders with the Trusted Lender toggle, automation health. |
-| Any other address | Public | A 404 page with the hand of the logo, without its nut, and a button to the homepage. |
+| Any other address | Public | A 404 page with the loop of the logo, empty, and a button to the homepage. |
 | Any address, when the server fails | Public | The logo, one sentence and a button that loads the page again. The server can fail before it renders, for example in the proxy, and then Next.js sends a static page that only the Pages Router can replace. `src/pages/500.tsx` is that page and the only one outside `src/app/`. |
 
 ### Rendering and data flow
@@ -504,7 +504,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - The app is the primary channel and email is the secondary one. Every state a notification announces is already visible in the app, so a failed email never hides a decision from a user.
 - Approve, decline, cancel, and mark returned update optimistically and roll back with a message on error.
 - Removing a listing and declining a request ask for confirmation.
-- Every list has an empty state that names the next action, beside the hand of the logo without its nut, and a skeleton while loading.
+- Every list has an empty state that names the next action, beside the loop of the logo with nothing in it, and a skeleton while loading.
 - The request form disables booked dates and shows the same limits the server enforces. Limits come from the shared constants so the two cannot drift.
 - Each loan shows its activity from `notifications`, for example "Reminder sent 2 days ago", "Approval notice could not be delivered", or "Approval notice not confirmed".
 - Layouts are designed for a phone first. Status is always written as text and never conveyed by color alone. All controls work from the keyboard and have visible focus.
@@ -518,11 +518,11 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 |---|---|
 | Ground | Cool grey that shifts slowly from light (`#e6e8eb`) to deeper (`#c9ced5`). No pure white page. Dark theme for signed-in views: near-black ground with the same accent. |
 | Ink | Black for text and rules. One mid grey for secondary text. |
-| Accent | Volt, a yellow-green (`#dffd0a`). It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, the selected filter, a pending badge. It is never a text color and never a gradient. |
+| Accent | Volt, a yellow-green (`#dffd0a`). It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, the selected filter, a pending badge. The logo is the one other place for it. It is never a text color and never a gradient. |
 | Signal | One red (`#b3121d` on light, `#ff7a70` on dark) for errors, overdue loans and destructive actions, always with text that carries the meaning. |
 | Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
 | Data type | One monospace face, uppercase, small, for specifications, statuses, dates, counts and identifiers. Body copy stays in the sans at small sizes. |
-| Logo | An open hand with a hexagon nut in its palm, alone or beside the name in Bricolage Grotesque Bold. Black on the grey ground or on volt, and light grey on the dark ground. It is never volt. Every header has it, with the hand alone where the name does not fit. On an app icon the hand is black on a square volt block. At 16px the browser icon is a separate, heavier drawing. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
+| Logo | A carabiner with its gate open, alone or beside the name in Special Gothic Condensed One. On a light theme the loop is black and holds volt. On a dark theme the loop is volt and holds nothing, and the name is light grey. A page or a list with nothing to show has the loop empty, in the color of its text. Every header has the logo, with the carabiner alone where the name does not fit. App icons, the browser icon and the emails have it in black on a volt block. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind a render, circular crops of render details, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
 | Imagery | Studio renders of real tool types in brushed silver and matte black, made with Blender from `art/`. Soft top light, no cast color. Renders are cropped hard by the page edge. |
 | Buttons | Primary: black pill, white monospace uppercase label, arrow glyph. Secondary: 1px black outline. |
@@ -535,7 +535,7 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | Opening | A large render of a cordless drill, cropped by the top edge. The tagline, a volt block holding the live count of tools free today, the sign-in button, and a list of categories with how many are free. The drill turns as the visitor scrolls, where the screen is tall enough to hold the opening. Under reduced motion or Save-Data the still shows and no turn frame is requested. |
 | Free to borrow today | Every listed tool in a monospace specification list grouped by category, each row with its status written out as `AVAILABLE` or `ON LOAN`. Circular crops of render details sit beside the list. The list is plain HTML and is in the first response. |
 | What you lend comes back | A second render on a thin circle outline, with the three steps of a loan (request, approve, return) and what the reminders do. |
-| Closing | A third render, a volt label, and the sign-in button again. The logo ends the page. From tablet width it is the hand alone, standing on the bottom edge. |
+| Closing | A third render, a volt label, and the sign-in button again. The logo ends the page. From tablet width it is the carabiner alone, large, in the bottom corner. |
 
 - The page shows only what section 12 allows an anonymous visitor: tool name, category, and whether it is on loan.
 - `catalog.listed` supplies the list and the count through `preloadQuery`. The server's copy of the list may be a minute old, and the page updates it once the browser connects. If the list cannot be read, the page says so and leaves the count out, and the browser subscribes by itself so the list appears once Convex answers. `SAMPLE_CATALOG` feeds the style guide only.
