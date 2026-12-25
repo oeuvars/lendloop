@@ -159,7 +159,7 @@ Convex has no unique constraints. Uniqueness (`users.tokenIdentifier`, `notifica
 
 | Field | Type | Notes |
 |---|---|---|
-| `tokenIdentifier` | string | From the Clerk JWT. Index `by_token`. |
+| `tokenIdentifier` | string | From the Clerk JWT. Index `by_token`. The demo seed writes `demo-seed\|<name>`. While a test account stands in for a demo neighbor, the neighbor's row holds the account's token and the account's own row is parked under `demo-seed\|<name>\|<its token>`. No issuer can produce either form. |
 | `firstName` | string | Shown to other signed-in users. |
 | `lastInitial` | string | Shown to other signed-in users. |
 | `email` | string | Used for notifications. Shown only to the other party of an approved loan. |
@@ -260,7 +260,11 @@ Every 10 minutes a Convex cron compares the stored community date with the calen
 
 ### Availability
 
-A tool is shown as `on loan` when it has an approved, unreturned loan whose start date is today or earlier. Otherwise it is `available`. The tool page also lists its booked date ranges so a borrower picks free dates before submitting.
+A tool is shown as `on loan` when it has an approved, unreturned loan whose start date is today or earlier. Otherwise it is `available`. Signed-in users also see the day it is due back, which is the end date of that loan. Once the loan is overdue they see `on loan` without a day, because none can be promised. The tool page also lists its booked date ranges so a borrower picks free dates before submitting.
+
+### Lending record
+
+A tool has gone out on a loan when the loan is approved and its start date has come, or when it was marked returned on or after its start date. A loan marked returned earlier never went out, because marking it returned is how a lender calls off an approved loan. From the loans that went out, a lender sees how often each of their tools was lent, how many loans each borrower returned to them, how many of those late, and which loans the borrower has out now. A return is late when the lender marks it after the end date. All of it covers the lender's own loans only.
 
 ### Removing a listing
 
@@ -278,20 +282,24 @@ Names follow the call site: `api.loans.approve`, `api.tools.list`.
 | `catalog.listed` | query | public | Returns `name`, `category` and `isOnLoan` only, capped at 60 rows. The projection is built on the server. |
 | `users.ensure` | mutation | identity | Creates or refreshes the caller's row. Never touches `role`. |
 | `users.me` | query | user | Caller's own profile and role. |
-| `tools.list` | query | user | Listed tools with availability. Optional category. Paginated. |
-| `tools.detail` | query | user | One tool, the lender's first name and Trusted Lender badge, and booked ranges. |
+| `tools.list` | query | user | Listed tools with availability and, while a tool is out on time, the day it is due back. Optional category. Paginated. |
+| `tools.detail` | query | user | One tool, the lender's first name and Trusted Lender badge, the day it is due back, and booked ranges. |
 | `tools.mine` | query | user | Caller's listings, including removed ones. |
 | `tools.create`, `tools.edit`, `tools.remove` | mutation | user | Owner only for edit and remove. |
 | `loans.request` | mutation | user | Rules in section 6. |
 | `loans.approve`, `loans.decline`, `loans.markReturned` | mutation | user | Lender only. |
 | `loans.cancel` | mutation | user | Borrower only. |
 | `loans.mine` | query | user | Loans where the caller is the borrower, with activity. |
-| `loans.incoming` | query | user | Loans where the caller is the lender, with activity. |
+| `loans.incoming` | query | user | Loans where the caller is the lender, with activity and the lending record of section 6. |
 | `admin.loans` | query | admin | All loans. Paginated. |
 | `admin.lenders` | query | admin | Users who own any listing, removed ones included, so a Trusted Lender badge can always be taken away. `listingCount` counts listed tools only. |
+| `admin.listing` | query | admin | One listing, removed or not, with its lender's address and number of listed tools, and the requests and approved loans on it. |
+| `admin.listedBy` | query | admin | The tools one user lists, newest first. Removed ones are left out. |
 | `admin.removeListing` | mutation | admin | Section 6. |
 | `admin.markTrusted` | mutation | admin | Sets `isTrustedLender`. |
 | `admin.automationHealth` | query | admin | Counts by notification status, recent failures, heartbeats. |
+
+Four functions run from the CLI and are not reachable from a client. `users.promote` grants the admin role, `seed.fill` fills an empty deployment with demo data, `seed.standIn` puts a Clerk test account in a demo neighbor's place, and `seed.standDown` ends that.
 
 Errors are thrown as `ConvexError` with a code from a closed set: `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_INPUT`, `INVALID_TRANSITION`, `DATES_UNAVAILABLE`, `LIMIT_REACHED`. The client maps each code to a message.
 
@@ -600,7 +608,10 @@ Who sees what:
 | Tool name and category | yes | yes | yes | yes |
 | Tool condition and description | no | yes | yes | yes |
 | Lender first name, last initial, Trusted badge | no | yes | yes | yes |
+| Day a tool that is out is due back | no | yes | yes | yes |
 | Email | no | no | yes | yes |
+
+A lender also sees the lending record of section 6, for their own loans only. Nobody but an admin sees what a borrower did with another lender.
 
 ## 13. Observability
 
@@ -625,6 +636,7 @@ lendloop/
 │   ├── tools.ts
 │   ├── loans.ts
 │   ├── admin.ts
+│   ├── seed.ts                  # demo board and stand-ins, run from the CLI
 │   ├── automation.ts            # internal dispatch action and mutations
 │   ├── day.ts                   # internal mutation the day check runs
 │   ├── lib/
@@ -637,7 +649,12 @@ lendloop/
 │       ├── tools/index.ts       # Tools
 │       ├── loans/
 │       │   ├── index.ts         # Loans: the state machine, owns Calendar
-│       │   └── calendar.ts      # overlap, availability, today in the community time zone
+│       │   ├── calendar.ts      # overlap, availability, lateness, today in the community time zone
+│       │   ├── record.ts        # LendingRecord: what one lender's loans add up to
+│       │   └── views.ts         # LoanViews: loans as response fields
+│       ├── demo/
+│       │   ├── index.ts         # Demo: the demo board
+│       │   └── standIns.ts      # StandIns: a test account in a neighbor's place
 │       ├── day/index.ts         # CommunityDay: the stored date, advanced with request expiry
 │       └── automation/
 │           ├── index.ts         # Automation: the database side, owns Outbox, Reminders, Monitor
