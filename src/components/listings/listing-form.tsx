@@ -1,8 +1,9 @@
 "use client";
 
-import { useMutation } from "convex/react";
-import { useId, useState, type ComponentProps, type SubmitEvent } from "react";
+import { startTransition, useEffect, useRef, useState, type SubmitEvent } from "react";
+import { DESK_LAYOUT } from "@/components/shell/constants";
 import { Button } from "@/components/ui/button";
+import { ButtonRow } from "@/components/ui/detail/button-row";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,133 +12,160 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
 import { errorMessages } from "@/lib/errors";
+import { CONDITION_DISPLAY } from "@/lib/tool-facts/constants";
 import { tools } from "@/lib/tools";
-import { CONDITION_DISPLAY } from "@/lib/tools/constants";
-import type { ListingDraft } from "@/lib/tools/types";
-import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
+import type { ListingDraft, ListingFields } from "@/lib/tools/types";
 import { LISTING_LIMITS, TOOL } from "../../../shared/constants";
+import { useListingDrafts } from "./listing-drafts-provider";
+import type { DraftKey } from "./types";
 
 /**
- * Adds a listing, or edits the one named by `toolId`. It reads `initialDraft` once, so a live
- * update cannot replace what has been typed.
+ * The form of one listing, new or not. It shows `saved` until something is typed, so a live update
+ * reaches an untouched form and never replaces typed text.
  */
-export function ListingForm({
-	toolId,
-	initialDraft,
-	onClose,
-	ref,
+export function ListingForm<Result>({
+	draftKey,
+	saved,
+	submitLabel,
+	sentMessage,
+	opensFocused = false,
+	send,
+	onSent,
+	onCancel,
 }: {
-	toolId?: Id<"tools">;
-	initialDraft: ListingDraft;
-	onClose: () => void;
-	ref?: ComponentProps<"form">["ref"];
+	draftKey: DraftKey;
+	saved: ListingDraft;
+	submitLabel: string;
+	/** The message at the foot after a success. */
+	sentMessage: string;
+	/** Puts the focus in the name each time the page shows on a wide window. */
+	opensFocused?: boolean;
+	send: (listing: ListingFields) => Promise<Result>;
+	/** Runs after a success, only while the person is still looking at the form. */
+	onSent?: (result: Result) => void;
+	onCancel: () => void;
 }) {
-	const create = useMutation(api.tools.create);
-	const edit = useMutation(api.tools.edit);
-	const headingId = useId();
-	const [draft, setDraft] = useState(initialDraft);
+	const drafts = useListingDrafts();
+	const nameRef = useRef<HTMLInputElement>(null);
 	const [hasTriedToSave, setHasTriedToSave] = useState(false);
-	const [isPending, setIsPending] = useState(false);
 	const [refusal, setRefusal] = useState<string | null>(null);
 
+	const draft = drafts.draftOf(draftKey) ?? saved;
+	const isSending = drafts.isSending(draftKey);
 	const { listing, problems } = tools.checkDraft(draft);
 	const shownProblems = hasTriedToSave ? problems : {};
 
+	// The width is read as the page shows, and not from `useIsWide()`, so that a window which is made wider
+	// does not move the focus.
+	useEffect(() => {
+		if (!opensFocused || !window.matchMedia(DESK_LAYOUT.WIDE_QUERY).matches) return;
+
+		nameRef.current?.focus({ preventScroll: true });
+	}, [opensFocused]);
+
 	function change(changes: Partial<ListingDraft>) {
-		setDraft((current) => ({ ...current, ...changes }));
+		drafts.change(draftKey, { changes, saved });
 		setRefusal(null);
 	}
 
 	async function save(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		setHasTriedToSave(true);
-		if (isPending || !listing) return;
+		if (isSending || !listing) return;
 
 		const form = event.currentTarget;
-		setIsPending(true);
+		const sent = draft;
 		setRefusal(null);
+		drafts.startSending(draftKey);
 		try {
-			if (toolId) await edit({ toolId, ...listing });
-			else await create(listing);
-			toast.message(toolId ? "Changes saved." : "Tool listed.");
-			// Another form may have taken this one's place while it was saving.
-			if (form.isConnected) onClose();
+			const result = await send(listing);
+			toast.message(sentMessage);
+			// One commit with wherever `onSent` goes, so the emptied form of a new listing never shows.
+			startTransition(() => {
+				drafts.stopSending(draftKey, { sent });
+				setHasTriedToSave(false);
+				// False for a page the person left and for a form that is gone.
+				if (form.checkVisibility()) onSent?.(result);
+			});
 		} catch (error) {
-			if (form.isConnected) setRefusal(errorMessages.describe(error));
-			else toast.error(errorMessages.describe(error));
+			drafts.stopSending(draftKey);
+			const reason = errorMessages.describe(error);
+			if (form.checkVisibility()) setRefusal(reason);
+			else toast.error(`${saved.name || listing.name} was not saved. ${reason}`);
 		}
-		setIsPending(false);
+	}
+
+	function cancel() {
+		startTransition(() => {
+			drafts.drop(draftKey);
+			setHasTriedToSave(false);
+			setRefusal(null);
+			onCancel();
+		});
 	}
 
 	return (
-		<form
-			ref={ref}
-			noValidate
-			onSubmit={save}
-			aria-labelledby={headingId}
-			className="mt-8 flex max-w-md flex-col gap-5"
-		>
-			<h2 id={headingId} className="text-heading wrap-anywhere">
-				{toolId ? `Edit ${initialDraft.name}` : "List a tool"}
-			</h2>
-			<Field label="Tool name" hint="What a neighbor would search for." error={shownProblems.name}>
+		// Positioned, so that it paints above a picture beside it.
+		<form noValidate onSubmit={save} className="relative flex flex-col gap-5 pane-wide:max-w-85">
+			<Field
+				label="Tool name"
+				hint={<span className="pane-narrow:hidden">What a neighbor would search for</span>}
+				error={shownProblems.name}
+			>
 				<TextField
-					autoFocus
+					ref={nameRef}
 					value={draft.name}
 					maxLength={LISTING_LIMITS.NAME_MAX_LENGTH}
 					onChange={(event) => change({ name: event.target.value })}
 				/>
 			</Field>
-			<Field label="Category" error={shownProblems.category}>
-				<Select
-					value={draft.category}
-					onValueChange={(value) => {
-						// The menu can report an empty value on its own, which must not clear a choice.
-						const category = tools.categoryFrom(value);
-						if (category) change({ category });
-					}}
-				>
-					<SelectTrigger>
-						<SelectValue placeholder="Choose a category" />
-					</SelectTrigger>
-					<SelectContent>
-						{TOOL.CATEGORIES.map((category) => (
-							<SelectItem key={category} value={category}>
-								{CATEGORY_DISPLAY.NAMES[category]}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-			</Field>
-			<Field label="Condition" error={shownProblems.condition}>
-				<Select
-					value={draft.condition}
-					onValueChange={(value) => {
-						const condition = tools.conditionFrom(value);
-						if (condition) change({ condition });
-					}}
-				>
-					<SelectTrigger>
-						<SelectValue placeholder="Choose a condition" />
-					</SelectTrigger>
-					<SelectContent>
-						{TOOL.CONDITIONS.map((condition) => (
-							<SelectItem key={condition} value={condition}>
-								{CONDITION_DISPLAY.NAMES[condition]}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-			</Field>
-			<Field
-				label="Description"
-				hint="What to know before borrowing."
-				error={shownProblems.description}
-				isOptional
-			>
+			<div className="grid grid-cols-2 gap-4">
+				<Field label="Category" error={shownProblems.category}>
+					<Select
+						value={draft.category}
+						onValueChange={(value) => {
+							// The menu can report an empty value on its own, which must not clear a choice.
+							const category = tools.categoryFrom(value);
+							if (category) change({ category });
+						}}
+					>
+						<SelectTrigger>
+							<SelectValue placeholder="Choose one" />
+						</SelectTrigger>
+						<SelectContent>
+							{TOOL.CATEGORIES.map((category) => (
+								<SelectItem key={category} value={category}>
+									{CATEGORY_DISPLAY.NAMES[category]}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</Field>
+				<Field label="Condition" error={shownProblems.condition}>
+					<Select
+						value={draft.condition}
+						onValueChange={(value) => {
+							const condition = tools.conditionFrom(value);
+							if (condition) change({ condition });
+						}}
+					>
+						<SelectTrigger>
+							<SelectValue placeholder="Choose one" />
+						</SelectTrigger>
+						<SelectContent>
+							{TOOL.CONDITIONS.map((condition) => (
+								<SelectItem key={condition} value={condition}>
+									{CONDITION_DISPLAY.NAMES[condition]}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</Field>
+			</div>
+			<Field label="Description" error={shownProblems.description} isOptional>
 				<Textarea
 					value={draft.description}
+					placeholder="What to know before borrowing"
 					maxLength={LISTING_LIMITS.DESCRIPTION_MAX_LENGTH}
 					onChange={(event) => change({ description: event.target.value })}
 				/>
@@ -147,14 +175,14 @@ export function ListingForm({
 					{refusal}
 				</Notice>
 			)}
-			<div className="flex flex-wrap gap-3">
-				<Button type="submit" isPending={isPending}>
-					{toolId ? "Save changes" : "List tool"}
+			<ButtonRow className="mt-1">
+				<Button type="submit" isPending={isSending}>
+					{submitLabel}
 				</Button>
-				<Button type="button" variant="secondary" disabled={isPending} onClick={onClose}>
+				<Button type="button" variant="secondary" disabled={isSending} onClick={cancel}>
 					Cancel
 				</Button>
-			</div>
+			</ButtonRow>
 		</form>
 	);
 }

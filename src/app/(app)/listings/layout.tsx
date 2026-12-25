@@ -1,6 +1,30 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { WidePane } from "@/components/shell/wide-pane";
+import { LISTING_SECTION } from "@/components/listings/constants";
+import { ListingDraftsProvider } from "@/components/listings/listing-drafts-provider";
+import { ListingList } from "@/components/listings/listing-list";
+import { SplitPane } from "@/components/shell/split-pane";
+import { Button } from "@/components/ui/button";
+import { DetailSkeleton } from "@/components/ui/detail/detail-skeleton";
+import { APP_ROUTES } from "@/lib/routes/constants";
 
 export default function ListingsLayout({ children }: { children: ReactNode }) {
-	return <WidePane>{children}</WidePane>;
+	return (
+		<ListingDraftsProvider>
+			<SplitPane
+				{...LISTING_SECTION}
+				action={
+					<Button asChild size="small">
+						<Link href={APP_ROUTES.LISTING_NEW} scroll={false}>
+							List a tool
+						</Link>
+					</Button>
+				}
+				list={<ListingList />}
+				openedPlaceholder={<DetailSkeleton shape="form" />}
+			>
+				{children}
+			</SplitPane>
+		</ListingDraftsProvider>
+	);
 }

@@ -9,7 +9,14 @@ const tool = { toolId, isOwn: false };
 
 function loan({ of, status = "requested" }: { of: string; status?: LoanStatus }) {
 	return {
-		tool: { toolId: of as Id<"tools">, name: of, category: "other" as const, condition: "good" as const, isListed: true },
+		loanId: `loan-${of}` as Id<"loans">,
+		tool: {
+			toolId: of as Id<"tools">,
+			name: of,
+			category: "other" as const,
+			condition: "good" as const,
+			isListed: true,
+		},
 		status,
 		startDate: "2027-01-04",
 		endDate: "2027-01-06",
@@ -33,11 +40,12 @@ describe("booking.blockerFor", () => {
 		expect(booking.blockerFor({ tool: { toolId, isOwn: true }, loans })).toEqual({ kind: "own-tool" });
 	});
 
-	it("gives the dates of a request that waits for this tool", () => {
+	it("gives the loan and the dates of a request that waits for this tool", () => {
 		const loans = [...waitingFor(LOAN_POLICY.MAX_OPEN_REQUESTS), loan({ of: toolId })];
 
 		expect(booking.blockerFor({ tool, loans })).toEqual({
 			kind: "already-requested",
+			loanId: "loan-drill",
 			dates: { startDate: "2027-01-04", endDate: "2027-01-06" },
 		});
 	});

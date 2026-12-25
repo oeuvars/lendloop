@@ -1,115 +1,78 @@
 "use client";
 
-import { usePaginatedQuery } from "convex/react";
-import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { RecordList, RecordRow } from "@/components/ui/record-list";
-import { SkeletonRows } from "@/components/ui/skeleton";
+import { usePaginatedQuery, useQuery } from "convex/react";
+import { useLayoutEffect } from "react";
+import { useDates } from "@/components/shell/use-dates";
+import { useOpenedId } from "@/components/shell/use-opened-id";
+import { EmptyQueue } from "@/components/ui/queue/empty-queue";
+import { PagedQueue } from "@/components/ui/queue/paged-queue";
+import { QueueGroup } from "@/components/ui/queue/queue-group";
+import { QueueItem } from "@/components/ui/queue/queue-item";
+import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
+import { ToolDisc } from "@/components/ui/tool/tool-disc";
+import { booking } from "@/lib/booking";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
 import { neighborNames } from "@/lib/neighbors";
-import { APP_ROUTES } from "@/lib/routes/constants";
-import { tools } from "@/lib/tools";
-import { CONDITION_DISPLAY, TOOL_BROWSE } from "@/lib/tools/constants";
+import { paths } from "@/lib/routes";
+import { TOOL_BROWSE } from "@/lib/tools/constants";
 import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
 import type { ToolCategory } from "../../../shared/types";
-import { ToolStatus } from "./tool-status";
+import { TOOL_SECTION } from "./constants";
+import { useListedTools } from "./listed-tools";
+import { NothingListed } from "./nothing-listed";
+import { useCategory } from "./use-category";
 
-/** Listed tools, a page at a time. */
-export function ToolList({ category }: { category?: ToolCategory }) {
-	const { results, status, loadMore } = usePaginatedQuery(
-		api.tools.list,
-		category ? { category } : {},
-		{ initialNumItems: TOOL_BROWSE.PAGE_SIZE },
-	);
-	const listRef = useRef<HTMLUListElement>(null);
-	const loadMoreRef = useRef<HTMLButtonElement>(null);
-	/** The last row shown when more were asked for. */
-	const resumeAfterRef = useRef<Id<"tools"> | null>(null);
+/** The listed tools of one category, or of all of them, a page at a time. */
+function CategoryList({ category }: { category?: ToolCategory }) {
+	const { results, status, loadMore } = usePaginatedQuery(api.tools.list, category ? { category } : {}, {
+		initialNumItems: TOOL_BROWSE.PAGE_SIZE,
+	});
+	// Rows wait for the person's loans, so that no status changes its word after a moment.
+	const loans = useQuery(api.loans.mine);
+	const dates = useDates();
+	const { listed, hold } = useListedTools();
+	const openedId = useOpenedId(listed?.map((tool) => tool.toolId));
+	const isAwaitingRows = status === "LoadingFirstPage";
 
-	// The new rows arrive above the button, so focus moves to the first of them.
-	useEffect(() => {
-		const resumeAfter = resumeAfterRef.current;
-		if (!resumeAfter || status === "LoadingMore") return;
-		resumeAfterRef.current = null;
+	useLayoutEffect(() => {
+		hold(isAwaitingRows ? undefined : results);
+	}, [hold, results, isAwaitingRows]);
 
-		const focused = document.activeElement;
-		if (focused !== loadMoreRef.current && focused !== document.body) return;
-
-		const position = results.findIndex((tool) => tool.toolId === resumeAfter);
-		const rows = listRef.current;
-		const row = rows?.children[position + 1] ?? rows?.lastElementChild;
-		row?.querySelector("a")?.focus({ preventScroll: true });
-	}, [results, status]);
-
-	if (status === "LoadingFirstPage") return <SkeletonRows label="Loading tools" className="mt-6" />;
+	if (isAwaitingRows || !loans) return <QueueSkeleton label={TOOL_SECTION.loadingLabel} />;
 
 	if (status === "Exhausted" && results.length === 0) {
-		return category ? (
-			<EmptyState
-				className="mt-8"
-				title={`Nothing in ${CATEGORY_DISPLAY.NAMES[category]} yet`}
-				action={
-					<Button asChild variant="secondary">
-						<Link href={tools.browsePath()}>See all tools</Link>
-					</Button>
-				}
-			>
-				Other categories may have what you need.
-			</EmptyState>
-		) : (
-			<EmptyState
-				className="mt-8"
-				title="No tools listed yet"
-				action={
-					<Button asChild>
-						<Link href={APP_ROUTES.LISTINGS}>List a tool</Link>
-					</Button>
-				}
-			>
-				List one and your neighbors can ask to borrow it.
-			</EmptyState>
+		return (
+			<EmptyQueue>
+				<NothingListed category={category} hasHeadingAbove />
+			</EmptyQueue>
 		);
 	}
 
 	return (
-		<div className="mt-6">
-			<RecordList ref={listRef}>
+		<PagedQueue status={status} onLoadMore={() => loadMore(TOOL_BROWSE.PAGE_SIZE)}>
+			<QueueGroup title="Newest first">
 				{results.map((tool) => (
-					<RecordRow
+					<QueueItem
 						key={tool.toolId}
-						href={tools.pathTo(tool.toolId)}
+						href={paths.tool(tool.toolId, { category })}
+						isOpened={tool.toolId === openedId}
+						disc={<ToolDisc tool={tool} />}
 						title={tool.name}
-						details={
-							<>
-								<span>{CATEGORY_DISPLAY.NAMES[tool.category]}</span>
-								<span>{CONDITION_DISPLAY.NAMES[tool.condition]}</span>
-								<span>{neighborNames.describe(tool.lender)}</span>
-								{tool.lender.isTrustedLender && <span>Trusted Lender</span>}
-								{tool.isOwn && <span>Your tool</span>}
-							</>
-						}
-						status={<ToolStatus isOnLoan={tool.isOnLoan} />}
+						line={`${CATEGORY_DISPLAY.NAMES[tool.category]}, ${
+							tool.isOwn ? "your tool" : neighborNames.describe(tool.lender)
+						}`}
+						{...booking.availabilityOf({ tool, loans, dates })}
 					/>
 				))}
-			</RecordList>
-			{(status === "CanLoadMore" || status === "LoadingMore") && (
-				<Button
-					ref={loadMoreRef}
-					type="button"
-					variant="secondary"
-					className="mt-6"
-					isPending={status === "LoadingMore"}
-					onClick={() => {
-						resumeAfterRef.current = results.at(-1)?.toolId ?? null;
-						loadMore(TOOL_BROWSE.PAGE_SIZE);
-					}}
-				>
-					Load more
-				</Button>
-			)}
-		</div>
+			</QueueGroup>
+		</PagedQueue>
 	);
+}
+
+/** The list of the Tools section. */
+export function ToolList() {
+	const category = useCategory();
+
+	// Keyed, so that leaving a category starts over.
+	return <CategoryList key={category ?? TOOL_BROWSE.ALL_LABEL} category={category} />;
 }

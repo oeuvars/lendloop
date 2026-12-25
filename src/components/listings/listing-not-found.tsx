@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { OpenedTitle } from "@/components/shell/opened-title";
+import { Button } from "@/components/ui/button";
+import { ButtonRow } from "@/components/ui/detail/button-row";
+import { DetailHeader } from "@/components/ui/detail/detail-header";
+import { EmptyPane } from "@/components/ui/detail/empty-pane";
+import { APP_ROUTES } from "@/lib/routes/constants";
+
+/** For an address that names none of the person's listings. `openedId` is the id in that address. */
+export function ListingNotFound({ openedId }: { openedId: string }) {
+	return (
+		<EmptyPane loop="large">
+			<OpenedTitle id={openedId}>Listing not found</OpenedTitle>
+			<DetailHeader title="Listing not found">
+				<p>It may belong to someone else, or the link may be wrong.</p>
+				<ButtonRow className="mt-6">
+					<Button asChild>
+						<Link href={APP_ROUTES.LISTINGS} scroll={false}>
+							See my listings
+						</Link>
+					</Button>
+				</ButtonRow>
+			</DetailHeader>
+		</EmptyPane>
+	);
+}

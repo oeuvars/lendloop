@@ -1,12 +1,17 @@
-import { paths } from "@/lib/routes";
-import type { Id } from "../../../convex/_generated/dataModel";
-import { LISTING_LIMITS, TOOL } from "../../../shared/constants";
-import type { Listing, ToolCategory, ToolCondition } from "../../../shared/types";
-import { LISTING_PROBLEMS } from "./constants";
-import type { ListingCheck, ListingDraft, ListingProblems } from "./types";
+import type { DateWriter } from "@/lib/dates/writer";
+import { TOOL } from "../../../shared/constants";
+import type { IncomingLoan, Listing, ToolCategory, ToolCondition } from "../../../shared/types";
+import { ListingDrafts } from "./listing-drafts";
+import { ListingQueues } from "./listing-queues";
+import { ListingStandings } from "./listing-standings";
+import type { ListingDraft, ListingFields } from "./types";
 
 /** Rules for showing and listing tools. */
 export class Tools {
+	private readonly drafts = new ListingDrafts();
+	private readonly queues = new ListingQueues();
+	private readonly standings = new ListingStandings();
+
 	/** The category a text names, or undefined for anything else. */
 	categoryFrom(value: string | null): ToolCategory | undefined {
 		return TOOL.CATEGORIES.find((category) => category === value);
@@ -17,42 +22,27 @@ export class Tools {
 		return TOOL.CONDITIONS.find((condition) => condition === value);
 	}
 
-	/** The list of tools, narrowed to a category when one is given. */
-	browsePath(category?: ToolCategory) {
-		return paths.tools({ category });
+	/** The person's listings under their headings, and their ids in the order of the rows. */
+	queueOf(listings: Listing[]) {
+		return this.queues.of(listings);
 	}
 
-	/** The page of one tool. */
-	pathTo(toolId: Id<"tools">) {
-		return paths.tool(toolId);
+	/** What the lender's loans say about one listing. */
+	standingOf(listing: Listing, context: { loans: IncomingLoan[]; dates: DateWriter }) {
+		return this.standings.of(listing, context);
 	}
 
-	/** Listed ones first, then removed ones, each group in the order it arrived. */
-	listedFirst(listings: Listing[]) {
-		return [...listings].sort((first, second) => Number(second.isListed) - Number(first.isListed));
+	/** What the form of a listing shows before anything is typed. */
+	draftOf(listing: ListingFields) {
+		return this.drafts.of(listing);
 	}
 
-	/** Trims the text before measuring it, as the server does. */
-	checkDraft({ name, category, condition, description }: ListingDraft): ListingCheck {
-		const trimmedName = name.trim();
-		const trimmedDescription = description.trim();
-		const problems: ListingProblems = {};
+	isSameDraft(first: ListingDraft, second: ListingDraft) {
+		return this.drafts.isSame(first, second);
+	}
 
-		const { NAME_MIN_LENGTH, NAME_MAX_LENGTH } = LISTING_LIMITS;
-		if (trimmedName.length < NAME_MIN_LENGTH) problems.name = LISTING_PROBLEMS.NAME_TOO_SHORT;
-		if (trimmedName.length > NAME_MAX_LENGTH) problems.name = LISTING_PROBLEMS.NAME_TOO_LONG;
-		if (!category) problems.category = LISTING_PROBLEMS.CATEGORY_MISSING;
-		if (!condition) problems.condition = LISTING_PROBLEMS.CONDITION_MISSING;
-		if (trimmedDescription.length > LISTING_LIMITS.DESCRIPTION_MAX_LENGTH) {
-			problems.description = LISTING_PROBLEMS.DESCRIPTION_TOO_LONG;
-		}
-
-		if (!category || !condition || Object.keys(problems).length > 0) return { listing: null, problems };
-
-		return {
-			listing: { name: trimmedName, category, condition, description: trimmedDescription },
-			problems,
-		};
+	checkDraft(draft: ListingDraft) {
+		return this.drafts.check(draft);
 	}
 }
 

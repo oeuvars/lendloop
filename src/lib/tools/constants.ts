@@ -1,6 +1,6 @@
 import { ROUTE_QUERY } from "@/lib/routes/constants";
 import { LISTING_LIMITS } from "../../../shared/constants";
-import type { ListingRemover, ToolCondition } from "../../../shared/types";
+import type { ListingRemover } from "../../../shared/types";
 import type { ListingDraft } from "./types";
 
 /**
@@ -18,30 +18,46 @@ export const TOOL_BROWSE = {
 } as const;
 
 /**
- * How tool conditions read on screen.
+ * The headings a person's listings stand under.
  */
-export const CONDITION_DISPLAY = {
-	/** Name of each condition. */
-	NAMES: {
-		new: "New",
-		good: "Good",
-		fair: "Fair",
-		worn: "Worn",
-	} satisfies Record<ToolCondition, string>,
+export const LISTING_GROUPS = {
+	/** Listings neighbors can see. */
+	LISTED: "Listed",
+
+	/** Listings that were taken down. */
+	REMOVED: "Removed",
 } as const;
 
 /**
- * How a removed listing reads to its owner.
+ * Words about the removal of a listing.
  */
 export const REMOVAL_DISPLAY = {
-	/** Status of a removed listing, by who removed it. */
-	LABELS: {
-		owner: "Removed by you",
-		admin: "Removed by an admin",
+	/** Title over the offer to remove a listing. */
+	OFFER_TITLE: "Remove this listing",
+
+	/** Label of the button that asks for the removal, and of the one that confirms it. */
+	ACTION: "Remove listing",
+
+	/** Label of the button that leaves the question without removing anything. */
+	KEEP: "Keep listing",
+
+	/** What the removal did, on the opened listing. */
+	OUTCOME: "Neighbors no longer see it.",
+
+	/** At the right of the owner's row, under the heading for removed ones, by who removed it. */
+	STATUSES: {
+		owner: "By you",
+		admin: "By an admin",
 	} satisfies Record<ListingRemover, string>,
 
-	/** Status when the server does not say who removed it. */
-	UNKNOWN: "Removed",
+	/** Heads the listing its owner opens, where its form was, by who removed it. */
+	TITLES: {
+		owner: "You removed this listing.",
+		admin: "An admin removed this listing.",
+	} satisfies Record<ListingRemover, string>,
+
+	/** Heads the listing its owner opens when the server does not say who removed it. */
+	UNKNOWN_TITLE: "This listing was removed.",
 } as const;
 
 /**

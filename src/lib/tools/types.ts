@@ -1,3 +1,5 @@
+import type { StatusTone } from "@/components/ui/types";
+import type { Id } from "../../../convex/_generated/dataModel";
 import type { Listing, ToolCategory, ToolCondition } from "../../../shared/types";
 
 /** What the listing form holds. An empty choice has not been made yet. */
@@ -18,4 +20,26 @@ export type ListingProblems = Partial<Record<keyof ListingDraft, string>>;
 export interface ListingCheck {
 	listing: ListingFields | null;
 	problems: ListingProblems;
+}
+
+/** The listings that stand under one heading. */
+export interface ListingGroup {
+	title: string;
+	listings: Listing[];
+}
+
+/** A person's listings as they are listed. `ids` are in the order of the rows. */
+export interface ListingQueue {
+	groups: ListingGroup[];
+	ids: Id<"tools">[];
+}
+
+/** What the loans say about one of the person's listings. */
+export interface ListingStanding {
+	/** The word at the right of its row. Null for a removed one whose remover the server does not name. */
+	status: { label: string; tone: StatusTone } | null;
+	/** The facts under its name when it is opened. */
+	specifications: string[];
+	/** Why it cannot be removed. Null when it can be, and for one that is already removed. */
+	removalBlocker: string | null;
 }

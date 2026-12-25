@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ListingsView } from "@/components/listings/listings-view";
+import { OpenedListing } from "@/components/listings/opened-listing";
 
 export const metadata: Metadata = { title: "My listings" };
 
 export default function ListingsPage() {
-	return <ListingsView />;
+	return <OpenedListing />;
 }
