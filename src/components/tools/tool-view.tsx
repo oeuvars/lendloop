@@ -18,8 +18,8 @@ import { ToolStatus } from "./tool-status";
 
 /** One tool, its booked dates, and the way to ask for it. */
 export function ToolView() {
-	const { toolId } = useParams<{ toolId: Id<"tools"> }>();
-	const tool = useQuery(api.tools.detail, { toolId });
+	const toolId = useParams<{ toolId: Id<"tools"> }>()?.toolId;
+	const tool = useQuery(api.tools.detail, toolId ? { toolId } : "skip");
 
 	if (!tool) return <ToolSkeleton />;
 

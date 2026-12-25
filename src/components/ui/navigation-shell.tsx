@@ -60,7 +60,7 @@ function NavigationList({ links, placement, pathname, onFollow }: NavigationList
 }
 
 function LocatedNavigationList(props: Omit<NavigationListProps, "pathname">) {
-	return <NavigationList {...props} pathname={usePathname()} />;
+	return <NavigationList {...props} pathname={usePathname() ?? undefined} />;
 }
 
 // The pathname is unknown while a dynamic route prerenders, so the links render unmarked first.

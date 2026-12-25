@@ -10,7 +10,7 @@ import { ToolList } from "./tool-list";
 
 /** The category filter and the tools it leaves. */
 export function ToolBrowser() {
-	const category = tools.categoryFrom(useSearchParams().get(TOOL_BROWSE.CATEGORY_PARAM));
+	const category = tools.categoryFrom(useSearchParams()?.get(TOOL_BROWSE.CATEGORY_PARAM) ?? null);
 	const filters = [
 		{ href: tools.browsePath(), label: TOOL_BROWSE.ALL_LABEL, isSelected: !category },
 		...TOOL.CATEGORIES.map((option) => ({
