@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.5 |
+| Status | Accepted, version 1.6 |
 | Date | 2026-12-25 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -490,13 +490,17 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 | Route | Access | Content |
 |---|---|---|
 | `/` | Public | Name, tagline "Borrow what you need. Lend what you don't.", available tools as name and category, the button "Sign in to lend or borrow". |
-| `/sign-in` | Public | Clerk sign-in and sign-up. |
-| `/tools` | Signed in | All listed tools with availability. Category filter held in the URL as `?category=`. |
-| `/tools/[toolId]` | Signed in | Tool details, lender first name, Trusted Lender badge, booked ranges, request form. A tool that is gone gets a message and the empty loop of the 404 page. |
-| `/listings` | Signed in | My listings, with create, edit, and remove. |
-| `/requests` | Signed in | My requests, with status, the lender's email once approved, cancel, and activity. |
-| `/incoming` | Signed in | Incoming requests, with approve, decline, mark returned, the borrower's email once approved, and activity. |
-| `/admin` | Admin | All loans, all listings with remove, lenders with the Trusted Lender toggle, automation health. |
+| `/sign-in` | Public | Clerk sign-in and sign-up. Leads to `/home`, or to the page that sent the visitor here. |
+| `/home`, `/home/[loanId]` | Signed in | What waits for the person: late loans, requests to answer, loans coming up, and requests a neighbor has not answered yet. |
+| `/tools`, `/tools/[toolId]` | Signed in | All listed tools with availability, and one of them with its lender's first name, Trusted Lender badge, a calendar of its booked days and the request form. The category filter is `?category=` on both. A tool that is gone gets a message and the empty loop of the logo. |
+| `/listings`, `/listings/[toolId]`, `/listings/new` | Signed in | My listings, one of them to edit or remove, and the form for a new one. |
+| `/requests`, `/requests/[loanId]` | Signed in | Requests I sent, with status, the lender's email once approved, cancel, and activity. |
+| `/incoming`, `/incoming/[loanId]` | Signed in | Requests I received, with approve, decline, mark returned, the borrower's email once approved, and activity. |
+| `/admin` | Admin | Leads to `/admin/loans`. |
+| `/admin/loans` | Admin | Every loan with both parties and its messages. |
+| `/admin/listings`, `/admin/listings/[toolId]` | Admin | Every listing, with remove. |
+| `/admin/lenders`, `/admin/lenders/[userId]` | Admin | Everyone who lists a tool, with the Trusted Lender switch. |
+| `/admin/automation` | Admin | Automation health. |
 | Any other address | Public | A 404 page with the loop of the logo, empty, and a button to the homepage. |
 | Any address, when the server fails | Public | The logo, one sentence and a button that loads the page again. The server can fail before it renders, for example in the proxy, and then Next.js sends a static page that only the Pages Router can replace. `src/pages/500.tsx` is that page and the only one outside `src/app/`. |
 
@@ -505,18 +509,23 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - The public page is a server component that preloads `catalog.listed` with `preloadQuery` from `convex/nextjs`, so the list is in the first HTML response and the page works before JavaScript loads. It then stays live through a Convex subscription.
 - App routes are client components on Convex subscriptions. A new incoming request appears on the lender's screen with no refresh, and the nav shows a count of pending incoming requests.
 - `clerkMiddleware()` in `src/proxy.ts` redirects signed-out visitors away from app routes. That is a convenience. Convex is the security boundary.
-- The app shell waits for `users.ensure` to finish before it renders any signed-in view.
+- Signed-in pages stand in one frame of three panes: the sidebar, a list, and the one thing opened. All three show from 64rem of width. The sidebar is 13.5rem wide and the list 25rem. The list narrows first, so the opened pane never has less than 30rem. Under 64rem the sidebar is a bar with a full-screen menu, and one pane shows at a time. Admin loans and Admin automation use one wide pane in place of the list and the opened thing.
+- The opened thing is a nested route, so it has an address and survives a reload. A section's `layout.tsx` holds the list, and its pages are the opened pane. With nothing opened, a wide window shows the first row of the list as opened, in place and without a redirect. A phone shows the list, and with something opened only that thing, with a link back that names the list.
+- Every signed-in route is a static shell. The frame shows placeholders until `users.ensure` has finished. Queries, the count on Incoming and the Admin links come after that.
+- A query that fails shows a notice with Try again in its own pane, and the other pane keeps working. A refused admin query shows that only an admin can open the page.
 
 ### UX rules
 
 - The app is the primary channel and email is the secondary one. Every state a notification announces is already visible in the app, so a failed email never hides a decision from a user.
 - Approve, decline, cancel, and mark returned update optimistically and roll back with a message on error.
 - Removing a listing and declining a request ask for confirmation.
-- Every list has an empty state that names the next action, beside the loop of the logo with nothing in it, and a skeleton while loading.
+- A list with nothing in it says so and names the next action, on a wide window beside the loop of the logo with nothing in it. While data loads, both panes show still placeholders where the content will stand.
 - The request form disables booked dates and shows the same limits the server enforces. Limits come from the shared constants so the two cannot drift.
 - Each loan shows its activity from `notifications`, for example "Reminder sent 2 days ago", "Approval notice could not be delivered", or "Approval notice not confirmed".
 - Layouts are designed for a phone first. Status is always written as text and never conveyed by color alone. All controls work from the keyboard and have visible focus.
-- UI stack: Tailwind CSS and shadcn/ui on Radix primitives, restyled to the visual language below. Signed-in views have light and dark themes. The homepage is light only.
+- A tool whose name matches one of the five rendered tools shows its render, whatever the case of the name. The render stands at the top right of the opened pane, clear of all text, and a narrow pane shows the tool whole. Every other tool shows the drawing of its category in a list and its name in the largest type when opened. No picture is stored per tool.
+- UI stack: Tailwind CSS and the components of `src/components/ui/`, on Radix primitives where an element has behavior of its own (menu, dialog, select, switch), and Sonner for messages at the foot of the opened pane. What is inside a pane arranges itself by the width of the pane, through container queries. `/styleguide` shows every component in both themes and one whole sample section, in development only.
+- Signed-in pages have light and dark themes. The homepage and the sign-in page are light only.
 
 ### Visual language
 
@@ -524,16 +533,17 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 
 | Element | Rule |
 |---|---|
-| Ground | Cool grey that shifts slowly from light (`#e6e8eb`) to deeper (`#c9ced5`). No pure white page. Dark theme for signed-in views: near-black ground with the same accent. |
+| Ground | Cool grey that shifts slowly from light (`#e6e8eb`) to deeper (`#c9ced5`). No pure white page. Dark theme for signed-in views: near-black ground with the same accent. On signed-in pages the ground lies under the sidebar and the list. The opened thing stands on a raised surface (`#fafbfc`, dark `#25292e`), and the opened row of the list has the same fill, so the two read as one sheet. |
 | Ink | Black for text and rules. One mid grey for secondary text. |
-| Accent | Volt, a yellow-green (`#dffd0a`). It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, the selected filter, a pending badge. The logo is the one other place for it. It is never a text color and never a gradient. |
+| Accent | Volt, a yellow-green (`#dffd0a`). It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, and a request that waits for an answer, as its status in a row and as its days on a strip. The selected filter is black. The logo is the one other place for it. It is never a text color and never a gradient. |
 | Signal | One red (`#b3121d` on light, `#ff7a70` on dark) for errors, overdue loans and destructive actions, always with text that carries the meaning. |
 | Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
-| Data type | One monospace face, uppercase, small, for specifications, statuses, dates, counts and identifiers. Body copy stays in the sans at small sizes. |
+| Data type | One monospace face, uppercase, small, for the links of the sidebar, button labels, specifications, statuses, short dates, counts and identifiers. Names of facts, form labels and hints are small sans in the grey ink. Body copy stays in the sans at small sizes. |
 | Logo | A carabiner with its gate open, alone or beside the name in Special Gothic Condensed One. The gate, the part that moves, is volt in both themes. The loop and the name take the color of the text around them, black on a light theme and light grey on a dark one. Every header has the logo, with the carabiner alone where the name does not fit. A page or a list with nothing to show has it as a picture. App icons, the browser icon and the emails have it on a black block, with a light loop. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind the tape measure, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
 | Imagery | Studio renders of five tools (cordless drill, torch, sheet sander, tape measure, socket set) designed as one family in the manner of Dieter Rams: off-white plastic, matte black grips and controls, plain metal, and one orange control on each. No tool carries a brand or copies a real product. They are made with Blender from `art/` and published as cutouts on a transparent ground. Soft light, no cast color. Each tool is shown whole and is never drawn larger than its file at a device pixel ratio of 2. |
-| Buttons | Primary: black pill, white monospace uppercase label, arrow glyph. Secondary: 1px black outline. |
+| Buttons | Primary: black pill with a white monospace uppercase label. Secondary: 1px outline. Destructive: the red of the signal as an outline, and as a fill in the dialog that confirms. The arrow glyph is for the public pages. Small buttons are 32px high with a 44px touch target. |
+| Days | A loan is a bar on a row of days: volt for a request, black for a loan that is out, red for the days it is late, flat grey for days booked by somebody unnamed, and a hatch where two requests overlap. The words beside the strip say the same. |
 | Motion | One orchestrated moment on the homepage. Controls in the app animate only in answer to an action. Reduced motion gets still images. |
 
 ### Homepage
@@ -670,10 +680,18 @@ lendloop/
 │   ├── app/
 │   │   ├── page.tsx             # public page
 │   │   ├── sign-in/
-│   │   ├── (app)/               # signed-in shell and routes
-│   │   └── (app)/admin/
+│   │   ├── styleguide/          # every component and one whole sample section, development only
+│   │   └── (app)/               # signed-in routes: one folder per section, its layout.tsx holds the list
 │   ├── components/
+│   │   ├── shell/               # the frame: sidebar, phone bar, panes, account gate, admin gate
+│   │   ├── ui/                  # the kit: queue, detail, day-strip, tool, menu, loan-table and controls
+│   │   └── …                    # one folder per domain: home, loans, tools, listings, admin
 │   ├── lib/
+│   │   ├── routes/              # AppPaths: every address
+│   │   ├── dates/               # LoanDates and DateWriter: every way a date is written
+│   │   ├── clock/               # Clock: the minute and the day in the community time zone
+│   │   ├── renders/             # ToolRenders: the picture of a tool by its name
+│   │   └── …                    # one folder per domain
 │   └── proxy.ts                 # clerkMiddleware
 ├── n8n/
 │   ├── workflows/               # exported JSON
