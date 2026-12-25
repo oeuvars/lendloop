@@ -28,9 +28,11 @@ class Panel:
 	falloff: float
 	#: Share of each half width that fades out toward the edge.
 	feather: float
-	#: Turns the gradient so the dim end is at the top.
-	inverted: bool = False
 	#: Tilts the gradient from upright toward the panel's right edge (degrees).
 	gradient_deg: float = 0.0
 	#: Stays out of the scene unless a shot gives it a gain.
 	on_request: bool = False
+	#: Lights matte surfaces.
+	diffuse: bool = True
+	#: Shows in reflections and through glass.
+	glossy: bool = True

@@ -1,184 +1,219 @@
-"""Pistol grip with rib panels, trigger and reverse button."""
+"""Off-white handle with its part lines, the trigger recess and the direction button."""
 
 from __future__ import annotations
 
-from math import cos, radians, sin
+from math import cos, pi, sin
 
 import bpy  # noqa: F401  (must load before mathutils)
 from mathutils import Vector
 
 from geometry import Geometry
-from geometry.types import Frame, Pocket, Section
+from geometry.surface import Surface
+from geometry.types import Extrusion, Frame, PathPoint
 from materials.types import Finish
 
-from .constants import GRIP
+from .axis import Axis
+from .constants import BARREL, BATTERY, HANDLE, PART_LINE, REVERSE, TRIGGER
 
 
 class Handle:
-	"""Everything mounted on the raked grip axis.
+	"""Two half shells split down the front and back, around a black core."""
 
-	Local coordinates are s down the axis, eta toward the rear and y across.
-	The front of the grip is at negative eta.
-	"""
-
-	def __init__(self, geometry: Geometry) -> None:
+	def __init__(self, geometry: Geometry, axis: Axis) -> None:
 		self.geometry = geometry
-		rake = radians(GRIP.rake_deg)
-		self._origin = Vector(GRIP.origin)
-		self._down = Vector((sin(rake), 0.0, -cos(rake)))
-		self._rear = Vector((cos(rake), 0.0, sin(rake)))
-		self._across = Vector((0.0, 1.0, 0.0))
+		self.axis = axis
 
 	def build(self) -> None:
-		self._grip()
-		for side in (-1.0, 1.0):
-			self._rib_panel(side)
-		self._backstrap()
-		self._trigger()
-		self._reverse_button()
+		for name, side in (("handle-near", -1.0), ("handle-far", 1.0)):
+			self._shell(name, side)
+		self._core()
+		self._button()
 
-	def _at(self, s: float, eta: float = 0.0, y: float = 0.0) -> Vector:
-		return self._origin + self._down * s + self._rear * eta + self._across * y
+	@property
+	def _bottom(self) -> float:
+		return BATTERY.upper_span[1] + PART_LINE.width
 
-	def _axis(self) -> Frame:
-		return Frame(self._origin, self._rear, self._across, self._down)
+	def _top(self, across: float) -> float:
+		"""Height at which the handle stops under the barrel, leaving the shadow gap."""
+		return -(((BARREL.radius + HANDLE.gap) ** 2 - across**2) ** 0.5)
 
-	def _grip(self) -> None:
-		lofts = self.geometry.lofts
-		axis = self._axis()
-		self.geometry.add(
-			"grip-neck",
-			lofts.build(axis, [Section(*values) for values in GRIP.neck], bevel=0.06),
-			Finish.SATIN_BLACK_METAL,
+	def _path(self, side: float) -> tuple[PathPoint, ...]:
+		"""Half of the section as (x, y), from the front part line round to the rear one."""
+		length, width = HANDLE.section
+		front, rear = HANDLE.center_x - length / 2, HANDLE.center_x + length / 2
+		half, corner, edge = width / 2, HANDLE.corner, HANDLE.part_edge
+		groove = PART_LINE.width / 2
+		points: list[PathPoint] = []
+
+		def turn(center: tuple[float, float], radius: float, start: float, end: float, steps: int) -> None:
+			"""An arc with angles measured in (x, side times y)."""
+			for step in range(steps + 1):
+				angle = start + (end - start) * step / steps
+				x, y = cos(angle), sin(angle) * side
+				points.append(PathPoint(center[0] + radius * x, center[1] * side + radius * y, x, y))
+
+		def line(start: tuple[float, float], end: tuple[float, float], normal: tuple[float, float]) -> None:
+			steps = max(1, round(((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5 / HANDLE.column))
+			for step in range(1, steps):
+				share = step / steps
+				points.append(
+					PathPoint(
+						start[0] + (end[0] - start[0]) * share,
+						(start[1] + (end[1] - start[1]) * share) * side,
+						normal[0],
+						normal[1] * side,
+					)
+				)
+
+		flat = half - corner
+		turn((front + edge, groove + edge), edge, 3 * pi / 2, pi, HANDLE.part_steps)
+		line((front, groove + edge), (front, flat), (-1.0, 0.0))
+		turn((front + corner, flat), corner, pi, pi / 2, HANDLE.corner_steps)
+		line((front + corner, half), (rear - corner, half), (0.0, 1.0))
+		turn((rear - corner, flat), corner, pi / 2, 0.0, HANDLE.corner_steps)
+		line((rear, flat), (rear, groove + edge), (1.0, 0.0))
+		turn((rear - edge, groove + edge), edge, 0.0, -pi / 2, HANDLE.part_steps)
+		return tuple(points)
+
+	def _recess_station(self, onto: Extrusion, across: float) -> float:
+		"""Length along the front of the path at which it reaches a distance across."""
+		for index in range(1, len(onto.path)):
+			low, high = abs(onto.path[index - 1].y), abs(onto.path[index].y)
+			if low <= across <= high and high > low:
+				share = (across - low) / (high - low)
+				return onto.stations[index - 1] + share * (onto.stations[index] - onto.stations[index - 1])
+		raise ValueError(f"The front of the handle never reaches {across} across")
+
+	def _shell(self, name: str, side: float) -> None:
+		onto = Extrusion(self.axis.plan, self._path(side))
+		sheets = self.geometry.sheets
+		edge, lip = HANDLE.edge, TRIGGER.lip
+		bottom = self._bottom + edge
+
+		def crest(u: float) -> float:
+			return self._top(onto.section(u).y) - edge
+
+		# The sides of the recess lean in toward the bottom, following the trigger.
+		lower, upper = (width / 2 + TRIGGER.gap for width in TRIGGER.width)
+		low = TRIGGER.span[0] - TRIGGER.gap
+		inner = (self._recess_station(onto, lower), self._recess_station(onto, upper))
+		outer = tuple(self._recess_station(onto, half + TRIGGER.side_lip) for half in (lower, upper))
+		window = self._window(inner, low, crest(inner[1]))
+		rim = self._window(outer, low - lip, crest(outer[1]))
+
+		# The recess opens into the part line and into the gap under the barrel, so it is
+		# a notch out of the upper front corner of the outline.
+		behind = [u for u in onto.stations if u > outer[1]]
+		outline = [(u, bottom) for u in onto.stations]
+		outline += [(u, crest(u)) for u in reversed(behind)]
+		outline += rim
+		surface = sheets.placed(sheets.sliced(sheets.triangulated(outline, []), step=HANDLE.column), onto)
+
+		self._edge(surface, onto, [outer[1], *behind], crest, rise=1.0)
+		self._edge(surface, onto, onto.stations, lambda _u: bottom, rise=-1.0)
+		self.geometry.add(name, surface, Finish.OFF_WHITE_PLASTIC)
+		self.geometry.add(f"{name}-recess", self._recess(onto, window, rim, side), Finish.MATTE_BLACK)
+
+	def _window(self, sides: tuple[float, float], low: float, top: float) -> list[tuple[float, float]]:
+		"""The recess in one half shell as (u, v), from the top of its side down to the part line.
+
+		sides are how far round the shell its side stands at the bottom and at the top.
+		"""
+		radius = TRIGGER.recess_corner
+		bottom, crown = sides
+		points = [(crown, top)]
+		for step in range(HANDLE.recess_steps + 1):
+			angle = -pi / 2 * step / HANDLE.recess_steps
+			points.append((bottom - radius + radius * cos(angle), low + radius + radius * sin(angle)))
+		points.append((0.0, low))
+		return points
+
+	def _edge(self, surface: Surface, onto: Extrusion, stations: list[float], level, *, rise: float) -> None:
+		"""Rounds the shell over toward the barrel (rise 1) or the battery (rise -1)."""
+		rings = []
+		for step in range(HANDLE.edge_steps + 1):
+			angle = pi / 2 * step / HANDLE.edge_steps
+			ring = []
+			for u in stations:
+				inset = -HANDLE.edge * (1 - cos(angle))
+				position = onto.point(u, level(u) + rise * HANDLE.edge * sin(angle), inset)
+				ring.append(surface.vertex(position, onto.direction(u, 0.0, rise * sin(angle), cos(angle))))
+			rings.append(ring)
+		for first, second in zip(rings, rings[1:]):
+			surface.bridge(first, second, closed=False)
+
+	def _recess(
+		self,
+		onto: Extrusion,
+		window: list[tuple[float, float]],
+		rim: list[tuple[float, float]],
+		side: float,
+	) -> Surface:
+		"""A chamfer from the shell into the window, then walls straight back to the core."""
+		surface = Surface()
+
+		def inward(index: int) -> Vector:
+			"""Direction from a wall toward the middle of the recess."""
+			before = window[max(index - 1, 0)]
+			after = window[min(index + 1, len(window) - 1)]
+			along, up = after[0] - before[0], after[1] - before[1]
+			# u grows away from the part line, which is toward side on the y axis.
+			return Vector((0.0, up * side, -along)).normalized()
+
+		outer = [surface.vertex(onto.point(u, v, 0.0), onto.direction(u, 0.0, 0.0, 1.0)) for u, v in rim]
+		lips, walls = [], []
+		for index, (u, v) in enumerate(window):
+			position = onto.point(u, v, 0.0)
+			position.x += TRIGGER.lip
+			normal = inward(index)
+			lips.append(surface.vertex(position, normal))
+			walls.append(surface.vertex(Vector((HANDLE.core_front, position.y, position.z)), normal))
+		surface.bridge(outer, lips, closed=False)
+		surface.bridge(lips, walls, closed=False)
+		return surface
+
+	def _core(self) -> None:
+		length, width = HANDLE.section
+		rear = HANDLE.center_x + length / 2 - HANDLE.core_inset
+		front = HANDLE.core_front
+		outline = self.geometry.paths.box(
+			((front + rear) / 2, 0.0),
+			(rear - front, width - 2 * HANDLE.core_inset),
+			(HANDLE.core_corner, HANDLE.corner - HANDLE.core_inset, HANDLE.corner - HANDLE.core_inset, HANDLE.core_corner),
 		)
 		self.geometry.add(
-			"grip-ring",
-			lofts.build(axis, [Section(*values) for values in GRIP.ring], bevel=0.02),
-			Finish.POLISHED_STEEL,
-		)
-		# Backs the shadow gaps on both sides of the ring.
-		self.geometry.add(
-			"grip-core",
-			lofts.build(axis, [Section(0.42, 2.2, 1.55, 1.0), Section(1.05, 2.2, 1.55, 1.0)], bevel=0.05),
-			Finish.BLACK_POLYMER,
-		)
-		self.geometry.add(
-			"grip",
-			lofts.build(axis, [Section(*values) for values in GRIP.sections], bevel=0.1),
-			Finish.BLACK_POLYMER,
-		)
-
-	def _rib_panel(self, side: float) -> None:
-		outward = self._across * side
-		center = self._at(GRIP.panel_center, eta=0.08, y=GRIP.flank * side)
-		self.geometry.add(
-			"grip-panel",
+			"handle-core",
 			self.geometry.slabs.build(
-				Frame(center, self._rear, self._down, outward),
-				self.geometry.paths.box((0.0, 0.0), (2.55, GRIP.rib_length + 0.5), 0.45),
-				span=(-0.12, 0.05),
-				bevel=0.03,
+				self.axis.plan,
+				outline,
+				span=(self._bottom - HANDLE.core_drop, -BARREL.radius + HANDLE.core_rise),
+				bevel=HANDLE.core_edge,
 			),
-			Finish.BLACK_POLYMER,
-		)
-		self.geometry.add(
-			"grip-ribs",
-			self.geometry.hardware.ribs(
-				Frame(center + outward * 0.045, self._rear, self._down, outward),
-				count=GRIP.rib_count,
-				pitch=GRIP.rib_pitch,
-				width=GRIP.rib_width,
-				length=GRIP.rib_length,
-				height=GRIP.rib_height,
-				crown=GRIP.rib_crown,
-			),
-			# The satin metal sheen lets the strip lights draw a line along every rib.
-			Finish.SATIN_BLACK_METAL,
+			Finish.MATTE_BLACK,
 		)
 
-	def _backstrap(self) -> None:
-		"""A rubber strip that follows the palm swell."""
-		keys = [
-			# The centre rides just inside the rear face, which is shift plus half depth.
-			Section(s, 0.16, 0.55, 0.14, shift + half_depth - 0.06)
-			for s, half_depth, _, _, shift in GRIP.sections[1:-1]
-		]
-		self.geometry.add(
-			"backstrap",
-			self.geometry.lofts.build(self._axis(), keys, bevel=0.1),
-			Finish.RUBBER,
-		)
-
-	def _trigger(self) -> None:
-		paths = self.geometry.paths
-		front = -self._rear
-		surround = Frame(self._origin, self._across, self._down, front)
-		self.geometry.add(
-			"trigger-surround",
-			self.geometry.slabs.build(
-				surround,
-				paths.box((0.0, 2.45), (1.6, 2.9), 0.5),
-				span=(1.97, 2.49),
-				bevel=0.08,
-				end_pockets=[Pocket(paths.box((0.0, 2.45), (1.2, 2.5), 0.3), depth=0.38, lip=0.04)],
-			),
-			Finish.SATIN_BLACK_METAL,
-		)
-		# Side view as (distance down the grip, distance forward). The face is dished.
-		profile = paths.rounded(
+	def _button(self) -> None:
+		x, z = REVERSE.position
+		flank = HANDLE.section[1] / 2
+		end = flank + REVERSE.proud
+		through = Frame(Vector((x, 0.0, z)), Vector((0, 1, 0)), Vector((1, 0, 0)), Vector((0, 0, 1)))
+		profile = self.geometry.paths.rounded(
 			[
-				(1.28, 1.92, 0.2),
-				(3.62, 1.92, 0.2),
-				(3.62, 3.10, 0.2),
-				(3.38, 3.40, 0.18),
-				(3.0, 3.16, None),
-				(2.6, 3.03, None),
-				(2.2, 3.03, None),
-				(1.76, 3.17, None),
-				(1.28, 3.42, 0.22),
-			]
+				(-end, 0.0, 0),
+				(-end, REVERSE.radius, REVERSE.edge),
+				(end, REVERSE.radius, REVERSE.edge),
+				(end, 0.0, 0),
+			],
+			closed=False,
 		)
-		side = Frame(self._origin, self._down, front, self._across)
-		self.geometry.add(
-			"trigger",
-			self.geometry.slabs.build(side, profile, span=(-0.55, 0.55), bevel=0.13),
-			Finish.SATIN_METAL,
-		)
-
-	def _reverse_button(self) -> None:
-		paths = self.geometry.paths
-		lathes = self.geometry.lathes
-		center = self._at(1.2, eta=-1.5)
-		spindle = Frame(center, self._across, self._rear, self._down)
-		self.geometry.add(
-			"reverse-button",
-			lathes.build(
-				spindle,
-				paths.rounded(
-					[(-2.03, 0.0, 0), (-2.03, 0.32, 0.08), (2.03, 0.32, 0.08), (2.03, 0.0, 0)], closed=False
-				),
-				segments=128,
-			),
-			Finish.SATIN_BLACK_METAL,
-		)
-		for side in (-1.0, 1.0):
-			# Deep enough to stay seated where the grip curves away from it.
-			bezel = paths.rounded(
-				[
-					(1.5 * side, 0.37, 0.02),
-					(1.9 * side, 0.37, 0.02),
-					(1.9 * side, 0.49, 0.035),
-					(1.5 * side, 0.49, 0.02),
-				]
-			)
+		self.geometry.add("reverse-button", self.geometry.lathes.build(through, profile), Finish.MATTE_BLACK)
+		for name, side in (("reverse-gap-near", 1.0), ("reverse-gap-far", -1.0)):
+			face = self.axis.flank(side, flank)
+			center = face.point(side * x, z, 0.0)
 			self.geometry.add(
-				"reverse-bezel",
-				lathes.build(spindle, bezel, closed=True, segments=128),
-				Finish.BLACK_POLYMER,
+				name,
+				self.geometry.lettering.dot(
+					frame=Frame(center, face.u, face.v, face.w), radius=REVERSE.radius + REVERSE.gap, segments=REVERSE.gap_segments
+				),
+				Finish.MATTE_BLACK,
 			)
-		cap = Frame(center - self._across * 2.03, Vector((1, 0, 0)), Vector((0, 0, 1)), -self._across)
-		self.geometry.add(
-			"reverse-dot",
-			self.geometry.lettering.dot(frame=cap, radius=0.065),
-			Finish.WHITE_PRINT,
-		)

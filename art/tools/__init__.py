@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from .drill import Drill
+from .sander import Sander
 from .socket_set import SocketSet
 from .tape_measure import TapeMeasure
+from .torch import Torch
 
 
 class Workbench:
@@ -20,4 +22,4 @@ class Workbench:
 		return self._models()[name]
 
 	def _models(self) -> dict[str, type]:
-		return {"drill": Drill, "socket-set": SocketSet, "tape-measure": TapeMeasure}
+		return {"drill": Drill, "sander": Sander, "socket-set": SocketSet, "tape-measure": TapeMeasure, "torch": Torch}

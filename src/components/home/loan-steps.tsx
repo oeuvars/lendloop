@@ -2,7 +2,7 @@ import { classNames } from "@/components/ui/class-names";
 import { RegistrationFrame } from "@/components/ui/registration-marks";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { LOAN_POLICY, REMINDER_POLICY } from "../../../shared/constants";
-import { PAGE_LAYOUT, RENDERS } from "./constants";
+import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS } from "./constants";
 import { RenderImage } from "./render-image";
 
 /** The three steps of a loan and what the reminders do, beside the tape measure. */
@@ -43,8 +43,8 @@ export function LoanSteps() {
 			</div>
 
 			<RegistrationFrame className="col-span-4 mt-12 md:col-span-6 md:col-start-7 md:mt-0 lg:col-span-7 lg:col-start-6">
-				<div className="relative aspect-square">
-					<div aria-hidden="true" className="absolute top-[12%] left-[12%] size-[60%] rounded-full border-[1.5px] border-ink" />
+				<div className={classNames(CUTOUT_LAYOUT.TAPE_MEASURE, "relative mx-auto aspect-square")}>
+					<div aria-hidden="true" className="absolute top-[11%] left-[18%] size-[60%] rounded-full border-[1.5px] border-ink" />
 					<RenderImage
 						render={RENDERS.TAPE_MEASURE}
 						sizes="(min-width: 768px) 55vw, 90vw"

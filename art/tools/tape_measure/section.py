@@ -26,7 +26,7 @@ class BladeSection:
 
 	def band(self, *, half_width: float, low: float, high: float, corner: float) -> list[Corner]:
 		"""A curved strip in (y, z). low and high are offsets from the underside of the blade."""
-		steps = 48
+		steps = BLADE.section_steps
 		across = [-half_width + 2 * half_width * step / steps for step in range(steps + 1)]
 
 		def edge(positions: list[float], offset: float) -> list[Corner]:
@@ -39,7 +39,7 @@ class BladeSection:
 
 	def arc(self, *, half_width: float, offset: float, corner: float) -> list[Corner]:
 		"""The curve alone, from +y to -y, to close a shape that hangs below it."""
-		steps = 48
+		steps = BLADE.section_steps
 		return [
 			(
 				half_width - 2 * half_width * step / steps,

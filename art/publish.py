@@ -6,21 +6,24 @@ outside the repository.
 
 1. After a change to a model, the lights or a camera, remove
    RENDERS/drill-turntable-final. Frames that already exist are not rendered again.
-2. Render the drill.
+2. Render the still of each tool.
    python art/render.py --tool drill --shot hero --quality final --output RENDERS
-   python art/render.py --tool drill --shot turntable --quality final --output RENDERS
-   python art/render.py --tool drill --shot detail-collar --quality final --output RENDERS
-   python art/render.py --tool drill --shot detail-controls --quality final --output RENDERS
-3. Render the tape measure.
+   python art/render.py --tool torch --shot hero --quality final --output RENDERS
+   python art/render.py --tool sander --shot hero --quality final --output RENDERS
    python art/render.py --tool tape-measure --shot hero --quality final --output RENDERS
-4. Render the socket set.
    python art/render.py --tool socket-set --shot hero --quality final --output RENDERS
-5. Write the web files into public/renders.
+3. Render the turn of the drill. --frames start:stop renders it in batches.
+   python art/render.py --tool drill --shot turntable --quality final --output RENDERS
+4. Write the web files into public/renders.
    python art/publish.py RENDERS
+
+Each hero render becomes five transparent stills with the framing of the render.
+Two are large, for the page. Three are small, for list discs and thumbnails.
 
 Each turn frame is trimmed to its opaque area, and drill/turn.json records where
 it sat, as fractions of the full frame. The page needs that file to draw the turn,
-so it is written only when every frame is present.
+so the turn is all or nothing. While any frame is missing, a run writes the stills
+and leaves the turn's files and drill/turn.json as they are.
 """
 
 from __future__ import annotations
@@ -56,10 +59,17 @@ class Publisher:
 		written = 0
 		missing: dict[str, None] = {}
 		boxes: dict[int, dict[str, float]] = {}
+		absent_frames = {
+			image.turn_frame
+			for image in images
+			if image.turn_frame is not None and not (self.renders / image.source).is_file()
+		}
 		for image in images:
 			source = self.renders / image.source
 			if not source.is_file():
 				missing[image.source] = None
+				continue
+			if image.turn_frame is not None and absent_frames:
 				continue
 			crop = None
 			if image.turn_frame is not None:
@@ -69,18 +79,20 @@ class Publisher:
 			print(f"{self.output / image.target}  {size / 1024:.1f} KiB")
 			total += size
 			written += 1
-		self._write_manifest(boxes)
 		for name in missing:
 			print(f"missing {self.renders / name}, skipped")
+		if absent_frames:
+			print(
+				f"{len(absent_frames)} of {PUBLISH.turn_frames} turn frames missing, "
+				f"the turn's files and {self.output / PUBLISH.turn_manifest} left untouched"
+			)
+		else:
+			self._write_manifest(boxes)
 		print(f"{written} files, {total / 1024:.1f} KiB in total, {len(missing)} inputs missing")
 
 	def _write_manifest(self, boxes: dict[int, dict[str, float]]) -> None:
-		"""Writes turn.json, or removes a stale one when frames are missing."""
+		"""Writes turn.json from the box of every turn frame."""
 		manifest = self.output / PUBLISH.turn_manifest
-		if len(boxes) < PUBLISH.turn_frames:
-			manifest.unlink(missing_ok=True)
-			print(f"{len(boxes)} of {PUBLISH.turn_frames} turn frames, {manifest} not written")
-			return
 		frames = [boxes[frame] for frame in range(PUBLISH.turn_frames)]
 		manifest.parent.mkdir(parents=True, exist_ok=True)
 		manifest.write_text(json.dumps({"frames": frames}, separators=(",", ":")) + "\n")
@@ -149,12 +161,12 @@ class Publisher:
 		return struct.unpack(">II", header[16:24])
 
 
-def main(argv: list[str] | None = None) -> None:
+def main() -> None:
 	parser = argparse.ArgumentParser(description="Write the web images from the final renders.")
 	parser.add_argument("renders", type=Path, help="Folder that holds the final PNG renders")
 	repository = Path(__file__).resolve().parent.parent
 	parser.add_argument("--output", type=Path, default=repository / PUBLISH.output, help="Web folder")
-	arguments = parser.parse_args(argv)
+	arguments = parser.parse_args()
 	Publisher(arguments.renders.resolve(), arguments.output.resolve()).publish(WEB_IMAGES)
 
 

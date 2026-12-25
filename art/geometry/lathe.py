@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from math import ceil, cos, pi, sin
+from math import cos, pi, sin
 from typing import Callable
 
-from .constants import TESSELLATION
+from .constants import KNURL, TESSELLATION, TOLERANCE
 from .surface import Surface
 from .types import Frame, PathPoint
 
@@ -21,13 +21,12 @@ class Lathes:
 		frame: Frame,
 		profile: list[PathPoint],
 		*,
-		closed: bool = False,
 		segments: int = TESSELLATION.lathe_segments,
 	) -> Surface:
 		surface = Surface()
 		rings: list[list[int]] = []
 		for point in profile:
-			if point.y < 1e-6:
+			if point.y < TOLERANCE.point:
 				axial = 1.0 if point.nx >= 0 else -1.0
 				rings.append([surface.vertex(frame.point(point.x, 0.0, 0.0), frame.direction(axial, 0.0, 0.0))])
 				continue
@@ -42,12 +41,11 @@ class Lathes:
 				)
 			rings.append(ring)
 
-		count = len(profile)
-		for index in range(count if closed else count - 1):
-			first, second = profile[index], profile[(index + 1) % count]
-			if abs(first.x - second.x) < 1e-7 and abs(first.y - second.y) < 1e-7:
+		for index in range(len(profile) - 1):
+			first, second = profile[index], profile[index + 1]
+			if abs(first.x - second.x) < TOLERANCE.coincident and abs(first.y - second.y) < TOLERANCE.coincident:
 				continue
-			surface.bridge(rings[index], rings[(index + 1) % count])
+			surface.bridge(rings[index], rings[index + 1])
 		return surface
 
 	def shaped(
@@ -57,7 +55,6 @@ class Lathes:
 		radius_at: Callable[[float, float, int], float],
 		*,
 		segments: int,
-		step: float | None = None,
 		closed: bool = False,
 	) -> Surface:
 		"""Revolves (axial, radius) pairs, letting radius_at change the radius around the axis.
@@ -66,25 +63,17 @@ class Lathes:
 		of the angular step. The mesh is closed and creased.
 		"""
 		points: list[tuple[float, float]] = []
-		count = len(outline)
-		for index, (x, r) in enumerate(outline):
-			if not points or abs(points[-1][0] - x) > 1e-6 or abs(points[-1][1] - r) > 1e-6:
+		for x, r in outline:
+			if not points or abs(points[-1][0] - x) > TOLERANCE.point or abs(points[-1][1] - r) > TOLERANCE.point:
 				points.append((x, r))
-			if step is None or (index == count - 1 and not closed):
-				continue
-			next_x, next_r = outline[(index + 1) % count]
-			pieces = max(1, ceil(((next_x - x) ** 2 + (next_r - r) ** 2) ** 0.5 / step))
-			for piece in range(1, pieces):
-				blend = piece / pieces
-				points.append((x + (next_x - x) * blend, r + (next_r - r) * blend))
 		if closed and len(points) > 1:
-			if abs(points[0][0] - points[-1][0]) < 1e-6 and abs(points[0][1] - points[-1][1]) < 1e-6:
+			if abs(points[0][0] - points[-1][0]) < TOLERANCE.point and abs(points[0][1] - points[-1][1]) < TOLERANCE.point:
 				points.pop()
 
 		surface = Surface(crease_deg=TESSELLATION.crease_deg)
 		rings: list[list[int]] = []
 		for x, r in points:
-			if r < 1e-6:
+			if r < TOLERANCE.point:
 				rings.append([surface.vertex(frame.point(x, 0.0, 0.0))])
 				continue
 			ring = []
@@ -111,17 +100,17 @@ class Lathes:
 		start, end = span
 		outline = [
 			(start, inner),
-			(start, radius - depth * 1.4),
+			(start, radius - depth * KNURL.end_chamfer),
 			(start + depth, radius),
 			(end - depth, radius),
-			(end, radius - depth * 1.4),
+			(end, radius - depth * KNURL.end_chamfer),
 			(end, inner),
 		]
 		# Flat root, rising flank, flat crest, falling flank.
 		heights = (0.0, 0.0, 1.0, 1.0, 1.0, 0.0)
 
 		def radius_at(_x: float, r: float, turn: int) -> float:
-			if r < radius - 1e-6:
+			if r < radius - TOLERANCE.point:
 				return r
 			return r - depth * (1.0 - heights[turn % len(heights)])
 

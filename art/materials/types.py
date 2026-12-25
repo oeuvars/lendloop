@@ -9,24 +9,23 @@ from enum import Enum
 class Finish(Enum):
 	"""Surface finishes available to every tool."""
 
-	BRUSHED_ALUMINIUM = "brushed-aluminium"
-	SATIN_METAL = "satin-metal"
-	POLISHED_STEEL = "polished-steel"
-	SATIN_BLACK_METAL = "satin-black-metal"
-	BLACK_POLYMER = "black-polymer"
-	RUBBER = "rubber"
-	WHITE_PRINT = "white-print"
-	BLACK_PRINT = "black-print"
-	RED_PRINT = "red-print"
-	LIT_LAMP = "lit-lamp"
 	DARK_LENS = "dark-lens"
 	CLAY = "clay"
-	BLADE_ENAMEL = "blade-enamel"
-	PILLOWED_ALUMINIUM = "pillowed-aluminium"
-	ROLLED_ALUMINIUM = "rolled-aluminium"
-	TURNED_DIAL = "turned-dial"
-	POLISHED_CHROME = "polished-chrome"
-	SATIN_CHROME = "satin-chrome"
+	OFF_WHITE_PLASTIC = "off-white-plastic"
+	MATTE_BLACK = "matte-black"
+	TURNED_BLACK = "turned-black"
+	SATIN_ALUMINIUM = "satin-aluminium"
+	SATIN_STEEL = "satin-steel"
+	ORANGE_PLASTIC = "orange-plastic"
+	DARK_PRINT = "dark-print"
+	LIGHT_PRINT = "light-print"
+	GREEN_LAMP = "green-lamp"
+	CLEAR_LENS = "clear-lens"
+	REFLECTOR = "reflector"
+	LENS_EDGE = "lens-edge"
+	BULB_GLASS = "bulb-glass"
+	FILAMENT = "filament"
+	BLADE_YELLOW = "blade-yellow"
 
 
 @dataclass(frozen=True)
@@ -41,10 +40,6 @@ class FinishSpec:
 	roughness: float
 	#: Specular level of dielectrics. 0.5 is physically neutral.
 	specular: float = 0.5
-	#: Stretch of the highlight across the brushing direction.
-	anisotropy: float = 0.0
-	#: Draws the grain as long streaks along the object X axis.
-	brushed: bool = False
 	#: Frequency of the surface grain (features per cm). Zero leaves the surface smooth.
 	grain_scale: float = 0.0
 	#: Height of the grain bumps (cm).
@@ -55,14 +50,13 @@ class FinishSpec:
 	cloud_roughness: float = 0.025
 	#: Emitted light. Zero for anything that does not glow.
 	emission: float = 0.0
-	#: Turns the highlight radially around the Y axis through center, as on turned metal.
-	turned: bool = False
-	#: Tilts the shading normal away from center in X and Z, per cm. A flat face then reads as crowned.
-	pillow: float = 0.0
-	#: Point the turned highlight and the pillow are measured from (cm).
-	center: tuple[float, float, float] = (0.0, 0.0, 0.0)
-	#: Brightness swing of the coarse streaks on brushed metal, as a share of its colour.
-	streak: float = 0.0
+	#: Index of refraction of a thin clear pane, which shows what is behind it and
+	#: reflects by this index. Zero for every opaque finish.
+	pane_ior: float = 0.0
+	#: Base reflectance at the dim and bright corners of each object's bounds, which
+	#: lays a soft gradient across a flat face. Toward -X and +Z is bright. Empty
+	#: keeps the colour even.
+	gradient: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -83,5 +77,3 @@ class Falloff:
 	crest: float
 	#: Reflectance of edges that roll downward.
 	trough: float
-	#: Runs the far (+Y) side the other way along X, so a turned model is still lit from the left.
-	mirrored: bool = True

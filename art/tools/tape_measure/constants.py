@@ -1,290 +1,322 @@
 """Dimensions and camera shots of the tape measure.
 
-Units are cm. The blade leaves the case toward -X, Z is up, the case stands on
-Z zero and the dial faces -Y.
+Units are cm. The case stands on Z zero, its round face looks toward -Y and the
+blade leaves toward -X at the bottom of that end.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from types import MappingProxyType
 
-from shared_types import Fit, Shot, Window
+from materials.types import Falloff
+from shared_types import Fit, Shot
 
 
 @dataclass(frozen=True)
 class CaseDimensions:
-	"""Black chassis band and the two aluminium cover plates."""
+	"""The off-white case, two halves with a part line between them."""
 
-	#: Side silhouette of the chassis as (x, z, corner radius). The top rear corner is the large one.
-	outline: tuple = ((-4.0, 0.0, 0.7), (4.0, 0.0, 0.9), (4.0, 8.0, 3.0), (-4.0, 8.0, 1.5))
-	#: Half thickness of the chassis.
-	chassis_half_depth: float = 1.78
-	#: Edge radius of the chassis.
-	chassis_bevel: float = 0.22
-	#: Side silhouette of a cover plate.
-	plate_outline: tuple = ((-3.62, 0.38, 0.6), (3.62, 0.38, 0.7), (3.62, 7.62, 2.65), (-3.62, 7.62, 1.2))
-	#: Distance from the middle plane to the outer face of a plate.
-	plate_face: float = 1.90
-	#: Distance from the middle plane to the hidden face of a plate.
-	plate_back: float = 1.40
-	#: Radius of the rolled edge of a plate.
-	plate_bevel: float = 0.34
-	#: Gap between a plate and the recess it sits in.
-	seam: float = 0.04
-	#: Height of the middle of the thumb grip on the front end of the band.
-	grip_z: float = 4.1
-	#: Ridges of the thumb grip.
-	grip_count: int = 14
-	#: Distance between ridge centres.
-	grip_pitch: float = 0.19
-	#: Length of a ridge across the band.
-	grip_length: float = 2.3
-	#: Slotted screws on the front plate as (x, z, slot angle in radians).
-	screws: tuple = ((-2.75, 1.30, 0.5), (2.75, 1.30, 2.2), (2.35, 6.30, 1.3))
-	#: Radius of a screw head.
-	screw_radius: float = 0.2
-	#: Front plate lettering as (text, x, z, cap height).
-	labels: tuple = (
-		("CLASS II", -0.62, 6.68, 0.2),
-		("19 mm", 1.08, 6.68, 0.2),
-		("5 m", -0.78, 1.10, 0.42),
-		("16 ft", 0.95, 1.10, 0.3),
-	)
+	#: Width along the blade.
+	width: float = 7.0
+	#: Height from the flat base.
+	height: float = 6.6
+	#: Depth from the front face to the back face.
+	depth: float = 3.4
+	#: Radius of the two top corners.
+	shoulder: float = 2.0
+	#: Radius of the two bottom corners.
+	heel: float = 0.5
+	#: Edge radius of the front and back rims.
+	rim: float = 0.3
+	#: Width of the part line round the middle of the depth.
+	gap: float = 0.05
+	#: Depth of the part line.
+	groove_depth: float = 0.11
+	#: Radius of the edges on both sides of the part line.
+	groove_edge: float = 0.018
+	#: Edge radius of the floor of the part line.
+	floor_edge: float = 0.005
+	#: Cap height of the printed length.
+	label_height: float = 0.27
+	#: The printed length of the blade.
+	label: str = "5 m"
+	#: Height of the middle of the printed length.
+	label_z: float = 0.66
+
+	@property
+	def center(self) -> tuple[float, float]:
+		"""Middle of the front face as (x, z)."""
+		return 0.0, self.height / 2
 
 
-#: Black chassis band and cover plates.
+#: The case.
 CASE = CaseDimensions()
 
 
 @dataclass(frozen=True)
-class DialDimensions:
-	"""Concentric feature on the front plate. Heights are measured outward from the plate face."""
+class DiscDimensions:
+	"""The round black face, flush in the front of the case."""
 
-	#: Middle of the dial as (x, z).
-	center: tuple[float, float] = (0.2, 3.9)
-	#: Radius of the recess in the plate.
-	recess_radius: float = 2.3
-	#: Depth of the recess.
-	recess_depth: float = 0.3
-	#: Height at which the rings start, just above the recess floor.
-	seat: float = -0.26
-	#: Printed scale ring as (inner radius, outer radius, top).
-	scale_ring: tuple[float, float, float] = (1.74, 2.25, -0.05)
-	#: Thin black ring as (inner radius, outer radius, top).
-	black_ring: tuple[float, float, float] = (1.63, 1.70, 0.0)
-	#: Knurled ring as (inner radius, outer radius, top).
-	knurl: tuple[float, float, float] = (1.30, 1.58, 0.15)
-	#: Teeth around the knurled ring.
-	knurl_teeth: int = 110
-	#: Height of a knurl tooth.
-	knurl_depth: float = 0.05
-	#: Polished bezel inside the knurl as (inner radius, outer radius, top).
-	bezel: tuple[float, float, float] = (1.20, 1.26, 0.09)
-	#: Radius of the turned disc.
-	disc_radius: float = 1.16
-	#: Height of the turned disc.
-	disc_top: float = 0.02
-	#: Radius where the turned grooves stop.
-	groove_inner: float = 0.5
-	#: Radial distance between grooves.
-	groove_pitch: float = 0.075
-	#: Depth of a groove.
-	groove_depth: float = 0.008
-	#: Black hub ring as (inner radius, outer radius, top).
-	hub_ring: tuple[float, float, float] = (0.37, 0.47, 0.1)
-	#: Radius of the domed hub cap.
-	cap_radius: float = 0.34
-	#: Angle of zero metres and of five metres (degrees). Zero is toward +X, ninety is up.
-	metre_arc: tuple[float, float] = (164.0, 16.0)
-	#: Angle of zero feet and of sixteen feet (degrees).
-	foot_arc: tuple[float, float] = (196.0, 344.0)
-	#: Outer end of the ticks.
-	tick_radius: float = 2.19
-	#: Radius of the numerals.
-	numeral_radius: float = 1.92
-	#: Cap height of the numerals.
-	numeral_height: float = 0.17
+	#: Radius of the disc.
+	radius: float = 2.1
+	#: Gap round the disc.
+	groove: float = 0.07
+	#: Depth of the seat the disc sits in.
+	seat_depth: float = 0.3
+	#: Radius of the edge of the seat, and the depth of the black floor of the gap.
+	seat_edge: float = 0.055
+	#: Edge radius of the disc.
+	edge: float = 0.06
+	#: Radius of the plain middle, inside the turned ring.
+	plain_radius: float = 1.42
+	#: Width of the plain land between the edge of the disc and the turned ring.
+	land: float = 0.06
+	#: Distance between turned grooves.
+	turn_pitch: float = 0.1
+	#: Depth of a turned groove.
+	turn_depth: float = 0.045
+	#: Profile points across one turned groove.
+	turn_samples: int = 12
+	#: Segments round the seat of the disc.
+	segments: int = 192
 
 
-#: Concentric feature on the front plate.
-DIAL = DialDimensions()
+#: The round face.
+DISC = DiscDimensions()
 
 
 @dataclass(frozen=True)
 class LockDimensions:
-	"""Sliding lock in its black escutcheon, near the front top corner."""
+	"""Slider on a small black plate that follows the shoulder above the mouth."""
 
-	#: Recess in the front plate as (center x, center z, width, height, corner radius).
-	recess: tuple = (-2.56, 5.95, 1.02, 1.9, 0.36)
-	#: Depth of the recess.
-	recess_depth: float = 0.33
-	#: Gap between the escutcheon and its recess.
-	seam: float = 0.04
-	#: Height of the escutcheon above the plate face.
-	proud: float = 0.02
-	#: Slot the button slides in as (center x, center z, width, height, corner radius).
-	slot: tuple = (-2.70, 5.95, 0.42, 1.52, 0.16)
-	#: Depth of the slot.
-	slot_depth: float = 0.24
-	#: Middle of the button as (x, z).
-	button: tuple[float, float] = (-2.70, 6.2)
-	#: Stem inside the slot as (width, height, corner radius).
-	stem: tuple = (0.34, 0.7, 0.12)
-	#: Ribbed cap as (width, height, corner radius).
-	cap: tuple = (0.56, 0.88, 0.2)
-	#: Distance from the middle plane to the face of the cap.
-	cap_face: float = 2.22
-	#: Position of the printed marks along X.
-	mark_x: float = -2.25
+	#: Direction of the middle of the plate from the axis of the shoulder, from +X toward +Z (degrees).
+	angle_deg: float = 138.0
+	#: Length of the plate along the shoulder and its width across.
+	plate: tuple[float, float] = (2.0, 1.3)
+	#: Corner radius of the plate.
+	corner: float = 0.2
+	#: Height of the plate face above the case.
+	proud: float = 0.1
+	#: How far the plate reaches into the case.
+	sunk: float = 0.1
+	#: Edge radius of the plate face.
+	edge: float = 0.04
+	#: Edge radius of the sunk back of the plate.
+	back_edge: float = 0.01
+	#: Radius of the lip of the slot.
+	slot_lip: float = 0.02
+	#: Depth of the slot, shallow enough to stay above the case.
+	slot_depth: float = 0.08
+	#: Clearance between the slider and the sides and ends of the slot.
+	slot_clearance: float = 0.035
+	#: Distance the slider moves.
+	travel: float = 0.44
+	#: Length and width of the slider.
+	slider: tuple[float, float] = (1.1, 0.8)
+	#: Corner radius of the slider.
+	slider_corner: float = 0.12
+	#: Height of the slider above the plate face.
+	slider_height: float = 0.17
+	#: Edge radius of the slider top.
+	slider_edge: float = 0.06
+	#: Number of grip lines cut into the slider.
+	grip_lines: int = 3
+	#: Distance between grip lines.
+	grip_pitch: float = 0.2
+	#: Width and length of a grip line.
+	grip_line: tuple[float, float] = (0.065, 0.54)
+	#: Depth of a grip line.
+	grip_depth: float = 0.065
 
 
-#: Sliding lock.
+#: Lock slider.
 LOCK = LockDimensions()
 
 
 @dataclass(frozen=True)
-class ClipDimensions:
-	"""Bent steel belt clip on the back plate."""
+class BendSettings:
+	"""How flat parts are bent onto the shoulder."""
 
-	#: Centre line of the strip as (y, z, bend radius), from the mount to the free lip.
-	line: tuple = (
-		(1.955, 6.75, 0.0),
-		(1.955, 6.15, 0.2),
-		(2.24, 5.85, 0.3),
-		(2.22, 3.4, 1.5),
-		(2.06, 2.45, 0.3),
-		(2.16, 2.15, 0.2),
-		(2.40, 1.95, 0.0),
-	)
-	#: Thickness of the strip.
-	thickness: float = 0.09
-	#: Extent along X.
-	span: tuple[float, float] = (-0.3, 1.5)
+	#: Longest step along the arc.
+	step: float = 0.05
+	#: Edges sharper than this stay hard (degrees).
+	crease_deg: float = 35.0
 
 
-#: Belt clip.
-CLIP = ClipDimensions()
+#: How flat parts are bent onto the shoulder.
+BEND = BendSettings()
 
 
 @dataclass(frozen=True)
 class MouthDimensions:
 	"""Black lip the blade comes out of."""
 
-	#: Lip seen from the front as (center y, center z, width, height, corner radius).
-	lip: tuple = (0.0, 1.07, 2.5, 1.7, 0.42)
-	#: Extent along X. The first value is the face of the lip.
-	span: tuple[float, float] = (-4.24, -3.55)
+	#: Width across and height of the lip.
+	size: tuple[float, float] = (2.5, 1.14)
+	#: Height of the middle of the lip.
+	z: float = 0.8
+	#: Corner radius of the lip seen from the end.
+	corner: float = 0.3
+	#: How far the lip stands out of the end of the case.
+	proud: float = 0.15
+	#: How far the lip reaches into the case.
+	sunk: float = 0.4
+	#: Edge radius of the face of the lip.
+	edge: float = 0.1
 	#: Half width of the slot.
-	slot_half_width: float = 1.01
+	slot_half_width: float = 1.0
 	#: Clearance above and below the blade.
-	slot_clearance: float = 0.06
-	#: Depth of the slot.
-	slot_depth: float = 0.5
+	slot_clearance: float = 0.07
+	#: Corner radius of the slot.
+	slot_corner: float = 0.06
+	#: Radius of the lip of the slot.
+	slot_lip: float = 0.03
+	#: How far the floor of the slot stops short of the case.
+	floor_gap: float = 0.02
+	#: Edge radius of the back of the lip, inside the case.
+	back_edge: float = 0.02
+
+	@property
+	def face(self) -> float:
+		"""Position of the face of the lip along X."""
+		return -CASE.width / 2 - self.proud
 
 
-#: Black lip the blade comes out of.
+#: The mouth.
 MOUTH = MouthDimensions()
 
 
 @dataclass(frozen=True)
 class BladeDimensions:
-	"""Concave steel blade and what is printed on it."""
+	"""Curved steel blade and what is printed on it."""
 
 	#: Half of the width across.
 	half_width: float = 0.95
 	#: Thickness of the steel.
-	thickness: float = 0.025
-	#: Radius of the curve across the blade, for a rise of 0.18 at the edges.
+	thickness: float = 0.03
+	#: Radius of the curve across the blade.
 	curve_radius: float = 2.6
 	#: Height of the underside at the middle.
-	underside: float = 0.92
+	underside: float = 0.64
 	#: Distance from the mouth to the zero at the outside of the hook.
-	pulled: float = 7.5
-	#: Where the hidden end of the blade stops inside the case.
-	tail_x: float = -3.6
-	#: Edge of the scale, at the far side of the blade.
-	tick_edge: float = 0.91
+	pulled: float = 7.6
+	#: Where the graduations end at each side of the blade.
+	tick_edge: float = 0.92
 	#: Millimetre tick as (length, width).
-	millimetre: tuple[float, float] = (0.2, 0.018)
+	millimetre: tuple[float, float] = (0.19, 0.022)
 	#: Half centimetre tick as (length, width).
-	half_centimetre: tuple[float, float] = (0.33, 0.024)
+	half_centimetre: tuple[float, float] = (0.27, 0.03)
 	#: Centimetre tick as (length, width).
-	centimetre: tuple[float, float] = (0.48, 0.032)
-	#: Middle of the numerals across the blade.
-	numeral_y: float = 0.08
-	#: Cap height of the numerals.
-	numeral_height: float = 0.46
+	centimetre: tuple[float, float] = (0.36, 0.042)
+	#: Cap height of the numbers.
+	numeral_height: float = 0.56
+	#: Corner radius of the edges of the strip in its cross section.
+	edge_corner: float = 0.01
+	#: Edge radius of the two ends of the strip.
+	end_edge: float = 0.005
+	#: Gap between the flange of the hook and the end of the strip.
+	hook_gap: float = 0.005
+	#: Length before the mouth that carries no tick.
+	tick_clear: float = 0.05
+	#: Straight pieces across the curve of the cross section.
+	section_steps: int = 48
+
+	@property
+	def zero(self) -> float:
+		"""Position of the zero of the scale, at the outside of the hook."""
+		return MOUTH.face - self.pulled
 
 
-#: Concave steel blade.
+#: The blade.
 BLADE = BladeDimensions()
 
 
 @dataclass(frozen=True)
 class HookDimensions:
-	"""End hook: a strap riveted on the blade and a flange bent down."""
+	"""End hook: a strap on the blade and a flange bent down."""
 
 	#: Thickness of the flange along X.
 	flange_thickness: float = 0.12
 	#: Half width of the flange.
 	flange_half_width: float = 0.99
 	#: How far the flange reaches below the underside of the blade.
-	drop: float = 0.62
+	drop: float = 0.55
 	#: Radius of the lower corners of the flange.
-	corner: float = 0.32
+	corner: float = 0.25
 	#: Length of the strap from the outside of the flange.
-	strap_length: float = 0.74
+	strap_length: float = 0.55
 	#: Thickness of the strap.
 	strap_thickness: float = 0.07
-	#: Rivets as (distance from the outside of the flange, y).
-	rivets: tuple = ((0.42, -0.45), (0.42, 0.45))
-	#: Radius of a rivet head.
-	rivet_radius: float = 0.14
-	#: Height of the domed rivet head.
-	rivet_height: float = 0.075
-	#: Width of the dark contact line around a rivet.
-	rivet_seat: float = 0.018
-	#: Stiffening bead pressed into the flange as (width, height, rise from the flange face).
-	bead: tuple[float, float, float] = (1.35, 0.14, 0.045)
+	#: Corner radius where the flange meets the top of the strap.
+	top_corner: float = 0.035
+	#: Edge radius of the flange.
+	flange_edge: float = 0.028
+	#: Gap between the blade and the strap.
+	seat_gap: float = 0.002
+	#: Corner radius of the strap in its cross section.
+	strap_corner: float = 0.022
+	#: How far the strap starts from the outside of the flange.
+	strap_inset: float = 0.03
+	#: Edge radius of the ends of the strap.
+	strap_edge: float = 0.018
 
 
 #: End hook.
 HOOK = HookDimensions()
 
-#: Position of the zero of the scale, at the outside of the hook.
-ZERO_X = MOUTH.span[0] - BLADE.pulled
+#: Holds the hook below white, since its flat strap would otherwise mirror the whole sky.
+HOOK_SHADE = Falloff(
+	bright=(BLADE.zero, BLADE.underside),
+	dim=(BLADE.zero + HOOK.strap_length, BLADE.underside - HOOK.drop),
+	stops=((0.0, 0.6), (1.0, 0.46)),
+	crest=0.6,
+	trough=0.4,
+)
 
-_HERO = Shot(
-	azimuth_deg=30.0,
-	elevation_deg=23.0,
-	roll_deg=-20.0,
-	focal_mm=100.0,
-	framing=Fit(margin=0.04, sweep_deg=0.0, steps=1),
-	resolution=(1600, 1600),
+#: Darkens the end with the mouth, which the room light alone leaves nearly as light as the face.
+#: The ramp runs across the rounded rim only, and the far heights hold its vertical part still.
+CASE_SHADE = Falloff(
+	bright=(-CASE.width / 2 + CASE.rim, 1000.0),
+	dim=(-CASE.width / 2, -1000.0),
+	stops=((0.0, 0.8), (0.25, 0.8), (0.75, 0.6), (1.0, 0.6)),
+	crest=0.77,
+	trough=0.68,
 )
 
 #: Camera setups of the tape measure, by shot name.
 TAPE_SHOTS = MappingProxyType(
 	{
-		# Page section about what comes back.
-		"hero": _HERO,
-		# Circle crop of the hook and the first centimetres.
-		"detail-blade": Shot(
-			azimuth_deg=34.0,
-			elevation_deg=40.0,
-			roll_deg=-18.0,
-			focal_mm=105.0,
-			framing=Window(
-				target=(ZERO_X + 1.9, 0.0, 0.95),
-				width=5.2,
-				focus=(ZERO_X + 1.2, 0.1, 0.95),
-				aperture=1.0,
+		# Tipped so that the blade runs down to the lower left, with the round face in full view.
+		"hero": Shot(
+			azimuth_deg=26.0,
+			elevation_deg=28.0,
+			roll_deg=-14.0,
+			focal_mm=135.0,
+			framing=Fit(margin=0.055, sweep_deg=0.0, steps=1),
+			resolution=(1700, 1700),
+			# The light stays in front of the face, so the end with the mouth falls into shade.
+			rig_azimuth_deg=-32.0,
+			# No light from behind or from the left, so that the front face stays the lightest. The
+			# two reflection cards draw the sweep of light round the turned grooves.
+			panel_gains=(
+				("key", 1.02),
+				("overhead", 0.0),
+				("flank-card", 2.0),
+				("far-card", 0.0),
+				("front-card", 0.5),
+				("under-card", 3.0),
+				("bevel-card", 2.0),
+				("sheen-strip", 1.5),
 			),
-			resolution=(900, 900),
-			backdrop=(0.006, 0.007, 0.009),
+			# The front card stays off the disc. Reflections of the key card, the sheen strip and the
+			# bevel card would pale the orange of the slider, so those three stay off it.
+			panel_links=(
+				("front-card", ("case", "label", "lock", "blade", "mouth", "hook")),
+				("key-card", ("case", "face", "label", "lock-plate", "blade", "mouth", "hook")),
+				("sheen-strip", ("case", "face", "label", "lock-plate", "blade", "mouth", "hook")),
+				("bevel-card", ("case", "face", "label", "lock-plate", "blade", "mouth", "hook")),
+			),
 		),
-		# Form study under the hero camera.
-		"clay": replace(_HERO, clay=True),
 	}
 )

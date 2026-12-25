@@ -45,7 +45,13 @@ class Studio:
 		self._engine.configure(shot, self.quality, self.view)
 		target = self._viewfinder.aim(shot, points, self._pivot)
 		rig_azimuth = shot.azimuth_deg if shot.rig_azimuth_deg is None else shot.rig_azimuth_deg
-		self._rig.light(target, azimuth_deg=rig_azimuth, backdrop=shot.backdrop, gains=shot.panel_gains)
+		self._rig.light(
+			target,
+			azimuth_deg=rig_azimuth,
+			gains=shot.panel_gains,
+			links=shot.panel_links,
+			parts=parts,
+		)
 
 	def turn(self, frame: int) -> None:
 		"""Turns the model about the vertical axis through its middle."""

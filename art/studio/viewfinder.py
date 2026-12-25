@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from shared_types import Fit, Shot
+from shared_types import Shot
 
 from .constants import CAMERA
 
@@ -28,18 +28,8 @@ class Viewfinder:
 		data.sensor_width = CAMERA.sensor_mm
 		data.clip_end = CAMERA.clip_end
 
-		if isinstance(shot.framing, Fit):
-			target, distance = self._fit(shot, points, pivot, (right, up, back))
-		else:
-			target = Vector(shot.framing.target)
-			distance = shot.framing.width * shot.focal_mm / CAMERA.sensor_mm
+		target, distance = self._fit(shot, points, pivot, (right, up, back))
 		position = target + back * distance
-
-		if not isinstance(shot.framing, Fit) and shot.framing.aperture > 0:
-			data.dof.use_dof = True
-			data.dof.focus_distance = (position - Vector(shot.framing.focus)).dot(back)
-			# Cycles reads the aperture as focal length over f-number, in thousandths of a scene unit.
-			data.dof.aperture_fstop = shot.focal_mm / (1000.0 * shot.framing.aperture)
 
 		camera = bpy.data.objects.new("camera", data)
 		bpy.context.scene.collection.objects.link(camera)

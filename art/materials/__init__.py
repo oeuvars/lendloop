@@ -29,6 +29,9 @@ class Materials:
 		if material.node_tree is None:
 			material.use_nodes = True
 		graph = NodeGraph(material.node_tree)
+		if spec.pane_ior > 0:
+			self._pane(graph, spec)
+			return material
 		inputs = {
 			"Base Color": (*spec.color, 1.0),
 			"Metallic": spec.metallic,
@@ -37,48 +40,26 @@ class Materials:
 		}
 		coordinates = graph.node("ShaderNodeTexCoord")
 		position = graph.output(coordinates, "Object")
-		if falloff is not None or spec.streak > 0:
-			inputs["Base Color"] = self._color(graph, spec, falloff, coordinates)
+		if falloff is not None:
+			inputs["Base Color"] = self._painted(graph, spec, falloff, coordinates)
+		elif spec.gradient:
+			inputs["Base Color"] = self._graded(graph, spec, coordinates)
 
 		grain = None
 		if spec.grain_scale > 0:
-			vector = position
-			if spec.brushed:
-				mapping = graph.node("ShaderNodeMapping", {"Vector": position, "Scale": GRAIN.brush_scale})
-				vector = graph.output(mapping, "Vector")
-			noise = graph.node("ShaderNodeTexNoise", {"Vector": vector, "Scale": spec.grain_scale, "Detail": 2.0})
+			noise = graph.node("ShaderNodeTexNoise", {"Vector": position, "Scale": spec.grain_scale, "Detail": GRAIN.grain_detail})
 			grain = graph.output(noise, "Factor")
 
 		roughness = self._roughness(graph, spec, position, grain)
 		if roughness is not None:
 			inputs["Roughness"] = roughness
 
-		crowned = self._pillow(graph, spec, position) if spec.pillow else None
-		if crowned is not None:
-			inputs["Normal"] = crowned
-
 		if grain is not None and spec.grain_depth > 0:
-			relief = {"Height": grain, "Distance": spec.grain_depth, "Strength": GRAIN.bump_strength}
-			if crowned is not None:
-				relief["Normal"] = crowned
-			bump = graph.node("ShaderNodeBump", relief)
-			inputs["Normal"] = graph.output(bump, "Normal")
-
-		if spec.turned:
-			inputs["Anisotropic"] = spec.anisotropy
-			inputs["Tangent"] = self._to_world(graph, self._from_center(graph, spec, position, scale=1.0))
-		elif spec.anisotropy > 0:
-			# The brushing direction follows the object, so it stays put on a turntable.
-			tangent = graph.node(
-				"ShaderNodeVectorTransform",
-				{"Vector": (1.0, 0.0, 0.0)},
-				vector_type="VECTOR",
-				convert_from="OBJECT",
-				convert_to="WORLD",
+			bump = graph.node(
+				"ShaderNodeBump",
+				{"Height": grain, "Distance": spec.grain_depth, "Strength": GRAIN.bump_strength},
 			)
-			inputs["Anisotropic"] = spec.anisotropy
-			inputs["Anisotropic Rotation"] = GRAIN.brush_rotation
-			inputs["Tangent"] = graph.output(tangent, "Vector")
+			inputs["Normal"] = graph.output(bump, "Normal")
 
 		if spec.emission > 0:
 			inputs["Emission Color"] = (*spec.color, 1.0)
@@ -88,21 +69,38 @@ class Materials:
 		graph.node("ShaderNodeOutputMaterial", {"Surface": graph.output(shader, "BSDF")})
 		return material
 
-	def _color(self, graph: NodeGraph, spec: FinishSpec, falloff: Falloff | None, coordinates):
-		"""The finish tint scaled by the painted falloff and the brush streaks."""
+	def _pane(self, graph: NodeGraph, spec: FinishSpec) -> None:
+		"""Clear sheet without refraction, mixed from see through and reflection.
+
+		It lets light and the camera straight through, so what is behind it stays
+		lit and keeps the render opaque over a transparent film.
+		"""
+		fresnel = graph.node("ShaderNodeFresnel", {"IOR": spec.pane_ior})
+		surface = graph.node("ShaderNodeNewGeometry")
+		# A ray leaving through the far side would reflect totally at grazing angles.
+		front = self._math(graph, "SUBTRACT", 1.0, graph.output(surface, "Backfacing"))
+		share = self._math(graph, "MULTIPLY", graph.output(fresnel, "Fac"), front)
+		through = graph.node("ShaderNodeBsdfTransparent", {"Color": (*spec.color, 1.0)})
+		gloss = graph.node("ShaderNodeBsdfGlossy", {"Color": (1.0, 1.0, 1.0, 1.0), "Roughness": spec.roughness})
+		mix = graph.node(
+			"ShaderNodeMixShader",
+			{0: share, 1: graph.output(through, "BSDF"), 2: graph.output(gloss, "BSDF")},
+		)
+		graph.node("ShaderNodeOutputMaterial", {"Surface": graph.output(mix, "Shader")})
+
+	def _graded(self, graph: NodeGraph, spec: FinishSpec, coordinates):
+		"""A grey that rises from the dim corner of the object's bounds to the bright one."""
+		axes = graph.node("ShaderNodeSeparateXYZ", {"Vector": graph.output(coordinates, "Generated")})
+		rise = self._math(graph, "SUBTRACT", graph.output(axes, "Z"), graph.output(axes, "X"))
+		value = self._ranged(graph, rise, GRAIN.gradient_span, spec.gradient, interpolation="SMOOTHSTEP")
+		scaled = graph.node("ShaderNodeVectorMath", {"Vector": (1.0, 1.0, 1.0), "Scale": value}, operation="SCALE")
+		return graph.output(scaled, "Vector")
+
+	def _painted(self, graph: NodeGraph, spec: FinishSpec, falloff: Falloff, coordinates):
+		"""The finish tint scaled by the painted falloff."""
 		peak = max(spec.color)
 		tint = tuple(channel / peak for channel in spec.color)
-		value = peak if falloff is None else self._reflectance(graph, falloff, coordinates)
-		if spec.streak > 0:
-			mapping = graph.node(
-				"ShaderNodeMapping", {"Vector": graph.output(coordinates, "Object"), "Scale": GRAIN.brush_scale}
-			)
-			noise = graph.node(
-				"ShaderNodeTexNoise",
-				{"Vector": graph.output(mapping, "Vector"), "Scale": GRAIN.streak_scale, "Detail": 2.0},
-			)
-			swing = self._math(graph, "MULTIPLY_ADD", graph.output(noise, "Factor"), 2.0 * spec.streak, 1.0 - spec.streak)
-			value = self._math(graph, "MULTIPLY", swing, value)
+		value = self._reflectance(graph, falloff, coordinates)
 		scaled = graph.node("ShaderNodeVectorMath", {"Vector": tint, "Scale": value}, operation="SCALE")
 		return graph.output(scaled, "Vector")
 
@@ -110,11 +108,6 @@ class Materials:
 		axes = graph.node("ShaderNodeSeparateXYZ", {"Vector": graph.output(coordinates, "Object")})
 		x = graph.output(axes, "X")
 		(bright_x, bright_z), (dim_x, dim_z) = falloff.bright, falloff.dim
-		if falloff.mirrored:
-			far = self._math(graph, "GREATER_THAN", graph.output(axes, "Y"), 0.0)
-			# The distance from x to its mirror image, applied on the far side only.
-			jump = self._math(graph, "MULTIPLY_ADD", x, -2.0, bright_x + dim_x)
-			x = self._math(graph, "MULTIPLY_ADD", jump, far, x)
 		across = self._ranged(graph, x, (bright_x, dim_x), (0.0, 0.5))
 		down = self._ranged(graph, graph.output(axes, "Z"), (bright_z, dim_z), (0.0, 0.5))
 
@@ -155,36 +148,6 @@ class Materials:
 		)
 		return graph.output(node, "Result")
 
-	def _from_center(self, graph: NodeGraph, spec: FinishSpec, position, *, scale: float):
-		"""Offset from the finish center in X and Z, in object space."""
-		offset = graph.node("ShaderNodeVectorMath", {0: position, 1: spec.center}, operation="SUBTRACT")
-		flat = graph.node(
-			"ShaderNodeVectorMath",
-			{0: graph.output(offset, "Vector"), 1: (scale, 0.0, scale)},
-			operation="MULTIPLY",
-		)
-		return graph.output(flat, "Vector")
-
-	def _to_world(self, graph: NodeGraph, vector):
-		turned = graph.node(
-			"ShaderNodeVectorTransform",
-			{"Vector": vector},
-			vector_type="VECTOR",
-			convert_from="OBJECT",
-			convert_to="WORLD",
-		)
-		return graph.output(turned, "Vector")
-
-	def _pillow(self, graph: NodeGraph, spec: FinishSpec, position):
-		"""The surface normal leaned outward, further the farther from the center."""
-		lean = self._to_world(graph, self._from_center(graph, spec, position, scale=spec.pillow))
-		surface = graph.node("ShaderNodeNewGeometry")
-		total = graph.node(
-			"ShaderNodeVectorMath", {0: graph.output(surface, "Normal"), 1: lean}, operation="ADD"
-		)
-		unit = graph.node("ShaderNodeVectorMath", {0: graph.output(total, "Vector")}, operation="NORMALIZE")
-		return graph.output(unit, "Vector")
-
 	def _roughness(self, graph: NodeGraph, spec: FinishSpec, position, grain):
 		"""Adds grain and cloud variation around the mean roughness."""
 		value = None
@@ -197,7 +160,7 @@ class Materials:
 			)
 			value = graph.output(fine, "Value")
 		if spec.cloud_roughness > 0:
-			cloud = graph.node("ShaderNodeTexNoise", {"Vector": position, "Scale": GRAIN.cloud_scale, "Detail": 3.0})
+			cloud = graph.node("ShaderNodeTexNoise", {"Vector": position, "Scale": GRAIN.cloud_scale, "Detail": GRAIN.cloud_detail})
 			offset = graph.node(
 				"ShaderNodeMath",
 				{0: graph.output(cloud, "Factor"), 1: 2.0 * spec.cloud_roughness, 2: -spec.cloud_roughness},

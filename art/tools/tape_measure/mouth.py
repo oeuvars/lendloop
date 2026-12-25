@@ -9,7 +9,7 @@ from geometry import Geometry
 from geometry.types import Frame, Pocket
 from materials.types import Finish
 
-from .constants import BLADE, MOUTH
+from .constants import BLADE, CASE, MOUTH
 from .section import BladeSection
 
 
@@ -23,27 +23,27 @@ class Mouth:
 
 	def build(self) -> None:
 		paths = self.geometry.paths
-		y, z, width, height, radius = MOUTH.lip
 		slot = Pocket(
 			paths.rounded(
 				self.section.band(
 					half_width=MOUTH.slot_half_width,
 					low=-MOUTH.slot_clearance,
 					high=BLADE.thickness + MOUTH.slot_clearance,
-					corner=0.06,
+					corner=MOUTH.slot_corner,
 				)
 			),
-			depth=MOUTH.slot_depth,
-			lip=0.035,
+			# The floor stops just outside the case, so the slot is black all the way in.
+			depth=MOUTH.proud - MOUTH.floor_gap,
+			lip=MOUTH.slot_lip,
 		)
 		self.geometry.add(
 			"mouth",
 			self.geometry.slabs.build(
 				self._end,
-				paths.box((y, z), (width, height), radius),
-				span=MOUTH.span,
-				bevel=(0.16, 0.03),
+				paths.box((0.0, MOUTH.z), MOUTH.size, MOUTH.corner),
+				span=(MOUTH.face, -CASE.width / 2 + MOUTH.sunk),
+				bevel=(MOUTH.edge, MOUTH.back_edge),
 				start_pockets=[slot],
 			),
-			Finish.BLACK_POLYMER,
+			Finish.MATTE_BLACK,
 		)

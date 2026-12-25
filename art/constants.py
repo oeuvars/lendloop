@@ -15,7 +15,7 @@ class RenderSettings:
 	#: Seed for path tracing, so a repeated render produces the same noise.
 	seed: int = 7
 	#: View transform used when the command line does not pick one.
-	default_view: str = "agx"
+	default_view: str = "standard"
 	#: Quality used when the command line does not pick one.
 	default_quality: str = "draft"
 
@@ -36,9 +36,10 @@ QUALITIES = MappingProxyType(
 #: View transform and look selected with --view.
 VIEWS = MappingProxyType(
 	{
-		# Filmic highlight roll-off with a firm toe. The default.
+		# Filmic highlight roll-off with a firm toe, for comparison. Greys and tints shift.
 		"agx": ("AgX", "AgX - Medium High Contrast"),
-		# Plain display transform, for comparison. Highlights clip.
+		# Plain display transform, so a finish keeps its own colour. The default.
+		# The studio's tone curve rolls highlights off just under white.
 		"standard": ("Standard", "None"),
 	}
 )
@@ -61,7 +62,9 @@ class PublishSettings:
 	#: Frames in the drill turn.
 	turn_frames: int = 48
 	#: Long edges of the two turn sets the page chooses between, for the untrimmed frame (pixels).
-	turn_long_edges: tuple[int, int] = (1600, 800)
+	turn_long_edges: tuple[int, int] = (2000, 900)
+	#: Long edges of the small stills, which feed list discs of 40px and thumbnails of 112px in the app (pixels).
+	small_long_edges: tuple[int, int, int] = (224, 112, 56)
 	#: Border kept around the opaque area of a turn frame, in render pixels.
 	turn_crop_padding: int = 2
 	#: File that says where each trimmed turn frame sits, relative to the web folder.
@@ -71,19 +74,32 @@ class PublishSettings:
 #: How final renders become web files.
 PUBLISH = PublishSettings()
 
+#: The two large stills of each tool, as long edges (pixels). The key names the web folder.
+STILL_LONG_EDGES = MappingProxyType(
+	{
+		# The drill, shown largest.
+		"drill": (2000, 1000),
+		# The torch.
+		"torch": (1600, 800),
+		# The sander.
+		"sander": (1400, 700),
+		# The tape measure.
+		"tape-measure": (1700, 800),
+		# The socket set, the widest of the five.
+		"socket-set": (2200, 1100),
+	}
+)
+
 #: Every web file with the final render it is made from.
 WEB_IMAGES: tuple[WebImage, ...] = (
-	WebImage("drill-hero-final.png", "drill/still-1800.webp", 1800),
-	WebImage("drill-hero-final.png", "drill/still-900.webp", 900),
+	*(
+		WebImage(f"{tool}-hero-final.png", f"{tool}/still-{edge}.webp", edge)
+		for tool, large_edges in STILL_LONG_EDGES.items()
+		for edge in (*large_edges, *PUBLISH.small_long_edges)
+	),
 	*(
 		WebImage(f"drill-turntable-final/frame-{frame:03d}.png", f"drill/turn-{edge}/{frame:02d}.webp", edge, frame)
 		for edge in PUBLISH.turn_long_edges
 		for frame in range(PUBLISH.turn_frames)
 	),
-	WebImage("drill-detail-collar-final.png", "drill/collar.webp", 900),
-	WebImage("drill-detail-controls-final.png", "drill/controls.webp", 900),
-	WebImage("tape-measure-hero-final.png", "tape-measure/still-1400.webp", 1400),
-	WebImage("tape-measure-hero-final.png", "tape-measure/still-800.webp", 800),
-	WebImage("socket-set-hero-final.png", "socket-set/still-2000.webp", 2000),
-	WebImage("socket-set-hero-final.png", "socket-set/still-1000.webp", 1000),
 )

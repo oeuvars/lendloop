@@ -22,21 +22,31 @@ class Rig:
 		target: Vector,
 		*,
 		azimuth_deg: float,
-		backdrop: tuple[float, float, float] | None,
-		gains: tuple[tuple[str, float], ...] = (),
+		gains: tuple[tuple[str, float], ...],
+		links: tuple[tuple[str, tuple[str, ...]], ...],
+		parts: list[bpy.types.Object],
 	) -> None:
 		factors = dict(gains)
 		unknown = factors.keys() - {panel.name for panel in PANELS}
 		if unknown:
 			raise ValueError(f"No panel named {', '.join(sorted(unknown))}")
-		self._world(backdrop)
+		self._world()
 		for panel in PANELS:
 			if panel.on_request and panel.name not in factors:
 				continue
 			radiance = panel.radiance * factors.get(panel.name, 1.0)
-			self._panel(replace(panel, radiance=radiance), target, azimuth_deg)
+			softbox = self._panel(replace(panel, radiance=radiance), target, azimuth_deg)
+			if panel.name in dict(links):
+				self._link(softbox, [part for part in parts if part.name.startswith(dict(links)[panel.name])])
 
-	def _panel(self, panel: Panel, target: Vector, rig_azimuth_deg: float) -> None:
+	def _link(self, softbox: bpy.types.Object, parts: list[bpy.types.Object]) -> None:
+		"""Leaves a softbox lighting only the given parts."""
+		receivers = bpy.data.collections.new(softbox.name)
+		for part in parts:
+			receivers.objects.link(part)
+		softbox.light_linking.receiver_collection = receivers
+
+	def _panel(self, panel: Panel, target: Vector, rig_azimuth_deg: float) -> bpy.types.Object:
 		azimuth = radians(rig_azimuth_deg + panel.azimuth_deg)
 		elevation = radians(panel.elevation_deg)
 		outward = Vector((-sin(azimuth) * cos(elevation), -cos(azimuth) * cos(elevation), sin(elevation)))
@@ -50,7 +60,11 @@ class Rig:
 		softbox.rotation_euler = (-outward).to_track_quat("Z", "Y").to_euler()
 		softbox.visible_camera = False
 		softbox.visible_shadow = False
+		softbox.visible_diffuse = panel.diffuse
+		softbox.visible_glossy = panel.glossy
+		softbox.visible_transmission = panel.glossy
 		bpy.context.scene.collection.objects.link(softbox)
+		return softbox
 
 	def _emitter(self, panel: Panel) -> bpy.types.Material:
 		"""Emission with a gradient up the panel and soft edges."""
@@ -92,8 +106,8 @@ class Rig:
 				"Value": graph.output(along, "Value"),
 				"From Min": -reach,
 				"From Max": reach,
-				"To Min": 1.0 if panel.inverted else panel.falloff,
-				"To Max": panel.falloff if panel.inverted else 1.0,
+				"To Min": panel.falloff,
+				"To Max": 1.0,
 			},
 		)
 		edges = graph.node(
@@ -113,12 +127,12 @@ class Rig:
 		)
 		emission = graph.node(
 			"ShaderNodeEmission",
-			{"Color": (0.965, 0.980, 1.0, 1.0), "Strength": graph.output(strength, "Value")},
+			{"Color": (1.0, 1.0, 1.0, 1.0), "Strength": graph.output(strength, "Value")},
 		)
 		graph.node("ShaderNodeOutputMaterial", {"Surface": graph.output(emission, "Emission")})
 		return material
 
-	def _world(self, backdrop: tuple[float, float, float] | None) -> None:
+	def _world(self) -> None:
 		world = bpy.data.worlds.new("studio")
 		bpy.context.scene.world = world
 		if world.node_tree is None:
@@ -142,14 +156,4 @@ class Rig:
 			{"Color": graph.output(ramp, "Color"), "Strength": WORLD.strength},
 		)
 		surface = graph.output(sweep, "Background")
-
-		if backdrop is not None:
-			# The camera sees a flat backdrop while reflections still see the sweep.
-			plain = graph.node("ShaderNodeBackground", {"Color": (*backdrop, 1.0), "Strength": 1.0})
-			path = graph.node("ShaderNodeLightPath")
-			mix = graph.node(
-				"ShaderNodeMixShader",
-				{0: graph.output(path, "Is Camera Ray"), 1: surface, 2: graph.output(plain, "Background")},
-			)
-			surface = graph.output(mix, "Shader")
 		graph.node("ShaderNodeOutputWorld", {"Surface": surface})

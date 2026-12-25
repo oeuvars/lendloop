@@ -1,149 +1,107 @@
-"""Gearbox ring and torque collar."""
+"""Satin aluminium torque collar with its scale, and the index line on the barrel."""
 
 from __future__ import annotations
 
 from math import radians
 
-import bpy  # noqa: F401  (must load before mathutils)
-from mathutils import Vector
-
 from geometry import Geometry
-from geometry.types import Frame
 from materials.types import Finish
 
-from .constants import NOSE, SCALE
+from .axis import Axis
+from .constants import BARREL, COLLAR
 
 
 class Collar:
-	"""The fixed ring with its index line, the printed scale and the knurl."""
+	"""The ring that sets the torque."""
 
-	def __init__(self, geometry: Geometry) -> None:
+	def __init__(self, geometry: Geometry, axis: Axis) -> None:
 		self.geometry = geometry
-		# Around the bore. Angle zero faces -Y and grows upward.
-		self._bore = Frame(Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((0, -1, 0)), Vector((0, 0, 1)))
+		self.axis = axis
 
 	def build(self) -> None:
-		self._gearbox()
-		self._scale_band()
-		self._knurl()
-		self._print()
+		self._body()
+		self._scale()
+		self._index()
 
-	def _turned(self, name: str, corners: list, finish: Finish) -> None:
-		profile = self.geometry.paths.rounded(corners, closed=False)
-		self.geometry.add(name, self.geometry.lathes.build(self._bore, profile), finish)
-
-	def _gearbox(self) -> None:
-		start, end = NOSE.gearbox_span
-		radius = NOSE.gearbox_radius
-		self._turned(
-			"gearbox-ring",
+	def _body(self) -> None:
+		front, rear = COLLAR.span
+		radius = BARREL.radius
+		band = self.geometry.paths.rounded(
 			[
-				(start, 0.0, 0),
-				(start, radius, 0.07),
-				(-0.52, radius, 0.02),
-				(-0.52, radius - 0.1, 0),
-				(-0.44, radius - 0.1, 0),
-				(-0.44, radius + 0.04, 0.02),
-				(end, radius + 0.04, 0.06),
-				(end, 0.0, 0),
+				(COLLAR.knurl_end, COLLAR.inner, 0),
+				(COLLAR.knurl_end, radius, COLLAR.root_edge),
+				(rear, radius, COLLAR.edge),
+				(rear, COLLAR.inner, 0),
 			],
-			Finish.SATIN_BLACK_METAL,
+			closed=False,
 		)
-		self._turned(
-			"gearbox-boss",
-			[(-0.06, 0.0, 0), (-0.06, 2.4, 0.03), (0.42, 2.4, 0.03), (0.42, 0.0, 0)],
-			Finish.BLACK_POLYMER,
-		)
-
-	def _scale_band(self) -> None:
-		start, end = NOSE.scale_span
-		radius = NOSE.scale_radius
-		self._turned(
-			"scale-band",
-			[
-				(start, 0.0, 0),
-				(start, radius, 0.05),
-				(-2.39, radius, 0),
-				(-2.39, radius - 0.035, 0),
-				(-2.35, radius - 0.035, 0),
-				(-2.35, radius, 0),
-				(end, radius, 0.06),
-				(end, 0.0, 0),
-			],
-			Finish.SATIN_BLACK_METAL,
-		)
-
-	def _knurl(self) -> None:
+		self.geometry.add("collar", self.geometry.lathes.build(self.axis.bore, band), Finish.SATIN_ALUMINIUM)
 		self.geometry.add(
 			"collar-knurl",
 			self.geometry.lathes.knurl(
-				self._bore,
-				span=NOSE.knurl_span,
-				radius=NOSE.knurl_radius,
-				inner=2.3,
-				teeth=NOSE.knurl_teeth,
-				depth=NOSE.knurl_depth,
+				self.axis.bore,
+				span=(front, COLLAR.knurl_end),
+				radius=radius,
+				inner=COLLAR.inner,
+				teeth=COLLAR.knurl_teeth,
+				depth=COLLAR.knurl_depth,
 			),
-			Finish.SATIN_BLACK_METAL,
+			Finish.SATIN_ALUMINIUM,
 		)
+		set_back = front + COLLAR.face_inset
+		face = self.geometry.paths.rounded(
+			[
+				(set_back + COLLAR.face_return, COLLAR.face_bore, 0),
+				(set_back, COLLAR.face_bore, COLLAR.face_edge),
+				(set_back, COLLAR.inner, 0),
+			],
+			closed=False,
+		)
+		self.geometry.add("collar-face", self.geometry.lathes.build(self.axis.bore, face), Finish.SATIN_ALUMINIUM)
 
-	def _angle(self, number: float) -> float:
-		return radians(SCALE.index_deg + (number - SCALE.setting) * SCALE.spacing_deg)
-
-	def _print(self) -> None:
+	def _scale(self) -> None:
 		lettering = self.geometry.lettering
-		radius = NOSE.scale_radius
-		self.geometry.add(
-			"index-line",
-			lettering.wrapped_bar(
-				frame=self._bore,
-				radius=NOSE.gearbox_radius,
-				axial=-0.85,
-				angle=radians(SCALE.index_deg),
-				around=0.1,
-				along=0.48,
-			),
-			Finish.WHITE_PRINT,
-		)
-		for number in range(1, SCALE.steps + 1):
+		spacing = 360.0 / COLLAR.steps
+		long, short = COLLAR.tick_lengths
+		for number in range(1, COLLAR.steps + 1):
+			angle = COLLAR.index_deg + (number - COLLAR.setting) * spacing
 			self.geometry.add(
-				f"numeral-{number}",
+				f"collar-number-{number}",
 				lettering.wrapped(
 					str(number),
-					frame=self._bore,
-					radius=radius,
-					axial=SCALE.numeral_axial,
-					angle=self._angle(number),
-					cap_height=SCALE.numeral_height,
+					frame=self.axis.bore,
+					radius=BARREL.radius,
+					axial=COLLAR.number_x,
+					angle=radians(angle),
+					cap_height=COLLAR.number_height,
 				),
-				Finish.WHITE_PRINT,
+				Finish.DARK_PRINT,
 			)
-		# A long tick under every number and a short one between neighbours.
-		for half_step in range(2, SCALE.steps * 2 + 1):
-			long = half_step % 2 == 0
-			self.geometry.add(
-				f"tick-{half_step}",
-				lettering.wrapped_bar(
-					frame=self._bore,
-					radius=radius,
-					axial=-1.43 if long else -1.39,
-					angle=self._angle(half_step / 2),
-					around=0.04 if long else 0.028,
-					along=0.19 if long else 0.1,
-				),
-				Finish.WHITE_PRINT,
-			)
-		# Drill mode mark in the gap between the highest number and one.
-		gap_middle = SCALE.steps + (360.0 / SCALE.spacing_deg - SCALE.steps + 1) / 2
+			for name, turn, length in (("major", 0.0, long), ("minor", spacing / 2, short)):
+				self.geometry.add(
+					f"collar-tick-{name}-{number}",
+					lettering.wrapped_bar(
+						frame=self.axis.bore,
+						radius=BARREL.radius,
+						axial=COLLAR.tick_x - length / 2,
+						angle=radians(angle + turn),
+						around=COLLAR.tick_width,
+						along=length,
+					),
+					Finish.DARK_PRINT,
+				)
+
+	def _index(self) -> None:
+		width, length = COLLAR.index_line
 		self.geometry.add(
-			"drill-mode-mark",
-			lettering.wrapped_bar(
-				frame=self._bore,
-				radius=radius,
-				axial=SCALE.numeral_axial,
-				angle=self._angle(gap_middle),
-				around=0.13,
-				along=0.46,
+			"collar-index",
+			self.geometry.lettering.wrapped_bar(
+				frame=self.axis.bore,
+				radius=BARREL.radius,
+				axial=COLLAR.index_x,
+				angle=radians(COLLAR.index_deg),
+				around=width,
+				along=length,
 			),
-			Finish.RED_PRINT,
+			Finish.DARK_PRINT,
 		)

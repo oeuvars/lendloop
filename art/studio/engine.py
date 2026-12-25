@@ -45,12 +45,12 @@ class Engine:
 		render.resolution_x = round(shot.resolution[0] * scale)
 		render.resolution_y = round(shot.resolution[1] * scale)
 		render.resolution_percentage = 100
-		render.film_transparent = shot.backdrop is None
+		render.film_transparent = True
 		render.use_compositing = False
 		render.use_sequencer = False
 		render.use_persistent_data = shot.frame_count > 1
 		render.image_settings.file_format = "PNG"
-		render.image_settings.color_mode = "RGBA" if shot.backdrop is None else "RGB"
+		render.image_settings.color_mode = "RGBA"
 		render.image_settings.color_depth = "8"
 
 		cycles = scene.cycles
@@ -77,3 +77,19 @@ class Engine:
 		settings.look = look
 		settings.exposure = GRADE.exposure
 		settings.gamma = 1.0
+		self._tone(settings)
+
+	def _tone(self, settings: bpy.types.ColorManagedViewSettings) -> None:
+		settings.use_curve_mapping = True
+		mapping = settings.curve_mapping
+		mapping.clip_max_x = GRADE.curve[-1][0]
+		mapping.extend = "HORIZONTAL"
+		combined = mapping.curves[3].points
+		# A new curve already has a point at each end, and the far one has to move out.
+		combined[-1].location = GRADE.curve[-1]
+		for value in GRADE.curve[1:-1]:
+			combined.new(*value)
+		for point in combined:
+			point.handle_type = "AUTO_CLAMPED"
+		mapping.update()
+

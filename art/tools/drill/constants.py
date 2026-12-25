@@ -1,7 +1,7 @@
 """Dimensions and camera shots of the drill.
 
 Units are cm. The bore runs along X with the chuck toward -X, Z is up and the
-controls face -Y.
+gear selector faces -Y. Angles around the bore start at -Y and grow upward.
 """
 
 from __future__ import annotations
@@ -9,241 +9,532 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 
-from materials.types import Falloff
-from shared_types import Fit, Shot, Window
+from shared_types import Fit, Shot
 
 
 @dataclass(frozen=True)
-class BodyDimensions:
-	"""Motor housing: black chassis, aluminium shell and end caps."""
+class PartLine:
+	"""The groove between two parts."""
 
-	#: Half thickness of the black parts.
-	chassis_half_depth: float = 3.1
-	#: Half thickness of the aluminium shell, proud of the chassis.
-	shell_half_depth: float = 3.3
-	#: Edge radius of the shell.
-	shell_bevel: float = 0.5
-	#: Edge radius of the lower chassis.
-	chassis_bevel: float = 0.4
-	#: Silhouette of the shell as (x, z, corner radius). The top slopes down to the rear.
-	shell_outline: tuple = ((0.54, -2.2, 0.8), (13.30, -2.2, 1.4), (13.30, 3.56, 1.5), (0.54, 4.05, 1.1))
-	#: Silhouette of the lower chassis. It stops 0.04 short of the shell.
-	chassis_outline: tuple = ((0.0, -4.2, 1.0), (15.0, -4.2, 1.2), (15.0, -2.24, 0.5), (0.0, -2.24, 0.5))
-	#: Silhouette of the hidden core that backs the shadow gaps.
-	core_outline: tuple = ((0.3, -2.46, 0.2), (13.5, -2.46, 0.2), (13.5, 1.9, 0.2), (0.3, 1.9, 0.2))
-	#: Front bulkhead as (y, z, corner radius).
-	bulkhead_outline: tuple = ((-3.1, -2.2, 0.3), (3.1, -2.2, 0.3), (3.1, 3.2, 1.2), (-3.1, 3.2, 1.2))
-	#: Rear end cap as (y, z, corner radius).
-	cap_outline: tuple = ((-3.1, -2.2, 0.4), (3.1, -2.2, 0.4), (3.1, 3.0, 1.2), (-3.1, 3.0, 1.2))
-	#: Screw positions on both shell flanks as (x, z, slot angle in radians).
-	shell_screws: tuple = ((1.55, -1.2, 0.5), (1.65, 2.9, 2.3), (12.2, -1.15, 1.9), (12.1, 2.55, 0.2))
-	#: Screw positions on both chassis flanks.
-	chassis_screws: tuple = ((1.25, -3.2, 1.1), (10.3, -3.2, 2.7))
-	#: Radius of a screw head.
-	screw_radius: float = 0.25
+	#: Width of the groove.
+	width: float = 0.04
+	#: Depth of the groove below the surface.
+	depth: float = 0.11
+	#: Radius of the edges on both sides of the groove.
+	edge: float = 0.018
 
 
-#: Motor housing.
-BODY = BodyDimensions()
+#: The groove between two parts.
+PART_LINE = PartLine()
 
 
 @dataclass(frozen=True)
-class NoseDimensions:
-	"""Gearbox ring, torque collar and chuck, as axial spans and radii."""
+class BarrelDimensions:
+	"""The off-white motor housing."""
 
-	#: Fixed black ring against the housing.
-	gearbox_span: tuple[float, float] = (-1.20, -0.04)
-	#: Radius of the fixed ring.
-	gearbox_radius: float = 2.86
-	#: Smooth collar band that carries the numerals.
-	scale_span: tuple[float, float] = (-2.54, -1.24)
-	#: Radius of the numeral band.
-	scale_radius: float = 2.8
-	#: Knurled collar band.
-	knurl_span: tuple[float, float] = (-3.64, -2.58)
-	#: Radius over the knurl crests.
-	knurl_radius: float = 2.83
+	#: Radius of the barrel and the torque collar.
+	radius: float = 3.1
+	#: Rear of the barrel at the middle of its domed face. The front is at x zero.
+	end: float = 13.5
+	#: Radius of the rear edge.
+	rear_edge: float = 0.5
+	#: Radius of the sphere that domes the rear face.
+	dome: float = 40.0
+	#: Position of the part line before the rear cap.
+	part_x: float = 11.0
+	#: Stretch of the barrel built as a wrapped sheet, which holds both grilles.
+	sheet_span: tuple[float, float] = (0.35, 10.75)
+	#: Flat run of the rear cap between its part line and the rounded rear edge.
+	cap_land: float = 0.2
+
+
+#: The motor housing.
+BARREL = BarrelDimensions()
+
+
+@dataclass(frozen=True)
+class EngravingDimensions:
+	"""The rating cut into the camera side of the barrel and filled dark."""
+
+	#: The line of text.
+	text: str = "18 V  0 to 1500 rpm"
+	#: Position of its left end along the bore, under the left edge of the selector disc.
+	start_x: float = 1.6
+	#: Angle round the barrel of the middle of its capitals (degrees). Zero faces -Y and grows upward.
+	angle_deg: float = -37.0
+	#: Cap height.
+	cap_height: float = 0.29
+	#: Depth of the cut.
+	depth: float = 0.025
+
+
+#: Engraved rating.
+ENGRAVING = EngravingDimensions()
+
+
+@dataclass(frozen=True)
+class GrilleDimensions:
+	"""Square grid of holes over the motor, on both flanks. It ends one pitch before the part line."""
+
+	#: Holes along the bore.
+	along: int = 9
+	#: Holes around the barrel.
+	around: int = 7
+	#: Distance between hole centres.
+	pitch: float = 0.55
+	#: Radius of a hole.
+	radius: float = 0.14
+	#: Chamfer at the rim of a hole.
+	chamfer: float = 0.035
+	#: Depth of a hole.
+	depth: float = 0.35
+
+
+#: Motor grilles.
+GRILLE = GrilleDimensions()
+
+
+@dataclass(frozen=True)
+class DiscDimensions:
+	"""The black disc on each flank: gear selector on -Y, service disc on +Y."""
+
+	#: Position of the disc centres along the bore.
+	center_x: float = 3.0
+	#: Radius of a disc.
+	radius: float = 1.4
+	#: Distance of the flat face from the bore axis, just proud of the barrel.
+	face: float = 3.22
+	#: Distance from the axis at which the disc starts, inside the barrel.
+	back: float = 2.5
+	#: Edge radius of the face.
+	edge: float = 0.05
+	#: Length and width of the selector slot.
+	slot: tuple[float, float] = (1.36, 0.56)
+	#: Depth of the slot.
+	slot_depth: float = 0.12
+	#: Length and width of the selector slider.
+	slider: tuple[float, float] = (0.66, 0.48)
+	#: Height of the slider above the face.
+	slider_height: float = 0.16
+	#: Number of grip lines on the slider.
+	grip_lines: int = 3
+	#: Distance between grip lines.
+	grip_pitch: float = 0.14
+	#: Width and length of a grip line.
+	grip_line: tuple[float, float] = (0.045, 0.32)
+	#: Depth of a grip line.
+	grip_depth: float = 0.035
+	#: Distance of the gear numbers from the disc centre.
+	number_x: float = 1.02
+	#: Cap height of the gear numbers.
+	number_height: float = 0.34
+	#: Inner and outer radius of the ring on the service disc.
+	ring: tuple[float, float] = (0.66, 0.78)
+	#: Height of the ring above the face.
+	ring_height: float = 0.035
+	#: Radius of the service button.
+	button_radius: float = 0.52
+	#: Segments round a disc.
+	segments: int = 192
+	#: Edge radius of the hidden back of a disc.
+	back_edge: float = 0.01
+	#: Corner radius of the selector slot.
+	slot_corner: float = 0.1
+	#: Radius of the lip of the selector slot.
+	slot_lip: float = 0.02
+	#: How far the slider rests from the end of its slot.
+	slider_rest: float = 0.035
+	#: Corner radius of the selector slider seen from above.
+	slider_corner: float = 0.09
+	#: Edge radius of the top of the selector slider.
+	slider_edge: float = 0.05
+	#: How far the ring and the service button start below the face.
+	sink: float = 0.02
+	#: Edge radius of the ring on the service disc.
+	ring_edge: float = 0.015
+	#: Height of the service button above the face.
+	button_height: float = 0.2
+	#: Edge radius of the service button.
+	button_edge: float = 0.08
+	#: Rating lines under the service disc as (text, distance below the axis).
+	rating: tuple = (("18 V", 1.83), ("0 to 1500 rpm", 2.3))
+	#: Cap height of the rating.
+	rating_height: float = 0.25
+
+
+#: The two flank discs.
+DISC = DiscDimensions()
+
+
+@dataclass(frozen=True)
+class CollarDimensions:
+	"""Satin aluminium torque collar with its printed scale."""
+
+	#: Front and rear of the collar.
+	span: tuple[float, float] = (-2.1, -0.1)
+	#: Where the knurl at the front ends.
+	knurl_end: float = -1.5
+	#: Radius under the collar.
+	inner: float = 2.9
+	#: Radius of the hole in the front face, which leaves a shadow gap round the chuck flange.
+	face_bore: float = 2.72
+	#: How far the front face sits behind the knurl.
+	face_inset: float = 0.06
 	#: Number of knurl teeth.
-	knurl_teeth: int = 120
-	#: Height of a knurl tooth.
-	knurl_depth: float = 0.075
-	#: Fluted chuck sleeve.
-	sleeve_span: tuple[float, float] = (-6.40, -3.94)
-	#: Outer radius of the sleeve.
-	sleeve_radius: float = 2.28
-	#: Number of grip flutes.
-	flute_count: int = 12
-	#: Depth of a flute.
-	flute_depth: float = 0.14
-	#: Axial extent of the flutes.
-	flute_span: tuple[float, float] = (-6.22, -4.52)
-	#: Polished ring in front of the sleeve.
-	trim_span: tuple[float, float] = (-6.62, -6.44)
-	#: Radius of the twist bit.
-	bit_radius: float = 0.4
-	#: Axial position of the bit point.
-	bit_tip: float = -15.6
-	#: Axial position of the bit end hidden in the chuck.
-	bit_base: float = -7.55
-	#: Axial position where the flutes run out into the shank.
-	bit_flute_end: float = -10.1
-	#: Axial advance of one full turn of the flutes.
-	bit_lead: float = 4.3
-
-
-#: Gearbox ring, torque collar and chuck.
-NOSE = NoseDimensions()
-
-
-@dataclass(frozen=True)
-class CollarScale:
-	"""Printed torque scale."""
-
-	#: Highest setting. Numbering starts at one.
+	knurl_teeth: int = 180
+	#: Depth of a knurl tooth.
+	knurl_depth: float = 0.06
+	#: Edge radius of the smooth band.
+	edge: float = 0.03
+	#: Highest torque setting. Numbering starts at one.
 	steps: int = 20
-	#: Angle between neighbouring numbers (degrees).
-	spacing_deg: float = 17.0
-	#: Angle of the fixed index line. Zero faces -Y, positive is upward.
-	index_deg: float = 8.0
-	#: Number that sits on the index line.
+	#: Number that sits under the index line.
 	setting: int = 8
-	#: Axial position of the numerals.
-	numeral_axial: float = -1.96
-	#: Cap height of the numerals.
-	numeral_height: float = 0.42
+	#: Angle of the index line (degrees).
+	index_deg: float = 26.0
+	#: Position of the numbers along the bore.
+	number_x: float = -0.66
+	#: Cap height of the numbers.
+	number_height: float = 0.33
+	#: Position where the ticks start, toward the numbers.
+	tick_x: float = -1.14
+	#: Length of the ticks under a number and between two numbers.
+	tick_lengths: tuple[float, float] = (0.24, 0.13)
+	#: Width of a tick.
+	tick_width: float = 0.034
+	#: Radius of the edge at the root of the knurl.
+	root_edge: float = 0.012
+	#: How far the front face returns along its bore.
+	face_return: float = 0.2
+	#: Radius of the edge of the bore in the front face.
+	face_edge: float = 0.05
+	#: Position of the index line on the barrel.
+	index_x: float = 0.45
+	#: Width and length of the index line.
+	index_line: tuple[float, float] = (0.08, 0.5)
 
 
-#: Printed torque scale.
-SCALE = CollarScale()
+#: Torque collar.
+COLLAR = CollarDimensions()
 
 
 @dataclass(frozen=True)
-class GripDimensions:
-	"""Pistol grip. Positions across it are s down the axis and eta toward the rear."""
+class ChuckDimensions:
+	"""Keyless chuck, its three jaws and the hidden spindle."""
 
-	#: Point on the underside of the housing where the grip axis starts.
-	origin: tuple[float, float, float] = (8.2, 0.0, -4.2)
-	#: Rake toward the rear (degrees).
-	rake_deg: float = 12.0
-	#: Grip sections as (s, half depth, half width, corner radius, rearward shift).
-	#: The shift grows mid grip, which swells the palm side and leaves the front straight.
-	sections: tuple = (
-		(0.81, 2.50, 1.82, 1.15, 0.0),
-		(1.5, 2.38, 1.78, 1.20, 0.0),
-		(2.8, 2.38, 1.78, 1.22, 0.08),
-		(4.6, 2.50, 1.79, 1.25, 0.20),
-		(6.4, 2.38, 1.78, 1.20, 0.08),
-		(8.0, 2.46, 1.80, 1.20, 0.0),
-		(9.1, 2.75, 1.90, 1.25, 0.0),
+	#: Outer radius of the chuck.
+	radius: float = 2.1
+	#: Radius under the sleeve.
+	inner: float = 1.9
+	#: Plain lip at the rear of the sleeve.
+	lip_span: tuple[float, float] = (-2.45, -2.3)
+	#: Flange at the rear of the chuck, which closes the bore of the collar.
+	flange_span: tuple[float, float] = (-2.34, -1.85)
+	#: Radius of the flange.
+	flange_radius: float = 2.64
+	#: Radius of the front edge of the flange, wide enough to carry a step of light.
+	flange_edge: float = 0.11
+	#: Knurled stretch.
+	knurl_span: tuple[float, float] = (-4.4, -2.45)
+	#: Number of knurl teeth.
+	knurl_teeth: int = 132
+	#: Depth of a knurl tooth.
+	knurl_depth: float = 0.065
+	#: Plain ring in front of the knurl.
+	ring_span: tuple[float, float] = (-4.9, -4.44)
+	#: Front of the cone.
+	cone_end: float = -5.8
+	#: Radius at the front of the cone.
+	cone_radius: float = 1.15
+	#: Radius of the steel nose.
+	nose_radius: float = 0.9
+	#: Front face of the nose.
+	nose_end: float = -6.35
+	#: Radius of the mouth in the nose.
+	mouth_radius: float = 0.74
+	#: Depth of the mouth.
+	mouth_depth: float = 0.3
+	#: Jaw silhouette as (x, distance from the bore, corner radius).
+	jaw: tuple = (
+		(-7.1, 0.3, 0.03),
+		(-6.0, 0.3, 0.03),
+		(-6.0, 0.68, 0.03),
+		(-6.42, 0.68, 0.1),
+		(-7.1, 0.46, 0.06),
 	)
-	#: Flare into the underside of the housing, in the same form.
-	neck: tuple = ((-0.7, 3.15, 2.25, 1.2), (0.0, 3.0, 2.15, 1.2), (0.5, 2.62, 1.92, 1.15))
-	#: Polished ring between the flare and the grip.
-	ring: tuple = ((0.61, 2.57, 1.89, 1.17), (0.65, 2.57, 1.89, 1.17))
-	#: Flat side of the grip that carries the rib panel.
-	flank: float = 1.78
-	#: Ribs on each flank panel.
-	rib_count: int = 12
-	#: Distance between rib centres.
-	rib_pitch: float = 0.2
-	#: Width of a rib.
-	rib_width: float = 0.15
-	#: Height of a rib above the panel.
-	rib_height: float = 0.085
-	#: Edge radius of a rib top, which rounds it over.
-	rib_crown: float = 0.07
-	#: Length of a rib.
-	rib_length: float = 6.0
-	#: Distance along the grip to the middle of the rib panel.
-	panel_center: float = 4.8
+	#: Width of a jaw.
+	jaw_width: float = 0.34
+	#: Angle of the first jaw around the bore (degrees).
+	jaw_angle_deg: float = 95.0
+	#: Number of jaws, spaced evenly round the bore.
+	jaw_count: int = 3
+	#: Edge radius of a jaw.
+	jaw_edge: float = 0.025
+	#: Edge radius at the rear and at the front of the plain lip.
+	lip_edges: tuple[float, float] = (0.025, 0.07)
+	#: How far inside the radius of the nose the face of the cone starts.
+	cone_inset: float = 0.1
+	#: Radius of the edge round the front of the cone.
+	cone_tip_edge: float = 0.05
+	#: Radius of the edge between the cone and the sleeve.
+	cone_edge: float = 0.08
+	#: Radius of the edge at the rear of the cone.
+	cone_back_edge: float = 0.02
+	#: Radius of the edge of the mouth.
+	mouth_edge: float = 0.02
+	#: Radius of the edge round the front of the nose.
+	nose_edge: float = 0.09
+	#: How far the nose runs into the cone.
+	nose_overlap: float = 0.05
 
 
-#: Pistol grip.
-GRIP = GripDimensions()
+#: Chuck.
+CHUCK = ChuckDimensions()
+
+
+@dataclass(frozen=True)
+class SpindleDimensions:
+	"""Black spindles under the collar and the chuck, seen only through the shadow gaps."""
+
+	#: Radius of the spindle that backs the shadow gaps under the collar.
+	collar_radius: float = 2.95
+	#: Radius of that spindle where it passes the front of the collar.
+	throat_radius: float = 1.8
+	#: How far it runs ahead of the collar.
+	lead: float = 0.2
+	#: How far behind the front of the collar it widens.
+	step: float = 0.3
+	#: Edge radius of that step.
+	step_edge: float = 0.02
+	#: How far it runs past the rear of the collar.
+	tail: float = 0.4
+	#: How far the chuck spindle starts behind the front of the cone.
+	inset: float = 0.1
+	#: Radius of the chuck spindle inside the nose.
+	nose_radius: float = 0.75
+	#: Position where the chuck spindle reaches its full radius.
+	shoulder: float = -4.6
+	#: Full radius of the chuck spindle.
+	radius: float = 1.85
+
+
+#: Spindles.
+SPINDLE = SpindleDimensions()
+
+
+@dataclass(frozen=True)
+class BitDimensions:
+	"""Twist drill bit."""
+
+	#: Position of the point.
+	tip: float = -12.1
+	#: Position of the end hidden in the chuck.
+	base: float = -6.1
+	#: Where the flutes run out into the shank.
+	flute_end: float = -8.0
+	#: Radius.
+	radius: float = 0.3
+	#: Axial advance of one full turn of the flutes.
+	lead: float = 3.0
+
+
+#: Twist drill bit.
+BIT = BitDimensions()
+
+
+@dataclass(frozen=True)
+class HandleDimensions:
+	"""Straight off-white handle between the barrel and the battery."""
+
+	#: Middle of the handle along the bore.
+	center_x: float = 8.6
+	#: Length along the bore and width across.
+	section: tuple[float, float] = (3.6, 3.1)
+	#: Corner radius of the section.
+	corner: float = 1.2
+	#: Radius of the edges of the part line down the front and back.
+	part_edge: float = 0.012
+	#: Shadow gap to the barrel.
+	gap: float = 0.07
+	#: Edge radius where the handle meets the barrel and the battery.
+	edge: float = 0.1
+	#: Inset of the black core seen through the gaps.
+	core_inset: float = 0.07
+	#: Front of the core, which is also the floor of the trigger recess.
+	core_front: float = 7.35
+	#: Corner radius of the front of the core.
+	core_corner: float = 0.6
+	#: Spacing of the columns of the handle surface.
+	column: float = 0.06
+	#: Steps of the rounding beside a part line.
+	part_steps: int = 4
+	#: Steps of a corner of the section.
+	corner_steps: int = 32
+	#: Steps of a corner of the trigger recess.
+	recess_steps: int = 8
+	#: Steps of the rounding toward the barrel and the battery.
+	edge_steps: int = 6
+	#: How far the core reaches below the handle, into the battery.
+	core_drop: float = 0.2
+	#: How far the core reaches above the underside of the barrel, into it.
+	core_rise: float = 0.6
+	#: Edge radius of the core.
+	core_edge: float = 0.02
+
+
+#: Handle.
+HANDLE = HandleDimensions()
+
+
+@dataclass(frozen=True)
+class TriggerDimensions:
+	"""The orange trigger and the black recess it travels in."""
+
+	#: Bottom and top of the trigger.
+	span: tuple[float, float] = (-5.95, -3.25)
+	#: Width across at the bottom and at the top.
+	width: tuple[float, float] = (1.34, 1.7)
+	#: Position of the front, one travel ahead of the handle.
+	front: float = 5.8
+	#: Depth of the finger dish along the height, at the sides of the face.
+	hollow: float = 0.17
+	#: Extra depth of the dish in the middle of the width.
+	cup: float = 0.09
+	#: Radius of the rounding over the top and bottom ends.
+	end_radius: float = 0.3
+	#: Radius of the two edges between the face and the sides.
+	edge: float = 0.24
+	#: Radius left on those edges where the ends round over.
+	back_edge: float = 0.02
+	#: How far the back reaches into the floor of the recess.
+	seat: float = 0.01
+	#: Edges sharper than this stay hard (degrees).
+	crease_deg: float = 45.0
+	#: Steps across the face.
+	face_steps: int = 24
+	#: Steps of each edge between the face and a side.
+	corner_steps: int = 10
+	#: Steps of the rounding at each end.
+	end_steps: int = 12
+	#: Steps up the height between the two roundings.
+	height_steps: int = 40
+	#: Gap between trigger and recess.
+	gap: float = 0.08
+	#: Corner radius of the recess.
+	recess_corner: float = 0.22
+	#: Width of the black chamfer below the recess.
+	lip: float = 0.07
+	#: Width of the black chamfer beside the recess, wider because the trigger hides part of it.
+	side_lip: float = 0.13
+
+
+#: Trigger.
+TRIGGER = TriggerDimensions()
+
+
+@dataclass(frozen=True)
+class ReverseDimensions:
+	"""Round button through the handle that sets the direction."""
+
+	#: Position along the bore and height.
+	position: tuple[float, float] = (8.95, -3.5)
+	#: Radius of the button.
+	radius: float = 0.36
+	#: Distance each end stands out of the handle.
+	proud: float = 0.17
+	#: Edge radius of the ends.
+	edge: float = 0.08
+	#: Width of the gap around the button.
+	gap: float = 0.07
+	#: Segments round the gap.
+	gap_segments: int = 64
+
+
+#: Direction button.
+REVERSE = ReverseDimensions()
 
 
 @dataclass(frozen=True)
 class BatteryDimensions:
-	"""Battery block and the foot it clips to."""
+	"""Battery: off-white upper part, black lower part, charge dots and release button."""
 
-	#: Middle of the block along X.
-	center_x: float = 8.7
-	#: Length along X and width along Y.
-	plan: tuple[float, float] = (12.6, 7.0)
+	#: Middle of the battery along the bore. The handle sits toward its rear third.
+	center_x: float = 7.0
+	#: Length along the bore and width across.
+	plan: tuple[float, float] = (8.8, 5.0)
 	#: Corner radius seen from above.
-	corner: float = 1.6
-	#: Edge radius of the block, top and bottom.
-	edge: float = 0.15
-	#: Height of the block.
-	body_span: tuple[float, float] = (-17.42, -14.22)
-	#: Silver band under the grip foot, inside a parting line on both sides.
-	band_span: tuple[float, float] = (-14.17, -13.99)
-	#: Grip foot.
-	foot_span: tuple[float, float] = (-13.95, -12.5)
-	#: Middle of the grip foot along X.
-	foot_x: float = 10.11
-	#: Height of the charge lamps and the latch.
-	detail_z: float = -15.72
-	#: Position of the first charge lamp along X.
-	lamp_x: float = 9.6
-	#: Distance between lamps.
-	lamp_pitch: float = 0.56
-	#: Number of lamps.
-	lamp_count: int = 4
+	corner: float = 0.9
+	#: Edge radius.
+	edge: float = 0.25
+	#: Edge radius on both sides of the shadow gap.
+	gap_edge: float = 0.05
+	#: Bottom and top of the black part.
+	lower_span: tuple[float, float] = (-14.5, -12.3)
+	#: Bottom and top of the off-white part.
+	upper_span: tuple[float, float] = (-12.24, -11.34)
+	#: Distance of the print and the dots from the middle of a flank to its ends.
+	content_half: float = 3.45
+	#: Height of the print and the dots.
+	content_z: float = -13.4
+	#: The printed voltage.
+	label: str = "18 V"
+	#: Cap height of the voltage.
+	label_height: float = 0.55
+	#: Radius of a charge dot.
+	dot_radius: float = 0.14
+	#: Distance between charge dots.
+	dot_pitch: float = 0.45
+	#: Charge dots, and how many of them are lit.
+	dots: tuple[int, int] = (4, 3)
+	#: Width and height of the release button on the front face.
+	release: tuple[float, float] = (1.9, 0.9)
+	#: Corner radius of the release button.
+	release_corner: float = 0.2
+	#: Distance the release button stands out.
+	release_proud: float = 0.06
+	#: Width of the groove around the release button.
+	release_groove: float = 0.07
+	#: Width of the frame that walls the groove, and how far it stands out.
+	release_frame: tuple[float, float] = (0.09, 0.045)
+	#: Inset of the black core seen through the shadow gap.
+	core_inset: float = 0.08
+	#: How far the core reaches into the two parts.
+	core_reach: float = 0.1
+	#: Edge radius of the core.
+	core_edge: float = 0.02
+	#: Segments round a charge dot.
+	dot_segments: int = 48
+	#: How far the release button and its frame start behind the front face.
+	release_sink: float = 0.1
+	#: Edge radius of their hidden backs.
+	release_back_edge: float = 0.01
+	#: Edge radius of the face of the release button.
+	release_edge: float = 0.04
+	#: Height of the floor of the groove above the front face.
+	groove_floor: float = 0.005
+	#: Radius of the inner lip of the frame.
+	groove_lip: float = 0.012
 
 
-#: Battery block and grip foot.
+#: Battery.
 BATTERY = BatteryDimensions()
-
-
-@dataclass(frozen=True)
-class ControlLayout:
-	"""Controls on the -Y flank, as (x, z) on the shell face."""
-
-	#: Speed selector.
-	knob: tuple[float, float] = (10.35, 1.0)
-	#: Gear switch.
-	switch: tuple[float, float] = (8.15, 1.0)
-	#: Mode legend.
-	legend_x: float = 6.25
-	#: Radius of the dotted arc around the selector.
-	arc_radius: float = 1.32
-	#: Angle of the selector pointer, from +X toward +Z (degrees).
-	pointer_deg: float = 123.75
-
-
-#: Controls on the camera side flank.
-CONTROLS = ControlLayout()
-
-@dataclass(frozen=True)
-class LightingSettings:
-	"""Light the drill asks for beyond the shared rig."""
-
-	#: Falloff across the shell flanks, from the front top corner to the rear bottom one.
-	shell: Falloff = Falloff(
-		bright=(0.54, 4.05),
-		dim=(13.30, -2.2),
-		stops=((0.0, 0.96), (0.3, 0.70), (0.55, 0.34), (0.8, 0.13), (1.0, 0.06)),
-		crest=0.98,
-		trough=0.05,
-	)
-	#: (panel name, factor). Brighter flank cards, and the low strip for the lower edges.
-	panel_gains: tuple = (("flank-card", 1.6), ("far-card", 1.9), ("under-strip", 1.0))
-
-
-#: Light the drill asks for beyond the shared rig.
-LIGHTING = LightingSettings()
 
 # The turn passes the chuck in front of the camera and ends on the other flank.
 _HERO = Shot(
 	azimuth_deg=30.0,
-	elevation_deg=-10.0,
-	roll_deg=26.0,
-	focal_mm=100.0,
+	elevation_deg=8.0,
+	roll_deg=24.0,
+	focal_mm=120.0,
 	framing=Fit(margin=0.03, sweep_deg=120.0, steps=48, center_first_pose=True),
-	# 10:9 follows the outline of all the frames of the turn together.
-	resolution=(1800, 1620),
-	panel_gains=LIGHTING.panel_gains,
+	resolution=(2000, 1800),
+	# A card that models the handle and one that runs a soft highlight along the chuck.
+	panel_gains=(("front-card", 0.75), ("chuck-card", 1.0), ("fill-card", 4.2), ("accent-card", 2.0)),
+	# The front card would burn out the white barrel as it turns, so it only lights what hangs below.
+	panel_links=(
+		("front-card", ("handle", "battery", "trigger")),
+		("fill-card", ("barrel", "handle-near", "handle-far", "battery-upper")),
+		("accent-card", ("trigger",)),
+	),
 )
 
 #: Camera setups of the drill, by shot name.
@@ -252,28 +543,7 @@ DRILL_SHOTS = MappingProxyType(
 		# Page opening.
 		"hero": _HERO,
 		# Scroll driven turn. Frame zero matches the hero.
-		"turntable": replace(_HERO, resolution=(1600, 1440), turn_sweep_deg=120.0, frame_count=48),
-		# Circle crop of the torque scale and knurl.
-		"detail-collar": Shot(
-			azimuth_deg=22.0,
-			elevation_deg=4.0,
-			roll_deg=0.0,
-			focal_mm=105.0,
-			framing=Window(target=(-2.3, -2.7, -0.1), width=4.6, focus=(-1.96, -2.79, 0.15), aperture=1.1),
-			resolution=(900, 900),
-			backdrop=(0.004, 0.0045, 0.0055),
-		),
-		# Circle crop of the selector, switch and labels.
-		"detail-controls": Shot(
-			azimuth_deg=24.0,
-			elevation_deg=4.0,
-			roll_deg=14.0,
-			focal_mm=105.0,
-			framing=Window(target=(9.0, -3.3, 0.75), width=6.4, focus=(9.6, -3.7, 0.9), aperture=0.45),
-			resolution=(900, 900),
-			backdrop=(0.012, 0.013, 0.016),
-			panel_gains=LIGHTING.panel_gains,
-		),
+		"turntable": replace(_HERO, turn_sweep_deg=120.0, frame_count=48),
 		# Form study under the hero camera.
 		"clay": replace(_HERO, clay=True),
 	}

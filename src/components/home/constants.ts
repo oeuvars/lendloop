@@ -42,46 +42,103 @@ export const OPENING_LAYOUT = {
 	/** Scroll distance the drill turns over. */
 	TRACK: "turning:h-[190svh]",
 
-	/** The screen that holds still while the track scrolls past. */
-	STAGE: "relative min-h-svh content-end overflow-clip pt-24 pb-6 md:grid-rows-[auto_1fr_auto_auto] md:pt-28 md:pb-12 turning:sticky turning:top-0",
+	/**
+	 * The screen that holds still while the track scrolls past. On a phone the first row takes
+	 * whatever the copy leaves, and the drill stands in it.
+	 */
+	STAGE: "relative min-h-svh grid-rows-[minmax(10rem,1fr)_auto_auto_auto] content-end overflow-clip pt-14 pb-6 md:grid-rows-[auto_1fr_auto_auto] md:pt-28 md:pb-12 turning:sticky turning:top-0",
 
 	/** The layer of the category list, which lies over the stage from tablet width up. */
 	OVERLAY: "pointer-events-none z-20 md:col-start-1 md:row-start-1 turning:md:sticky turning:md:top-0 turning:md:h-svh turning:md:self-start",
 
 	/**
-	 * Where the drill hangs. `--drill-body` is the width its body takes on screen, and the body
-	 * is placed by its left or right edge, so a reframed render changes only `DRILL_OUTLINE`.
-	 * The top edge crops through the collar. In landscape the drill stands on the bottom of the
-	 * stage like the headline, with its battery just clear of the third line, so `--headline`
-	 * repeats `text-display-1`. The battery is 0.66 of the body wide and has to end before the
-	 * category list.
+	 * The space the drill is placed in: the row above the headline on a phone, and the whole
+	 * stage from tablet width up.
 	 */
-	DRILL: "pointer-events-none absolute top-0 z-10 w-[calc(var(--drill-body)/(var(--drill-right)_-_var(--drill-left)))] translate-x-[calc(var(--drill-left)*-100%)] translate-y-[calc((var(--drill-top)_+_0.23*(var(--drill-bottom)_-_var(--drill-top)))*-100%)] [--drill-body:min(88vw,max(12rem,calc((100svh_-_26rem)*0.83)))] left-[calc(109vw_-_var(--drill-body))] md:portrait:[--drill-body:55svh] md:portrait:left-[calc(60vw_-_var(--drill-body)/2)] md:landscape:[--headline:clamp(2.75rem,1.35rem_+_5.2vw,6rem)] md:landscape:[--drill-body:min(max(82.5svh,30rem),58vw)] lg:landscape:[--drill-body:min(max(82.5svh,30rem),58vw,calc((75vw_-_6.5rem_-_4.5*var(--headline))/0.66))] md:landscape:top-auto md:landscape:bottom-[1svh] md:landscape:translate-y-[calc((1_-_var(--drill-bottom))*100%)] md:landscape:left-[calc(2rem_+_4.5*var(--headline))] lg:landscape:left-[calc(4rem_+_4.5*var(--headline))]",
+	DRILL_ROOM: "pointer-events-none relative z-10 col-span-4 row-start-1 [container-type:size] md:absolute md:inset-0 md:col-auto md:row-auto",
 
 	/**
-	 * The turning drill, which moves right and up as it turns. Without the move its battery
-	 * would sweep across the headline.
+	 * Where the whole drill stands in each layout. `--drill-body` is the width from the left of
+	 * the battery to the right of the housing, and every position is a point of `DRILL_OUTLINE`.
+	 * The body stops where the file would be drawn wider than 1000px, half its largest size.
+	 *
+	 * On a phone the drill is centred in the space above the headline and shrinks to fit it.
+	 * From tablet width its housing meets the right margin.
+	 * On a portrait screen of that width the battery ends just below the middle, above the category list.
+	 * On a landscape screen the battery stands on the line the headline stands on, lower on a short screen.
+	 * From the `lg` width in landscape the battery starts at the middle of the screen, between
+	 * the headline and the category list.
 	 */
-	TURNING_DRILL:
-		"absolute inset-0 size-full translate-x-[calc(var(--drill-turned,0)*43%)] translate-y-[calc(var(--drill-turned,0)*-8%)] max-xl:landscape:translate-y-[calc(var(--drill-turned,0)*-14%)]",
+	DRILL: [
+		"absolute w-[calc(var(--drill-body)/(var(--drill-right)_-_var(--drill-left)))]",
+		"[--drill-max:calc(1000px*(var(--drill-right)_-_var(--drill-left)))]",
+		// Phone
+		"[--drill-body:min(59vw,var(--drill-max),calc((100cqh_-_1.5rem)*(var(--drill-right)_-_var(--drill-left))/((var(--drill-bottom)_-_var(--drill-top))*var(--drill-aspect))))]",
+		"top-1/2 left-1/2 translate-x-[calc((var(--drill-tip)_+_var(--drill-right))*-50%)] translate-y-[calc((var(--drill-top)_+_var(--drill-bottom))*-50%)]",
+		// From tablet width
+		"md:left-[calc(100%_-_2rem)] md:translate-x-[calc(var(--drill-right)*-100%)] md:translate-y-[calc(var(--drill-bottom)*-100%)]",
+		"md:portrait:[--drill-body:min(44vw,33svh,var(--drill-max))] md:portrait:top-[53svh]",
+		"md:landscape:[--drill-body:min(57svh,35vw,var(--drill-max))] md:landscape:top-[calc(100svh_-_clamp(1rem,100svh_-_30rem,7.75rem))]",
+		// Desktop
+		"lg:landscape:left-1/2 lg:landscape:translate-x-[calc(var(--drill-left)*-100%)]",
+	].join(" "),
+
+	/** The drawn width of the drill's file in each of those layouts, for the still's `sizes`. */
+	DRILL_SIZES: "(min-width: 768px) and (orientation: landscape) min(97vh, 60vw, 1000px), (min-width: 768px) min(75vw, 57vh, 1000px), 100vw",
+
+	/**
+	 * The turning drill, which slides as it turns. The slide keeps the battery off the headline
+	 * and the drill off the category list, and ends with the whole drill on screen. Each share is
+	 * of the file's drawn size: one for a phone, one from tablet width, and a longer way right
+	 * on a landscape desktop.
+	 */
+	TURNING_DRILL: [
+		"absolute inset-0 size-full translate-x-[calc(var(--drill-turned,0)*var(--drill-slide-x))] translate-y-[calc(var(--drill-turned,0)*var(--drill-slide-y))]",
+		"[--drill-slide-x:7%] [--drill-slide-y:10%]",
+		"md:[--drill-slide-x:3%] md:[--drill-slide-y:7%] lg:landscape:[--drill-slide-x:19%]",
+	].join(" "),
 } as const;
 
 /**
- * Where the drill's body lies inside its still and frames, as fractions of the file measured
- * from its top left corner.
+ * How the cutout renders below the opening are sized. Their art leaves about 3 percent of the
+ * frame empty on each side, and none is drawn wider than half its largest file.
+ */
+export const CUTOUT_LAYOUT = {
+	/** Draws the file wider than its cell and shifts it left, so the tool itself fills the cell. */
+	BLEED: "-ml-[3.19%] h-auto w-[106.38%] max-w-none",
+
+	/** Drops the file by its empty foot, so the tool stands on the bottom of its cell. */
+	STAND: "translate-y-[3.06%]",
+
+	/** Holds the torch and sander under 700px, half the sander's largest file. */
+	FREE_TOOLS: "max-w-[41rem]",
+
+	/** Holds the tape measure to 850px, half its largest file. */
+	TAPE_MEASURE: "max-w-[850px]",
+
+	/** Holds the socket set under 1100px, half its largest file. */
+	SOCKET_SET: "max-w-[64rem]",
+} as const;
+
+/**
+ * Where the drill lies inside its still and first frame, as fractions of the file measured from
+ * its top left corner.
  */
 export const DRILL_OUTLINE = {
-	/** Left end of the battery. */
-	LEFT: 0.409,
+	/** Point of the bit, the leftmost part of the drill. */
+	TIP: 0.136,
 
-	/** Right end of the housing. */
-	RIGHT: 0.943,
+	/** Left end of the battery, where the body starts. */
+	LEFT: 0.368,
 
-	/** Top of the bit. */
-	TOP: 0.037,
+	/** Right end of the housing, where the body ends. */
+	RIGHT: 0.956,
+
+	/** Top of the drill. */
+	TOP: 0.14,
 
 	/** Bottom of the battery. */
-	BOTTOM: 0.964,
+	BOTTOM: 0.971,
 } as const;
 
 /**
@@ -90,32 +147,42 @@ export const DRILL_OUTLINE = {
 export const RENDERS = {
 	/** The drill at the first frame of its turn. */
 	DRILL: {
-		src: "/renders/drill/still-900.webp",
-		srcSet: "/renders/drill/still-900.webp 900w, /renders/drill/still-1800.webp 1800w",
-		width: 1800,
-		height: 1620,
+		src: "/renders/drill/still-1000.webp",
+		srcSet: "/renders/drill/still-1000.webp 1000w, /renders/drill/still-2000.webp 2000w",
+		width: 2000,
+		height: 1800,
 	},
 
-	/** Close view of the drill's torque collar. */
-	DRILL_COLLAR: { src: "/renders/drill/collar.webp", width: 900, height: 900 },
+	/** The torch beside the list of free tools. */
+	TORCH: {
+		src: "/renders/torch/still-800.webp",
+		srcSet: "/renders/torch/still-800.webp 800w, /renders/torch/still-1600.webp 1600w",
+		width: 1600,
+		height: 1440,
+	},
 
-	/** Close view of the drill's controls. */
-	DRILL_CONTROLS: { src: "/renders/drill/controls.webp", width: 900, height: 900 },
+	/** The sheet sander beside the list of free tools. */
+	SANDER: {
+		src: "/renders/sander/still-700.webp",
+		srcSet: "/renders/sander/still-700.webp 700w, /renders/sander/still-1400.webp 1400w",
+		width: 1400,
+		height: 865,
+	},
 
 	/** The tape measure beside the steps of a loan. */
 	TAPE_MEASURE: {
 		src: "/renders/tape-measure/still-800.webp",
-		srcSet: "/renders/tape-measure/still-800.webp 800w, /renders/tape-measure/still-1400.webp 1400w",
-		width: 1400,
-		height: 1400,
+		srcSet: "/renders/tape-measure/still-800.webp 800w, /renders/tape-measure/still-1700.webp 1700w",
+		width: 1700,
+		height: 1700,
 	},
 
-	/** The socket set that stands on the bottom edge of the page. */
+	/** The socket set that stands at the bottom of the page. */
 	SOCKET_SET: {
-		src: "/renders/socket-set/still-1000.webp",
-		srcSet: "/renders/socket-set/still-1000.webp 1000w, /renders/socket-set/still-2000.webp 2000w",
-		width: 2000,
-		height: 1200,
+		src: "/renders/socket-set/still-1100.webp",
+		srcSet: "/renders/socket-set/still-1100.webp 1100w, /renders/socket-set/still-2200.webp 2200w",
+		width: 2200,
+		height: 916,
 	},
 } as const satisfies Record<string, RenderSource>;
 
@@ -138,14 +205,17 @@ export const DRILL_TURN = {
 	/** The box each trimmed frame fills inside the full frame. */
 	MANIFEST_PATH: "/renders/drill/turn.json",
 
-	/** Long side of a frame for a touch device or a small drawing, in pixels. */
-	SMALL_FRAME_SIZE: 800,
+	/** Long side of a frame for a drawing it covers, in pixels. */
+	SMALL_FRAME_SIZE: 900,
 
-	/** Long side of a frame for every other drawing, in pixels. */
-	LARGE_FRAME_SIZE: 1600,
+	/** Long side of a frame for every larger drawing, in pixels. */
+	LARGE_FRAME_SIZE: 2000,
 
-	/** Matches a touch device, which gets small frames to save memory. */
+	/** Matches a touch device, whose density is capped to save memory. */
 	COARSE_POINTER_QUERY: "(pointer: coarse)",
+
+	/** Most canvas pixels per CSS pixel on a touch device. */
+	TOUCH_PIXEL_DENSITY: 2,
 
 	/** Longest wait for an idle moment before loading starts (in milliseconds). */
 	IDLE_TIMEOUT_MS: 2000,

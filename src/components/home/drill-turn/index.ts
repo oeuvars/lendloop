@@ -22,10 +22,9 @@ export class DrillTurn {
 	load() {
 		if (this.frames) return;
 
-		const isTouch = window.matchMedia(DRILL_TURN.COARSE_POINTER_QUERY).matches;
-		const longSide = Math.max(this.canvas.clientWidth, this.canvas.clientHeight) * window.devicePixelRatio;
+		const longSide = Math.max(this.canvas.clientWidth, this.canvas.clientHeight) * this.screenDensity();
 		this.frameSize =
-			isTouch || longSide <= DRILL_TURN.SMALL_FRAME_SIZE ? DRILL_TURN.SMALL_FRAME_SIZE : DRILL_TURN.LARGE_FRAME_SIZE;
+			longSide <= DRILL_TURN.SMALL_FRAME_SIZE ? DRILL_TURN.SMALL_FRAME_SIZE : DRILL_TURN.LARGE_FRAME_SIZE;
 		this.frames = new FrameStore({ frameSize: this.frameSize, onFrame: () => this.draw() });
 		this.resize();
 		void this.frames.load();
@@ -43,7 +42,7 @@ export class DrillTurn {
 		if (!this.frames) return;
 
 		const { clientWidth, clientHeight } = this.canvas;
-		const density = Math.min(window.devicePixelRatio, this.frameSize / Math.max(clientWidth, clientHeight));
+		const density = Math.min(this.screenDensity(), this.frameSize / Math.max(clientWidth, clientHeight));
 		const width = Math.round(clientWidth * density);
 		const height = Math.round(clientHeight * density);
 		// A hidden stage has no size, and drawing into it would hide the still for nothing.
@@ -60,6 +59,13 @@ export class DrillTurn {
 		this.frames?.dispose();
 		this.frames = undefined;
 		this.showStill();
+	}
+
+	/** Pixels drawn per CSS pixel, held down on a touch device. */
+	private screenDensity() {
+		const isTouch = window.matchMedia(DRILL_TURN.COARSE_POINTER_QUERY).matches;
+
+		return isTouch ? Math.min(window.devicePixelRatio, DRILL_TURN.TOUCH_PIXEL_DENSITY) : window.devicePixelRatio;
 	}
 
 	private draw() {

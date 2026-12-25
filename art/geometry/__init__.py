@@ -7,13 +7,16 @@ import bpy
 from materials import Materials
 from materials.types import Falloff, Finish
 
-from .hardware import Hardware
+from .engravings import Engravings
 from .helix import Helix
 from .lathe import Lathes
 from .lettering import Lettering
-from .loft import Lofts
 from .paths import Paths
+from .perforations import Perforations
+from .sheets import Sheets
+from .slicing import Slicer
 from .slab import Slabs
+from .sliders import Sliders
 from .surface import Surface
 
 
@@ -28,10 +31,13 @@ class Geometry:
 		self.materials = materials
 		self.paths = Paths()
 		self.slabs = Slabs()
+		self.sliders = Sliders(self.paths, self.slabs)
 		self.lathes = Lathes()
-		self.lofts = Lofts(self.paths)
-		self.lettering = Lettering(font_path)
-		self.hardware = Hardware(self.paths, self.slabs, self.lathes)
+		self.slicer = Slicer()
+		self.sheets = Sheets(self.slicer)
+		self.perforations = Perforations(self.sheets)
+		self.lettering = Lettering(self.sheets, font_path)
+		self.engravings = Engravings(self.sheets, self.lettering)
 		self.helix = Helix()
 		self.objects: list[bpy.types.Object] = []
 		self.root = bpy.data.objects.new("model", None)

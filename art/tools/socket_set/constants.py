@@ -1,146 +1,328 @@
-"""Dimensions, layout and camera shots of the ratchet and sockets.
+"""Dimensions and camera shots of the socket set.
 
-Units are cm. Sockets stand on Z zero in a row along X, growing toward +X. The
-ratchet lies behind them in the XZ plane with its head raised at +X, and its
-drive faces -Y.
+Units are cm. The rail stands on Z zero and runs along X with its printed face
+toward -Y. The sockets stand on it in rising sizes toward +X, and the ratchet
+rests on an extension bar at the +X end with its handle running back toward -X.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from types import MappingProxyType
 
-from shared_types import Shot, Window
+from materials.types import Falloff
+from shared_types import Fit, Shot
+
+from .types import Station
+
+
+@dataclass(frozen=True)
+class RailDimensions:
+	"""The off-white rail, the seats in its top and the printed sizes."""
+
+	#: Length along X.
+	length: float = 25.0
+	#: Depth along Y.
+	depth: float = 3.2
+	#: Height.
+	height: float = 2.0
+	#: Edge radius of the bottom.
+	bottom_edge: float = 0.25
+	#: Edge radius of the top, small enough to leave room for the seat of the largest socket.
+	top_edge: float = 0.15
+	#: Radius of the four vertical corners.
+	corner: float = 0.6
+	#: Depth of a seat.
+	seat_depth: float = 0.22
+	#: Dark gap between a seat and what stands in it.
+	seat_gap: float = 0.045
+	#: Radius of the lip of a seat.
+	seat_lip: float = 0.02
+	#: Segments round a seat.
+	seat_segments: int = 128
+	#: Cap height of the printed sizes.
+	label_height: float = 0.34
+	#: Height of the baseline all sizes share.
+	baseline: float = 1.1
+
+	@property
+	def seat_floor(self) -> float:
+		"""Height of the feet of everything that stands in a seat."""
+		return self.height - self.seat_depth
+
+
+#: The rail.
+RAIL = RailDimensions()
 
 
 @dataclass(frozen=True)
 class SocketDimensions:
-	"""The seven sockets and the features they share."""
+	"""The nine sockets and the features they share."""
 
-	#: Sockets as (size in mm, outer radius, height, x, y, size cap height, turn of the size mark in degrees).
-	#: They stand on a shallow arc, with the 10 and the 15 half a socket forward.
-	row: tuple = (
-		(8, 0.650, 2.60, -6.400, 0.75, 0.34, 0.0),
-		(10, 0.750, 2.75, -5.150, -0.75, 0.36, -18.0),
-		(12, 0.875, 2.90, -3.100, 0.25, 0.38, 14.0),
-		(13, 0.950, 3.05, -1.100, 0.05, 0.40, 0.0),
-		(15, 1.075, 3.30, 0.650, -1.45, 0.42, 22.0),
-		(17, 1.225, 3.55, 2.900, 0.15, 0.44, -16.0),
-		(19, 1.375, 3.80, 5.650, 0.65, 0.46, 10.0),
-	)
-	#: Radius of the drive end as a share of the outer radius.
-	drive_ratio: float = 0.87
-	#: Groove that holds the knurled band, along the axis.
-	knurl_groove: tuple[float, float] = (0.62, 1.12)
-	#: Height where the step toward the socket end starts.
-	step_start: float = 1.24
-	#: Height of the step.
-	step_length: float = 0.14
-	#: Groove that holds the black ring, along the axis.
-	ring_groove: tuple[float, float] = (1.50, 1.62)
+	#: Sizes across the flats (mm), left to right.
+	sizes: tuple[int, ...] = (8, 10, 11, 12, 13, 14, 16, 17, 19)
+	#: Outer diameter for each millimetre of size.
+	diameter_ratio: float = 0.145
+	#: Heights of the smallest and the largest socket. The others step evenly between them.
+	heights: tuple[float, float] = (2.4, 3.2)
+	#: Space between the rail end and the first socket.
+	margin: float = 0.75
+	#: Space between neighbouring sockets.
+	spacing: float = 0.45
+	#: Distance from the printed face back to the front of every socket.
+	front_inset: float = 0.225
+	#: Chamfer of the outer edges at the foot and the mouth.
+	chamfer: float = 0.08
+	#: Radius of the edge where the chamfer at the foot meets the wall.
+	foot_edge: float = 0.02
+	#: Radius of the edges of the groove.
+	groove_edge: float = 0.012
+	#: Radius of the edge where the wall meets the chamfer at the mouth.
+	shoulder_edge: float = 0.03
+	#: Radius of the edge where the chamfer meets the face of the mouth.
+	mouth_edge: float = 0.015
+	#: Radius of the edge between the face of the mouth and the countersink.
+	countersink_edge: float = 0.01
+	#: Distance within which two lengths count as the same.
+	slack: float = 1e-3
+	#: Distance within which a profile radius counts as the six point outline.
+	outline_slack: float = 1e-9
+	#: Height of the groove above the top of the rail, the same on every socket and on the bar.
+	groove_height: float = 0.95
+	#: Width and depth of the groove.
+	groove: tuple[float, float] = (0.09, 0.05)
 	#: Depth of the opening below the mouth.
-	cavity_depth: float = 1.2
-	#: Height of the chamfer at the mouth.
-	mouth_chamfer: float = 0.1
-	#: Spacing of the knurl teeth around the band.
-	tooth_pitch: float = 0.085
-	#: Segments around a socket. A multiple of 24 puts a column on every corner of the opening.
+	cavity_depth: float = 1.1
+	#: Width of the countersink of the opening beyond its corners.
+	countersink: float = 0.035
+	#: Height of the countersink.
+	countersink_depth: float = 0.08
+	#: Segments around a socket. A multiple of 6 puts a column on every corner of the opening.
 	segments: int = 192
-	#: Edges sharper than this stay hard, low enough to keep the inner corners of the opening (degrees).
-	crease_deg: float = 22.0
+	#: Edges sharper than this stay hard (degrees).
+	crease_deg: float = 30.0
+
+	@property
+	def stations(self) -> tuple[Station, ...]:
+		"""The row with equal gaps between neighbouring sockets and their fronts on one line."""
+		low, high = self.heights
+		stations = []
+		left = -RAIL.length / 2 + self.margin
+		for index, size in enumerate(self.sizes):
+			radius = size * self.diameter_ratio / 2
+			height = low + (high - low) * index / (len(self.sizes) - 1)
+			y = -RAIL.depth / 2 + self.front_inset + radius
+			stations.append(Station(size=size, x=left + radius, y=y, radius=radius, height=height))
+			left += 2 * radius + self.spacing
+		return tuple(stations)
 
 
-#: The seven sockets.
+#: The sockets.
 SOCKETS = SocketDimensions()
+
+@dataclass(frozen=True)
+class SteelBands:
+	"""One light and one dark band down a turned part, which the even room light does not draw."""
+
+	#: (share of the diameter from the left, reflectance) pairs.
+	stops: tuple[tuple[float, float], ...] = (
+		(0.0, 0.40),
+		(0.12, 0.42),
+		(0.22, 0.88),
+		(0.32, 0.88),
+		(0.46, 0.44),
+		(0.60, 0.36),
+		(0.70, 0.13),
+		(0.80, 0.13),
+		(0.90, 0.42),
+		(1.0, 0.40),
+	)
+	#: Reflectance of the chamfers that face up.
+	crest: float = 0.55
+	#: Reflectance of the edges that face down.
+	trough: float = 0.4
+	#: Height far above and below the model. It holds the vertical part of the ramp still.
+	reach: float = 1000.0
+
+	def across(self, x: float, radius: float) -> Falloff:
+		"""The bands laid across a part that stands upright at x."""
+		# The height takes up the middle of the ramp's two halves, so the diameter spans the middle half.
+		stops = tuple((0.25 + share / 2, level) for share, level in self.stops)
+		return Falloff(
+			bright=(x - radius, self.reach),
+			dim=(x + radius, -self.reach),
+			stops=((0.0, self.stops[0][1]), *stops, (1.0, self.stops[-1][1])),
+			crest=self.crest,
+			trough=self.trough,
+		)
+
+
+#: The light and the dark band of the steel.
+STEEL_BANDS = SteelBands()
+
+#: Steel inside an opening, which sees little of the room.
+CAVITY_SHADE = Falloff(
+	bright=(0.0, 1.0),
+	dim=(1.0, 0.0),
+	stops=((0.0, 0.16), (1.0, 0.16)),
+	crest=0.05,
+	trough=0.16,
+)
 
 
 @dataclass(frozen=True)
-class RatchetDimensions:
-	"""Placement and sizes of the ratchet. Distances along it start at the end cap."""
+class ExtensionDimensions:
+	"""The upright bar that carries the ratchet."""
 
-	#: Tip of the end cap, below the edge of the frame.
-	end: tuple[float, float, float] = (-8.2, 2.9, -0.8)
-	#: Middle of the head.
-	head: tuple[float, float, float] = (7.3, 2.9, 8.9)
-	#: Extent of the ribbed grip.
-	grip_span: tuple[float, float] = (1.1, 8.3)
-	#: Radius of the grip at its ends and at its swell.
-	grip_radius: tuple[float, float] = (1.03, 1.14)
-	#: Ribs around the grip.
-	rib_count: int = 40
-	#: Depth of the groove between ribs.
-	rib_depth: float = 0.07
-	#: Shank half widths as (distance from the end cap, or from the head when negative, half width in the plane,
-	#: half thickness). The last keys flare into the forged neck.
-	shank: tuple = (
-		(9.49, 0.62, 0.62),
-		(9.85, 0.60, 0.60),
-		(10.35, 0.44, 0.44),
-		(11.2, 0.42, 0.42),
-		(-4.2, 0.385, 0.385),
-		(-3.0, 0.40, 0.40),
-		(-2.4, 0.52, 0.48),
-		(-1.9, 0.72, 0.62),
-		(-1.45, 0.94, 0.71),
-		(-1.0, 1.18, 0.70),
-	)
+	#: Height from its foot to the underside of the ratchet head.
+	height: float = 7.0
+	#: Radius of the sleeve at the foot and the coupler at the top.
+	collar_radius: float = 0.68
+	#: Radius of the shaft between them.
+	shaft_radius: float = 0.46
+	#: Height of the sleeve at the foot.
+	foot_length: float = 1.7
+	#: Height of the coupler at the top.
+	coupler_length: float = 1.2
+	#: Edge radius of the collars.
+	edge: float = 0.07
+	#: Radius where a collar runs into the shaft.
+	root: float = 0.16
+
+
+#: Extension bar.
+EXTENSION = ExtensionDimensions()
+
+
+@dataclass(frozen=True)
+class HeadDimensions:
+	"""The round ratchet head and its direction selector."""
+
 	#: Radius of the head.
-	head_radius: float = 1.7
-	#: Half thickness of the head.
-	head_half_depth: float = 0.75
-	#: Radius of the recess in the drive face.
-	recess_radius: float = 1.29
-	#: Radius of the face plate in the recess.
-	plate_radius: float = 1.25
-	#: Direction of the selector lever, from +X toward +Z (degrees).
-	lever_deg: float = 122.0
-	#: Turn of the square drive, in line with the handle (degrees).
-	drive_deg: float = 32.0
-	#: Side of the square drive.
-	drive_size: float = 0.95
-	#: Extent of the square drive, outward from the middle of the head.
-	drive_span: tuple[float, float] = (1.14, 1.78)
-	#: Radius of the ball detent.
-	ball_radius: float = 0.13
-	#: Face plate screws as angles (degrees).
-	screw_degs: tuple[float, float] = (32.0, 212.0)
-	#: Distance of the screws from the middle.
-	screw_orbit: float = 0.98
-	#: Radius of a screw head.
-	screw_radius: float = 0.13
-	#: Printed direction arrow as (radius, start, end) with angles in degrees.
-	arrow: tuple[float, float, float] = (1.02, 257.0, 347.0)
+	radius: float = 1.7
+	#: Height of the head.
+	height: float = 1.5
+	#: Edge radius of the head.
+	edge: float = 0.22
+	#: Segments round the head.
+	segments: int = 192
+	#: Segments round the dial and its seat.
+	dial_segments: int = 160
+	#: Radius of the lip of the seat of the dial.
+	seat_lip: float = 0.03
+	#: Edge radii of the underside and the face of the dial.
+	dial_edges: tuple[float, float] = (0.01, 0.04)
+	#: How far the lever is sunk into the dial.
+	lever_root: float = 0.02
+	#: Edge radius of the underside of the lever.
+	lever_back_edge: float = 0.005
+	#: Gap between the extension bar and the head.
+	gap: float = 0.07
+	#: Radius of the black selector dial, flush in the head.
+	dial_radius: float = 1.15
+	#: Gap round the dial.
+	dial_gap: float = 0.045
+	#: Depth of the seat of the dial.
+	dial_depth: float = 0.2
+	#: Length and width of the lever across the dial.
+	lever: tuple[float, float] = (2.1, 0.56)
+	#: Height of the lever above the dial.
+	lever_height: float = 0.35
+	#: Edge radius of the lever top.
+	lever_edge: float = 0.1
+	#: Turn of the lever from the handle, toward one of its two directions (degrees).
+	lever_deg: float = 32.0
+
+	@property
+	def x(self) -> float:
+		"""Position of the axis, so that the head ends where the rail ends."""
+		return RAIL.length / 2 - self.radius
+
+	@property
+	def y(self) -> float:
+		"""Position across the rail, on the same front line as the sockets."""
+		return -RAIL.depth / 2 + SOCKETS.front_inset + EXTENSION.collar_radius
+
+	@property
+	def base(self) -> float:
+		"""Height of the underside."""
+		return RAIL.seat_floor + EXTENSION.height + self.gap
+
+	@property
+	def middle(self) -> float:
+		"""Height of the middle, which is also the axis of the handle."""
+		return self.base + self.height / 2
 
 
-#: The ratchet.
-RATCHET = RatchetDimensions()
+#: Ratchet head.
+HEAD = HeadDimensions()
 
-_HERO = Shot(
-	azimuth_deg=8.0,
-	elevation_deg=11.0,
-	roll_deg=0.0,
-	focal_mm=135.0,
-	# The lower edge of the frame crosses the sockets at about Z 0.45.
-	framing=Window(target=(0.05, 0.0, 6.13), width=18.6, focus=(0.0, 0.0, 3.0)),
-	resolution=(2000, 1200),
-)
+
+@dataclass(frozen=True)
+class HandleDimensions:
+	"""The steel neck, the ferrule and the black handle. Distances run from the axis of the head."""
+
+	#: Radius of the neck.
+	neck_radius: float = 0.56
+	#: How far the neck starts inside the head.
+	neck_root: float = 0.2
+	#: How far the neck runs on into the ferrule.
+	neck_overlap: float = 0.05
+	#: Where the neck ends and the ferrule starts.
+	start: float = 3.0
+	#: Length of the steel ferrule.
+	ferrule: float = 0.35
+	#: Edge radius of both sides of the seams at the ferrule and at the cap.
+	seam_edge: float = 0.035
+	#: Length of the knurled band next to the ferrule.
+	knurl_length: float = 1.3
+	#: Number of knurl teeth.
+	knurl_teeth: int = 36
+	#: Depth of a knurl tooth.
+	knurl_depth: float = 0.065
+	#: Length of the aluminium cap on the free end.
+	cap_length: float = 0.95
+	#: Flat end of the handle, above the gap between the 12 and the 13.
+	end: float = 15.0
+	#: Radius of the handle.
+	radius: float = 0.85
+	#: Radius of the edge of the free end.
+	edge: float = 0.2
+
+
+#: Neck and handle.
+HANDLE = HandleDimensions()
 
 #: Camera setups of the set, by shot name.
 SOCKET_SHOTS = MappingProxyType(
 	{
-		# Closing section of the page.
-		"hero": _HERO,
-		# Circle crop of the mouths and size marks.
-		"detail-sockets": Shot(
-			azimuth_deg=20.0,
-			elevation_deg=30.0,
+		# Square to the printed face, so the rail keeps one height and each size stays under its socket.
+		"hero": Shot(
+			azimuth_deg=0.0,
+			elevation_deg=22.0,
 			roll_deg=0.0,
-			focal_mm=105.0,
-			framing=Window(target=(-0.7, -0.5, 3.2), width=4.8, focus=(-1.6, -2.0, 2.8), aperture=0.8),
-			resolution=(900, 900),
-			backdrop=(0.006, 0.007, 0.009),
+			focal_mm=240.0,
+			framing=Fit(margin=0.03, sweep_deg=0.0, steps=1),
+			resolution=(2200, 916),
+			# Turns the rig until the low card stands straight ahead.
+			rig_azimuth_deg=-38.0,
+			# Only the sky and the low card, which stands straight ahead, light the printed face, so
+			# that it keeps one tone from end to end.
+			panel_gains=(
+				("key", 0.95),
+				("overhead", 0.0),
+				("flank-card", 2.5),
+				("far-card", 2.0),
+				("under-card", 3.2),
+				("front-card", 1.5),
+			),
+			panel_links=(
+				("front-card", ("rail", "label")),
+				("under-card", ("socket", "extension", "ratchet", "selector")),
+				("key", ("socket", "extension", "ratchet", "selector")),
+				("flank-card", ("socket", "extension", "ratchet", "selector")),
+				("far-card", ("socket", "extension", "ratchet", "selector")),
+			),
 		),
-		# Form study under the hero camera.
-		"clay": replace(_HERO, clay=True),
 	}
 )

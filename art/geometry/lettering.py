@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
-from math import cos, floor, pi, sin
+from math import cos, pi, sin
 from pathlib import Path
 
-import bpy  # noqa: I001  (must load before bmesh)
-import bmesh
+import bpy  # noqa: I001  (must load before mathutils)
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
 
-from .constants import TESSELLATION, TYPEFACE
+from .constants import TESSELLATION, TOLERANCE, TYPEFACE
+from .sheets import Sheets
 from .surface import Surface
-from .types import Frame
-
-#: Flat triangulation of a marking: points as (x, y) and faces as index lists.
-Sheet = tuple[list[tuple[float, float]], list[list[int]]]
+from .types import Frame, Plane, Sheet, Wrapping
 
 
 class Lettering:
@@ -26,7 +23,8 @@ class Lettering:
 	given.
 	"""
 
-	def __init__(self, font_path: str | None = None) -> None:
+	def __init__(self, sheets: Sheets, font_path: str | None = None) -> None:
+		self.sheets = sheets
 		self.font = self._load(font_path)
 		self._cap_units: float | None = None
 
@@ -45,10 +43,14 @@ class Lettering:
 		"""Text on a plane. The frame u axis reads rightward, v is up and w faces the viewer."""
 		return self._on_plane(self._text(text, cap_height, align), frame)
 
+	def filled(self, text: str, *, cap_height: float, align: str) -> Sheet:
+		"""The triangulated letters, with x rightward and y upward from the middle of the capitals."""
+		return self._text(text, cap_height, align)
+
 	def bar(self, *, frame: Frame, width: float, height: float) -> Surface:
 		return self._on_plane(self._rectangle(width, height), frame)
 
-	def dot(self, *, frame: Frame, radius: float, segments: int = 32) -> Surface:
+	def dot(self, *, frame: Frame, radius: float, segments: int) -> Surface:
 		points = [
 			(radius * cos(2 * pi * index / segments), radius * sin(2 * pi * index / segments))
 			for index in range(segments)
@@ -70,8 +72,33 @@ class Lettering:
 		The baseline follows increasing angle and the top of each letter points
 		toward the low end of the axis.
 		"""
-		sheet = self._sliced(self._text(text, cap_height, "center"))
+		sheet = self.sheets.sliced(self._text(text, cap_height, "center"), step=TESSELLATION.print_step)
 		return self._on_cylinder(sheet, frame, radius=radius, axial=axial, angle=angle)
+
+	def along(
+		self,
+		text: str,
+		*,
+		frame: Frame,
+		radius: float,
+		axial: float,
+		angle: float,
+		cap_height: float,
+		align: str = "center",
+	) -> Surface:
+		"""Text running along a cylinder whose axis is the frame u axis.
+
+		The baseline follows the axis and the top of each letter points toward
+		increasing angle, which is where angle places the middle of the capitals.
+		"""
+		points, faces = self._text(text, cap_height, align)
+		# The wrapping takes u around the cylinder and v toward the low end of the axis.
+		turned = ([(y, -x) for x, y in points], faces)
+		onto = Wrapping(frame=frame, radius=radius, axial=axial, angle=angle)
+		step, offset = onto.columns
+		return self.sheets.placed(
+			self.sheets.sliced(turned, step=step, offset=offset), onto, height=TESSELLATION.print_lift
+		)
 
 	def wrapped_bar(
 		self,
@@ -84,63 +111,19 @@ class Lettering:
 		along: float,
 	) -> Surface:
 		"""A rectangle with its width around the cylinder and its height along the axis."""
-		sheet = self._sliced(self._rectangle(around, along))
+		sheet = self.sheets.sliced(self._rectangle(around, along), step=TESSELLATION.print_step)
 		return self._on_cylinder(sheet, frame, radius=radius, axial=axial, angle=angle)
 
 	def _on_plane(self, sheet: Sheet, frame: Frame) -> Surface:
-		points, faces = sheet
-		surface = Surface()
-		normal = frame.direction(0.0, 0.0, 1.0)
-		for x, y in points:
-			surface.vertex(frame.point(x, y, TESSELLATION.print_lift), normal)
-		for face in faces:
-			surface.face(face)
-		return surface
+		return self.sheets.placed(sheet, Plane(frame), height=TESSELLATION.print_lift)
 
 	def _on_cylinder(self, sheet: Sheet, frame: Frame, *, radius: float, axial: float, angle: float) -> Surface:
-		points, faces = sheet
-		surface = Surface()
-		height = radius + TESSELLATION.print_lift
-		for x, y in points:
-			theta = angle + x / radius
-			surface.vertex(
-				frame.point(axial - y, height * cos(theta), height * sin(theta)),
-				frame.direction(0.0, cos(theta), sin(theta)),
-			)
-		for face in faces:
-			surface.face(face)
-		return surface
+		onto = Wrapping(frame=frame, radius=radius, axial=axial, angle=angle)
+		return self.sheets.placed(sheet, onto, height=TESSELLATION.print_lift)
 
 	def _rectangle(self, width: float, height: float) -> Sheet:
 		x, y = width / 2, height / 2
 		return ([(-x, -y), (x, -y), (x, y), (-x, y)], [[0, 1, 2, 3]])
-
-	def _sliced(self, sheet: Sheet) -> Sheet:
-		"""Cuts a sheet into narrow columns so it can bend around a cylinder."""
-		points, faces = sheet
-		step = TESSELLATION.print_step
-		editable = bmesh.new()
-		vertices = [editable.verts.new((x, y, 0.0)) for x, y in points]
-		for face in faces:
-			corners = [vertices[index] for index in face]
-			if editable.faces.get(corners) is None:
-				editable.faces.new(corners)
-		low = min(x for x, _ in points)
-		high = max(x for x, _ in points)
-		for column in range(floor(low / step) + 1, floor(high / step) + 1):
-			bmesh.ops.bisect_plane(
-				editable,
-				geom=list(editable.verts) + list(editable.edges) + list(editable.faces),
-				plane_co=(column * step, 0.0, 0.0),
-				plane_no=(1.0, 0.0, 0.0),
-			)
-		editable.verts.index_update()
-		result = (
-			[(vertex.co.x, vertex.co.y) for vertex in editable.verts],
-			[[vertex.index for vertex in face.verts] for face in editable.faces],
-		)
-		editable.free()
-		return result
 
 	def _text(self, text: str, cap_height: float, align: str) -> Sheet:
 		if self._cap_units is None:
@@ -190,9 +173,9 @@ class Lettering:
 			raw = [(point.co.x, point.co.y) for point in spline.points]
 		contour: list[tuple[float, float]] = []
 		for x, y in raw:
-			if not contour or abs(x - contour[-1][0]) > 1e-4 or abs(y - contour[-1][1]) > 1e-4:
+			if not contour or max(abs(x - contour[-1][0]), abs(y - contour[-1][1])) > TYPEFACE.contour_merge:
 				contour.append((x, y))
-		while len(contour) > 1 and abs(contour[0][0] - contour[-1][0]) <= 1e-4 and abs(contour[0][1] - contour[-1][1]) <= 1e-4:
+		while len(contour) > 1 and max(abs(contour[0][0] - contour[-1][0]), abs(contour[0][1] - contour[-1][1])) <= TYPEFACE.contour_merge:
 			contour.pop()
 		return contour
 
@@ -217,8 +200,8 @@ class Lettering:
 				outgoing = Vector((after[0] - x, after[1] - y)).normalized()
 				first = Vector((-incoming.y, incoming.x))
 				miter = first + Vector((-outgoing.y, outgoing.x))
-				miter = miter.normalized() if miter.length > 1e-6 else first
-				reach = amount / max(0.5, miter.dot(first))
+				miter = miter.normalized() if miter.length > TOLERANCE.point else first
+				reach = amount / max(TYPEFACE.miter_floor, miter.dot(first))
 				moved.append((x + miter.x * reach * side, y + miter.y * reach * side))
 			grown.append(moved)
 		return grown
@@ -235,12 +218,12 @@ class Lettering:
 			first = len(corners)
 			corners.extend(Vector(point) for point in contour)
 			edges.extend((first + index, first + (index + 1) % len(contour)) for index in range(len(contour)))
-		points, _, triangles, _, _, _ = delaunay_2d_cdt(corners, edges, [], 0, 1e-6)
+		points, _, triangles, _, _, _ = delaunay_2d_cdt(corners, edges, [], 0, TOLERANCE.point)
 		segments = [(corners[start], corners[end]) for start, end in edges]
 		kept = []
 		for triangle in triangles:
 			a, b, c = (points[index] for index in triangle)
-			if abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) < 1e-10:
+			if abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) < TOLERANCE.area:
 				continue
 			if self._winding((a + b + c) / 3.0, segments) != 0:
 				kept.append(list(triangle))

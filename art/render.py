@@ -24,9 +24,9 @@ class Renderer:
 	def __init__(self) -> None:
 		self.workbench = Workbench()
 
-	def run(self, argv: list[str] | None = None) -> None:
+	def run(self) -> None:
 		parser = self._parser()
-		arguments = parser.parse_args(argv)
+		arguments = parser.parse_args()
 		model = self.workbench.model(arguments.tool)
 		if arguments.shot not in model.shots:
 			parser.error(f"--shot must be one of {', '.join(model.shots)}")
@@ -78,7 +78,9 @@ class Renderer:
 	def _parser(self) -> argparse.ArgumentParser:
 		parser = argparse.ArgumentParser(description="Render product images of a tool.")
 		parser.add_argument("--tool", required=True, choices=self.workbench.names())
-		parser.add_argument("--shot", required=True, help="hero, turntable, detail-collar, detail-controls or clay")
+		parser.add_argument(
+			"--shot", required=True, help="hero for every tool. The drill also has turntable and clay"
+		)
 		parser.add_argument("--quality", default=RENDER.default_quality, choices=list(QUALITIES))
 		parser.add_argument("--output", required=True, type=Path, help="Folder for the images")
 		parser.add_argument("--frames", help="Turntable frame range as start:stop, stop excluded")

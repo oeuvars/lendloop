@@ -2,14 +2,27 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass
+from functools import cached_property
+from itertools import accumulate
+from math import cos, hypot, pi, sin
 from typing import NamedTuple
 
 import bpy  # noqa: F401  (must load before mathutils)
 from mathutils import Vector
 
+from .constants import TESSELLATION
+from .surface import Surface
+
 #: A polygon corner: x, y and fillet radius. Zero keeps a hard edge, None marks a point on a smooth curve.
 Corner = tuple[float, float, "float | None"]
+
+#: A triangulated flat shape: points as (u, v) and faces as index lists.
+Sheet = tuple[list[tuple[float, float]], list[list[int]]]
+
+#: A closed outline as (u, v) points, the last joined to the first.
+Loop = list[tuple[float, float]]
 
 
 class PathPoint(NamedTuple):
@@ -38,6 +51,137 @@ class Frame:
 
 
 @dataclass(frozen=True)
+class Plane:
+	"""Lays a sheet flat on the u and v axes of a frame. Heights run along w."""
+
+	frame: Frame
+
+	def point(self, u: float, v: float, w: float) -> Vector:
+		return self.frame.point(u, v, w)
+
+	def direction(self, u: float, x: float, y: float, z: float) -> Vector:
+		"""A direction given in the sheet's own axes. It is the same at every u."""
+		return self.frame.direction(x, y, z)
+
+
+@dataclass(frozen=True)
+class Wrapping:
+	"""Bends a sheet around a cylinder whose axis is the frame u axis.
+
+	The sheet's u is arc length around the cylinder, toward increasing angle. Its
+	v runs toward the low end of the axis and w points out of the cylinder. Angle
+	zero is the frame v axis.
+	"""
+
+	frame: Frame
+	#: Radius of the cylinder (cm).
+	radius: float
+	#: Position of v zero along the axis (cm).
+	axial: float = 0.0
+	#: Angle of u zero (radians).
+	angle: float = 0.0
+
+	def point(self, u: float, v: float, w: float) -> Vector:
+		theta = self.angle + u / self.radius
+		reach = self.radius + w
+		return self.frame.point(self.axial - v, reach * cos(theta), reach * sin(theta))
+
+	def direction(self, u: float, x: float, y: float, z: float) -> Vector:
+		"""A direction given in the sheet's own axes, at position u."""
+		theta = self.angle + u / self.radius
+		return self.frame.direction(-y, z * cos(theta) - x * sin(theta), z * sin(theta) + x * cos(theta))
+
+	@property
+	def columns(self) -> tuple[float, float]:
+		"""Width and offset of the columns that meet the segments of a lathe of this radius."""
+		step = 2 * pi * self.radius / TESSELLATION.lathe_segments
+		return step, (-self.angle * self.radius) % step
+
+
+@dataclass(frozen=True)
+class Extrusion:
+	"""Lays a sheet on the side of a prism: an open path in the frame's u and v, extruded along w.
+
+	The sheet's u is length along the path, its v is the position along the frame
+	w axis and its w points out of the side.
+	"""
+
+	frame: Frame
+	#: The path in the frame's u and v, with its outward normals.
+	path: tuple[PathPoint, ...]
+
+	@cached_property
+	def stations(self) -> list[float]:
+		"""Length along the path at each of its points."""
+		steps = (hypot(end.x - start.x, end.y - start.y) for start, end in zip(self.path, self.path[1:]))
+		return list(accumulate(steps, initial=0.0))
+
+	def section(self, u: float) -> PathPoint:
+		"""Position and normal of the path at length u."""
+		index = max(0, min(bisect_right(self.stations, u) - 1, len(self.path) - 2))
+		start, end = self.path[index], self.path[index + 1]
+		length = self.stations[index + 1] - self.stations[index]
+		share = 0.0 if length == 0 else (u - self.stations[index]) / length
+		nx = start.nx + (end.nx - start.nx) * share
+		ny = start.ny + (end.ny - start.ny) * share
+		size = hypot(nx, ny)
+		return PathPoint(
+			start.x + (end.x - start.x) * share, start.y + (end.y - start.y) * share, nx / size, ny / size
+		)
+
+	def point(self, u: float, v: float, w: float) -> Vector:
+		at = self.section(u)
+		return self.frame.point(at.x + at.nx * w, at.y + at.ny * w, v)
+
+	def direction(self, u: float, x: float, y: float, z: float) -> Vector:
+		"""A direction given in the sheet's own axes, at position u."""
+		at = self.section(u)
+		return self.frame.direction(-at.ny * x + at.nx * z, at.nx * x + at.ny * z, y)
+
+
+@dataclass(frozen=True)
+class Bore:
+	"""The shape of one hole of a perforated sheet."""
+
+	#: Radius of the hole (cm).
+	radius: float
+	#: Width and depth of the 45 degree chamfer at the rim (cm).
+	chamfer: float
+	#: Depth of the floor below the sheet (cm). Larger than the chamfer.
+	depth: float
+
+
+@dataclass(frozen=True)
+class Perforated:
+	"""A perforated sheet. The floors and the deeper walls of its holes are apart to take a dark finish."""
+
+	sheet: Surface
+	floors: Surface
+
+
+@dataclass(frozen=True)
+class Engraved:
+	"""Text cut into a sheet: the outlines to leave open in it and the surface that closes them."""
+
+	loops: list[Loop]
+	cut: Surface
+
+
+@dataclass(frozen=True)
+class Grip:
+	"""The grip lines cut into a slider. They are narrow along its travel."""
+
+	#: Number of lines.
+	count: int
+	#: Distance between lines (cm).
+	pitch: float
+	#: Size of a line in the slider's u and v (cm).
+	line: tuple[float, float]
+	#: Depth of a line (cm).
+	depth: float
+
+
+@dataclass(frozen=True)
 class Pocket:
 	"""A recess cut into one face of a slab."""
 
@@ -46,20 +190,4 @@ class Pocket:
 	#: Depth below the face (cm).
 	depth: float
 	#: Radius of the rounded lip (cm).
-	lip: float = 0.03
-
-
-@dataclass(frozen=True)
-class Section:
-	"""One rounded rectangle cross section of a loft."""
-
-	#: Distance along the loft axis.
-	s: float
-	#: Half width along the frame u axis.
-	half_u: float
-	#: Half width along the frame v axis.
-	half_v: float
-	#: Corner radius.
-	radius: float
-	#: Offset of the section centre along the frame u axis.
-	shift: float = 0.0
+	lip: float

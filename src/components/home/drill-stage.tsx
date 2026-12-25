@@ -93,26 +93,30 @@ export function DrillStage({ className, children }: { className?: string; childr
 	return (
 		<div ref={trackRef} className={classNames(OPENING_LAYOUT.TRACK, className)}>
 			<div ref={stageRef} className={classNames(PAGE_LAYOUT.GRID, OPENING_LAYOUT.STAGE)}>
-				<div
-					className={OPENING_LAYOUT.DRILL}
-					style={
-						{
-							aspectRatio: `${RENDERS.DRILL.width} / ${RENDERS.DRILL.height}`,
-							"--drill-left": DRILL_OUTLINE.LEFT,
-							"--drill-right": DRILL_OUTLINE.RIGHT,
-							"--drill-top": DRILL_OUTLINE.TOP,
-							"--drill-bottom": DRILL_OUTLINE.BOTTOM,
-						} as CSSProperties
-					}
-				>
-					<RenderImage
-						ref={stillRef}
-						render={RENDERS.DRILL}
-						sizes="(min-width: 768px) 100vw, 170vw"
-						fetchPriority="high"
-						className="size-full"
-					/>
-					<canvas ref={canvasRef} aria-hidden="true" className={OPENING_LAYOUT.TURNING_DRILL} />
+				<div className={OPENING_LAYOUT.DRILL_ROOM}>
+					<div
+						className={OPENING_LAYOUT.DRILL}
+						style={
+							{
+								aspectRatio: `${RENDERS.DRILL.width} / ${RENDERS.DRILL.height}`,
+								"--drill-aspect": RENDERS.DRILL.height / RENDERS.DRILL.width,
+								"--drill-tip": DRILL_OUTLINE.TIP,
+								"--drill-left": DRILL_OUTLINE.LEFT,
+								"--drill-right": DRILL_OUTLINE.RIGHT,
+								"--drill-top": DRILL_OUTLINE.TOP,
+								"--drill-bottom": DRILL_OUTLINE.BOTTOM,
+							} as CSSProperties
+						}
+					>
+						<RenderImage
+							ref={stillRef}
+							render={RENDERS.DRILL}
+							sizes={OPENING_LAYOUT.DRILL_SIZES}
+							fetchPriority="high"
+							className="size-full"
+						/>
+						<canvas ref={canvasRef} aria-hidden="true" className={OPENING_LAYOUT.TURNING_DRILL} />
+					</div>
 				</div>
 				{children}
 			</div>

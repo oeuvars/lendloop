@@ -1,21 +1,40 @@
 import { classNames } from "@/components/ui/class-names";
-import { PAGE_LAYOUT, RENDERS } from "./constants";
+import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS } from "./constants";
 import { RenderImage } from "./render-image";
 import { ToolColumns } from "./tool-columns";
 
-/** Every listed tool by category, beside two close views of the drill. */
+/**
+ * Every listed tool by category, beside the torch and the sander. From tablet width they stack in
+ * the left column, and on a phone they stand side by side on one line above the heading.
+ */
 export function FreeToday() {
 	return (
 		<section
 			aria-labelledby="free-today-title"
 			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.FIRST_SECTION_GAP)}
 		>
-			<div className="col-span-4 grid grid-cols-2 content-start md:grid-cols-1">
-				{[RENDERS.DRILL_COLLAR, RENDERS.DRILL_CONTROLS].map((render) => (
-					<div key={render.src} className="aspect-square overflow-hidden rounded-full">
-						<RenderImage render={render} loading="lazy" className="size-full object-cover" />
-					</div>
-				))}
+			<div
+				className={classNames(
+					CUTOUT_LAYOUT.FREE_TOOLS,
+					"col-span-4 grid grid-cols-[5fr_6fr] items-end gap-x-6 md:grid-cols-1 md:content-start md:gap-y-20",
+				)}
+			>
+				<div>
+					<RenderImage
+						render={RENDERS.TORCH}
+						sizes="(min-width: 768px) 32vw, 45vw"
+						loading="lazy"
+						className={CUTOUT_LAYOUT.BLEED}
+					/>
+				</div>
+				<div>
+					<RenderImage
+						render={RENDERS.SANDER}
+						sizes="(min-width: 768px) 32vw, 55vw"
+						loading="lazy"
+						className={CUTOUT_LAYOUT.BLEED}
+					/>
+				</div>
 			</div>
 
 			<div className="col-span-4 mt-12 md:col-span-7 md:col-start-6 md:mt-0">
