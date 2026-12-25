@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
-import { WidePane } from "@/components/shell/wide-pane";
+import { LOAN_SECTIONS } from "@/components/loans/constants";
+import { IncomingList } from "@/components/loans/incoming/incoming-list";
+import { SplitPane } from "@/components/shell/split-pane";
 
 export default function IncomingLayout({ children }: { children: ReactNode }) {
-	return <WidePane>{children}</WidePane>;
+	return (
+		<SplitPane {...LOAN_SECTIONS.INCOMING} list={<IncomingList />}>
+			{children}
+		</SplitPane>
+	);
 }

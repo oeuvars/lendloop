@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
-import { WidePane } from "@/components/shell/wide-pane";
+import { LOAN_SECTIONS } from "@/components/loans/constants";
+import { RequestList } from "@/components/loans/requests/request-list";
+import { SplitPane } from "@/components/shell/split-pane";
 
 export default function RequestsLayout({ children }: { children: ReactNode }) {
-	return <WidePane>{children}</WidePane>;
+	return (
+		<SplitPane {...LOAN_SECTIONS.REQUESTS} list={<RequestList />}>
+			{children}
+		</SplitPane>
+	);
 }
