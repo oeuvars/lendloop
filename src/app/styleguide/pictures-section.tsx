@@ -69,7 +69,7 @@ export function PicturesSection() {
 									tool={tool}
 									picture="beside-form"
 									specifications={[CATEGORY_DISPLAY.NAMES[tool.category], "Condition good"]}
-									description="Comes with everything that was in the box."
+									description="Comes with everything that was in the box. Bring it back clean, please."
 								/>
 								<div className="flex max-w-85 flex-col gap-5">
 									<Field label="Tool name">

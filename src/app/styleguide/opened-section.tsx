@@ -157,6 +157,34 @@ export function OpenedSection() {
 					</SpecimenPane>
 				)}
 			</Specimen>
+			<Specimen title="Loading a form, wide" isStacked>
+				{() => (
+					<SpecimenPane>
+						<DetailSkeleton shape="form" />
+					</SpecimenPane>
+				)}
+			</Specimen>
+			<Specimen title="Loading a form, narrow">
+				{() => (
+					<SpecimenPane isNarrow>
+						<DetailSkeleton shape="form" />
+					</SpecimenPane>
+				)}
+			</Specimen>
+			<Specimen title="Loading a setting, wide" isStacked>
+				{() => (
+					<SpecimenPane>
+						<DetailSkeleton shape="setting" />
+					</SpecimenPane>
+				)}
+			</Specimen>
+			<Specimen title="Loading a setting, narrow">
+				{() => (
+					<SpecimenPane isNarrow>
+						<DetailSkeleton shape="setting" />
+					</SpecimenPane>
+				)}
+			</Specimen>
 		</Section>
 	);
 }

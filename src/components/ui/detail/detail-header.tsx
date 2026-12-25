@@ -1,12 +1,14 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { classNames } from "../class-names";
 import { Heading } from "../heading";
+import { longestWordWidth } from "./longest-word";
 import { Specifications } from "./specifications";
 
 /**
  * The name of what is opened, its specifications, and whatever `children` adds under them. It owns the
  * space under it, so what follows directly adds none. A `className` with another bottom padding changes
- * that space.
+ * that space. A `title` given as a string is small enough for its longest word to stand on one line, down
+ * to a size of 2rem.
  *
  * A picture that hangs beside the name in a narrow pane sets `--picture-narrow-room` on the header to
  * how far down it reaches, and `children` then starts below it.
@@ -32,12 +34,24 @@ export function DetailHeader({
 }) {
 	return (
 		<header data-slot="detail-header" className={classNames("pb-6 pane-wide:pb-19", className)} {...props}>
-			<div className={classNames("relative z-1", children && "pane-narrow:min-h-(--picture-narrow-room)")}>
+			{/* A container, so that `100cqi` in it is the width of the title's line. */}
+			<div
+				className={classNames(
+					"@container relative z-1",
+					children && "pane-narrow:min-h-(--picture-narrow-room)",
+				)}
+			>
 				<Heading
 					className={classNames(
 						"wrap-break-word text-balance text-display-2",
+						"[--display-limit:max(2rem,100cqi/var(--longest-word))]",
 						size === "large" && "pane-wide:text-display-1",
 					)}
+					style={
+						typeof title === "string"
+							? ({ "--longest-word": longestWordWidth(title) } as CSSProperties)
+							: undefined
+					}
 				>
 					{title}
 				</Heading>

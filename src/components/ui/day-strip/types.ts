@@ -14,7 +14,7 @@ export type RowLayout = "strip" | "week";
 
 /**
  * One stretch of days to draw across a row. Both dates are `YYYY-MM-DD` and inclusive. A `late` bar
- * joins the bar that ends the day before it starts, and `loanBars` makes both.
+ * joins the bar that ends the day before it starts.
  */
 export interface StripBar extends DateRange {
 	/** Unique among the bars of one row. */

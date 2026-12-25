@@ -20,7 +20,9 @@ export function RaisedPane({
 	return (
 		<Element
 			data-slot="raised-pane"
-			// Takes the focus when a phone moves to it, and from a skip link.
+			// Takes the focus from a skip link, from `usePaneFocus` and from the "Try again" of a failure.
+			// A `SplitPane` also gives it when a phone moves to the pane, and when a wide window loses the
+			// focus to a change of address.
 			tabIndex={-1}
 			className={classNames(
 				"@container/pane flex min-w-0 grow flex-col bg-surface-raised [--lift:var(--ground)] focus-visible:outline-none lg:overflow-y-auto",

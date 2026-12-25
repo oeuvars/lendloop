@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { LoanDates } from "./index";
 
+/** A low line stands where the line may not break, so that the tables show it. */
+const marked = (written: string) => written.replaceAll("\u00a0", "_");
+
 describe("LoanDates", () => {
 	const dates = new LoanDates();
 
 	it.each([
-		["2027-01-04", "2027-01-04", "4 Jan 2027"],
-		["2027-01-04", "2027-01-06", "4 to 6 Jan 2027"],
-		["2027-01-30", "2027-02-02", "30 Jan to 2 Feb 2027"],
-		["2026-12-30", "2027-01-02", "30 Dec 2026 to 2 Jan 2027"],
-		["2027-01-04", "2028-01-06", "4 Jan 2027 to 6 Jan 2028"],
-		["2027-09-01", "2027-09-03", "1 to 3 Sep 2027"],
+		["2027-01-04", "2027-01-04", "4_Jan_2027"],
+		["2027-01-04", "2027-01-06", "4 to 6_Jan_2027"],
+		["2027-01-30", "2027-02-02", "30_Jan to 2_Feb_2027"],
+		["2026-12-30", "2027-01-02", "30_Dec_2026 to 2_Jan_2027"],
+		["2027-01-04", "2028-01-06", "4_Jan_2027 to 6_Jan_2028"],
+		["2027-09-01", "2027-09-03", "1 to 3_Sep_2027"],
 	])("writes %s through %s as %s", (startDate, endDate, words) => {
-		expect(dates.describeRange({ startDate, endDate })).toBe(words);
+		expect(marked(dates.describeRange({ startDate, endDate }))).toBe(words);
 	});
 
 	const now = Date.parse("2027-01-10T12:00:00Z");

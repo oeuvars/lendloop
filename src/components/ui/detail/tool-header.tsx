@@ -68,7 +68,10 @@ export function ToolHeader({
 					/>
 				}
 			>
-				{description && <p className="wrap-break-word whitespace-pre-line">{description}</p>}
+				{description && (
+					// In a wide pane it is no wider than the form under it, which keeps it clear of the picture.
+					<p className="wrap-break-word whitespace-pre-line pane-wide:max-w-85">{description}</p>
+				)}
 			</DetailHeader>
 		);
 	}

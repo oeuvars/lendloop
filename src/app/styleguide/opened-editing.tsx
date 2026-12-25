@@ -1,14 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { ActionBar } from "@/components/ui/detail/action-bar";
 import { DetailHeader } from "@/components/ui/detail/detail-header";
+import { DetailSection } from "@/components/ui/detail/detail-section";
 import { DetailSetting } from "@/components/ui/detail/detail-setting";
 import { EmptyPicture } from "@/components/ui/detail/empty-picture";
+import { ToolEntries, ToolEntry } from "@/components/ui/detail/tool-entries";
 import { Field } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/text-field";
 import { TextLink } from "@/components/ui/text-link";
 import { Textarea } from "@/components/ui/textarea";
 import { LISTING_LIMITS } from "../../../shared/constants";
+import { SAMPLE_TOOLS } from "./constants";
 
 /** A tool that is not listed yet, and the bar that sends it. */
 export function NewListing() {
@@ -36,8 +39,11 @@ export function NewListing() {
 	);
 }
 
-/** A person who lends, and the one thing an admin sets about them. */
+/** A person who lends, the one thing an admin sets about them, and what they list. */
 export function LenderSetting() {
+	const [, sander, socketSet] = SAMPLE_TOOLS.PICTURED;
+	const [ladder] = SAMPLE_TOOLS.DRAWN;
+
 	return (
 		<>
 			<DetailHeader title="Ravi M.">
@@ -46,6 +52,14 @@ export function LenderSetting() {
 			<DetailSetting title="Trusted Lender" note="Neighbors see these words beside every tool Ravi M. lists.">
 				<Switch aria-label="Trusted Lender, Ravi M." defaultChecked />
 			</DetailSetting>
+			<DetailSection title="Listed tools">
+				{/* Close under the title of the section. */}
+				<ToolEntries className="-mt-2 pane-wide:-mt-4">
+					<ToolEntry tool={sander} facts="Power tools, good" availability="On loan" />
+					<ToolEntry tool={socketSet} facts="Hand tools, new" availability="Available" />
+					<ToolEntry tool={ladder} facts="Other, fair" availability="Available" />
+				</ToolEntries>
+			</DetailSection>
 		</>
 	);
 }

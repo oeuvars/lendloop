@@ -5,7 +5,6 @@ import { useDates } from "@/components/shell/use-dates";
 import { useOpenedId } from "@/components/shell/use-opened-id";
 import { Button } from "@/components/ui/button";
 import { DayStrip } from "@/components/ui/day-strip/day-strip";
-import { loanBars } from "@/components/ui/day-strip/loan-bars";
 import { ButtonRow } from "@/components/ui/detail/button-row";
 import { DetailColumns } from "@/components/ui/detail/detail-columns";
 import { DetailHeader } from "@/components/ui/detail/detail-header";
@@ -14,6 +13,7 @@ import { DetailSection } from "@/components/ui/detail/detail-section";
 import { DetailSkeleton } from "@/components/ui/detail/detail-skeleton";
 import { EmptyPane } from "@/components/ui/detail/empty-pane";
 import { ToolHeader } from "@/components/ui/detail/tool-header";
+import { loanBook } from "@/lib/loans";
 import { neighborNames } from "@/lib/neighbors";
 import type { IncomingLoan } from "../../../../../shared/types";
 import { SAMPLE_ROUTES } from "../constants";
@@ -54,7 +54,10 @@ function LoanDetail({ loan, loans }: { loan: IncomingLoan; loans: IncomingLoan[]
 						label={describeStrip(openLoans, { dates })}
 						today={dates.today}
 						bars={openLoans.flatMap((open) =>
-							loanBars(open, { today: dates.today, label: neighborNames.describe(open.borrower) }),
+							loanBook.stripBars(open, {
+								today: dates.today,
+								label: neighborNames.describe(open.borrower),
+							}),
 						)}
 						notes={reminderNotes(loan, { dates })}
 					/>

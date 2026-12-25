@@ -34,6 +34,12 @@ export const AGE_WORDS = {
  * The words around the dates and moments a `DateWriter` writes.
  */
 export const DATE_WORDS = {
+	/**
+	 * Stands between the parts of one date, such as a day and its month. It does not break, so that a line
+	 * never ends inside a date.
+	 */
+	SPACE: "\u00a0",
+
 	/** The community's current day. */
 	TODAY: "Today",
 

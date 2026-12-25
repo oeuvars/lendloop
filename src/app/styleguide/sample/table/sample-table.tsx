@@ -1,38 +1,29 @@
 "use client";
 
 import { useDates } from "@/components/shell/use-dates";
-import { useNow } from "@/components/shell/use-now";
 import { STATUS_DISPLAY } from "@/components/ui/constants";
 import { LoanLine } from "@/components/ui/loan-table/loan-line";
 import { LoanTable } from "@/components/ui/loan-table/loan-table";
 import type { LoanMessage } from "@/components/ui/loan-table/types";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { StageCount } from "@/components/ui/stage-count";
+import type { DateWriter } from "@/lib/dates/writer";
 import { loanBook } from "@/lib/loans";
 import type { LoanActivity, NotificationStatus } from "../../../../../shared/types";
 import { SAMPLE_WORDS } from "../constants";
 import { useSampleAdminLoans } from "../use-sample-loans";
 
 /** A loan's messages as its line takes them, newest first. */
-function messagesOf({ activity, now }: { activity: LoanActivity[]; now: number }): LoanMessage[] {
-	const lost = new Set<string>(
-		activity
-			.filter(({ status }) => status === "failed" || status === "dead")
-			.map(({ notificationId }) => notificationId),
-	);
-
-	return loanBook.activityLines({ activity, now }).map(({ notificationId, sentence }) => ({
-		id: notificationId,
-		sentence,
-		isFailed: lost.has(notificationId),
-	}));
+function messagesOf({ activity, dates }: { activity: LoanActivity[]; dates: DateWriter }): LoanMessage[] {
+	return loanBook
+		.activityLines({ activity, dates })
+		.map(({ notificationId, sentence, isFailed }) => ({ id: notificationId, sentence, isFailed }));
 }
 
 /** The first four loans as an admin's table shows them, over three counts of their messages. */
 export function SampleTable() {
 	const loans = useSampleAdminLoans();
 	const dates = useDates();
-	const now = useNow();
 
 	if (!loans) return <SkeletonRows label={SAMPLE_WORDS.LOADING} />;
 
@@ -54,7 +45,7 @@ export function SampleTable() {
 							dates={dates.short(loan)}
 							status={loan.isOverdue ? loanBook.describeLateness(loan.daysOverdue) : label}
 							tone={tone}
-							messages={messagesOf({ activity: loan.activity, now })}
+							messages={messagesOf({ activity: loan.activity, dates })}
 						/>
 					);
 				})}

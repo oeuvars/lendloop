@@ -71,7 +71,11 @@ export function PlainTool() {
 			<ToolHeader
 				tool={SAMPLE_TOOLS.DRAWN[0]}
 				specifications={["Other", "Condition fair", "From Tom H."]}
-				description={"Aluminium, two sections, reaches 5.8 m.\nBring a car with a roof rack."}
+				description={
+					"Aluminium, two sections, reaches 5.8 m.\nThe rubber feet are new.\n" +
+					"Stand it on level ground.\nIt takes two people to carry.\n" +
+					"Please bring it back dry.\nBring a car with a roof rack."
+				}
 			/>
 			<DetailColumns>
 				<DetailColumn title="Tom H.">

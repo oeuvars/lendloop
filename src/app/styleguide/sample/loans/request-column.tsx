@@ -1,8 +1,8 @@
 "use client";
 
-import type { MouseEvent } from "react";
 import { useDates } from "@/components/shell/use-dates";
 import { useShowInstead } from "@/components/shell/use-opened-id";
+import { usePaneFocus } from "@/components/shell/use-pane-focus";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ButtonRow } from "@/components/ui/detail/button-row";
@@ -20,11 +20,12 @@ export function RequestColumn({ loan }: { loan: IncomingLoan }) {
 	const dates = useDates();
 	const { approve } = useSampleStore();
 	const showInstead = useShowInstead();
+	const { focusOpenedPane } = usePaneFocus();
 	const name = neighborNames.describe(loan.borrower);
 
-	function approveRequest({ currentTarget }: MouseEvent<HTMLElement>) {
-		// The button goes with the request, so the pane around it takes the focus.
-		currentTarget.closest<HTMLElement>('[data-slot="raised-pane"]')?.focus({ preventScroll: true });
+	function approveRequest() {
+		// The button goes with the request, so the pane takes the focus.
+		focusOpenedPane();
 		approve({ loanId: loan.loanId });
 		// The pane also holds requests beside the opened one, and what was approved is what shows next.
 		showInstead(loan.loanId, { path: `${SAMPLE_ROUTES.LOANS}/${loan.loanId}` });

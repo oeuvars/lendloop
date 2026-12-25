@@ -2,7 +2,8 @@ import { classNames } from "../class-names";
 
 /**
  * The short facts under a name, in data type. They stack in a wide pane and share a wrapping line in a
- * narrow one, unless `isStacked` keeps them stacked at every width.
+ * narrow one, unless `isStacked` keeps them stacked at every width. Their lines stay together at the top
+ * when a parent stretches the list.
  */
 export function Specifications({
 	items,
@@ -19,7 +20,7 @@ export function Specifications({
 		<ul
 			data-slot="specifications"
 			className={classNames(
-				"wrap-break-word text-data text-ink-muted",
+				"content-start wrap-break-word text-data text-ink-muted",
 				isStacked ? "grid grid-cols-1 gap-0.5" : "flex flex-wrap gap-x-6 pane-wide:grid pane-wide:grid-cols-1 pane-wide:gap-0.5",
 				className,
 			)}

@@ -9,6 +9,7 @@ import { loanDates } from "@/lib/dates";
 import { loanBook } from "@/lib/loans";
 import { SAMPLE_CLOCK, SAMPLE_RANGES, SAMPLE_TOOLS, SECTIONS } from "./constants";
 import { LinkGuard } from "./link-guard";
+import { PagedRows } from "./paged-rows";
 import { Section, Specimen } from "./specimen";
 import { SpecimenPane } from "./specimen-pane";
 
@@ -98,6 +99,15 @@ export function ListSection() {
 					<LinkGuard>
 						<SpecimenPane kind="list" isNarrow>
 							<Rows />
+						</SpecimenPane>
+					</LinkGuard>
+				)}
+			</Specimen>
+			<Specimen title="More rows to load">
+				{() => (
+					<LinkGuard>
+						<SpecimenPane kind="list">
+							<PagedRows />
 						</SpecimenPane>
 					</LinkGuard>
 				)}

@@ -31,7 +31,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
 			data-slot="select-trigger"
 			className={classNames(
 				controlVariants(),
-				"flex cursor-pointer items-center justify-between gap-3 text-left data-placeholder:text-ink-muted *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
+				"flex cursor-pointer items-center justify-between gap-1 text-left data-placeholder:text-ink-muted *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
 				className,
 			)}
 			{...props}

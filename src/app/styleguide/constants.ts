@@ -26,6 +26,9 @@ function daysFromToday(days: number) {
 export const SIMULATION = {
 	/** How long a pretend request takes (in milliseconds). */
 	DELAY_MS: 900,
+
+	/** How many rows a pretend list shows at first, and how many more each press brings. */
+	ROWS_PER_PRESS: 3,
 } as const;
 
 /**
@@ -122,12 +125,12 @@ export const TYPE_SCALE = {
 	STEPS: [
 		{
 			className: "text-display-1",
-			size: "6rem in the app. On public pages clamp(2.75rem, 1.35rem + 5.2vw, 6rem)",
+			size: "6rem in the app, smaller in a window under 560px. On public pages clamp(2.75rem, 1.35rem + 5.2vw, 6rem)",
 			copy: "Borrow what you need.",
 		},
 		{
 			className: "text-display-2",
-			size: "4rem in the app. On public pages clamp(2.25rem, 1.5rem + 2.9vw, 4rem)",
+			size: "4rem in the app, smaller in a window under 390px. On public pages clamp(2.25rem, 1.5rem + 2.9vw, 4rem)",
 			copy: "Lend what you don’t.",
 		},
 		{ className: "text-title", size: "1.75rem", copy: "Cordless drill" },

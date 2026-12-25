@@ -1,5 +1,6 @@
 import type { ThemeName } from "@/components/ui/types";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
+import { NEIGHBOR_WORDS } from "@/lib/neighbors/constants";
 import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import { TOOL_BROWSE } from "@/lib/tools/constants";
@@ -151,5 +152,5 @@ export const ACCOUNT_ROLES = {
 	ADMIN: "Admin",
 
 	/** A lender whom an admin has marked as trusted. */
-	TRUSTED_LENDER: "Trusted Lender",
+	TRUSTED_LENDER: NEIGHBOR_WORDS.TRUSTED_LENDER,
 } as const;

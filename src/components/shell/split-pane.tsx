@@ -3,7 +3,7 @@
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useId, useOptimistic, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { classNames } from "@/components/ui/class-names";
-import { DetailSkeleton } from "@/components/ui/detail/detail-skeleton";
+import { DetailSkeleton, DetailSkeletonLabel } from "@/components/ui/detail/detail-skeleton";
 import { Heading, HeadingLevel } from "@/components/ui/heading";
 import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
 import { PANE_FAILURE } from "./constants";
@@ -46,11 +46,20 @@ function PaneColumns({
 	return (
 		<>
 			<PhoneBar listTitle={isOpened ? title : undefined} isRaised={isOpened} />
+			{/*
+			 * In a wide window both panes can hold a placeholder at once, and then only the list's one speaks.
+			 * The words of the opened one are hidden and its status element stays, so they arrive in a region
+			 * that is already there. A phone needs no rule, because the pane it hides is `display: none` and
+			 * says nothing.
+			 */}
 			<main
 				ref={holdMainId}
 				data-slot="split-pane"
 				tabIndex={-1}
-				className="flex min-w-0 grow flex-col focus-visible:outline-none lg:min-h-0 lg:flex-row"
+				className={classNames(
+					"flex min-w-0 grow flex-col focus-visible:outline-none lg:min-h-0 lg:flex-row",
+					"lg:has-[[data-slot=queue-skeleton]]:**:data-[slot=detail-skeleton-label]:hidden",
+				)}
 			>
 				<section
 					ref={listRef}
@@ -95,12 +104,14 @@ function RoutedSplitPane({
 	loadingLabel,
 	action,
 	list,
+	openedPlaceholder,
 	children,
 }: {
 	title: string;
 	loadingLabel: string;
 	action?: ReactNode;
 	list: ReactNode;
+	openedPlaceholder: ReactNode;
 	children: ReactNode;
 }) {
 	// Ahead of the URL while `useShowInstead` replaces what it names.
@@ -108,14 +119,14 @@ function RoutedSplitPane({
 	const isPending = useIsAccountPending();
 	const isWide = useIsWide();
 	const [lastShownId, keepShown] = useState<string | null>(null);
-	const { listRef, openedRef } = usePaneChange({ openedId, lastShownId });
+	const { listRef, openedRef, focusOpenedPane, focusListLink } = usePaneChange({ openedId, lastShownId });
 	const isOpened = openedId !== null;
 	// A phone does not render the pane it hides until that pane has held something, so nothing in it runs.
 	// From then on it stays, and so does what a person typed into one of its pages.
 	const [hasHeld, setHasHeld] = useState(false);
 	const isHolding = isOpened || isWide;
 	if (isHolding && !hasHeld) setHasHeld(true);
-	const selection = { openedId, showAhead, lastShownId, keepShown };
+	const selection = { openedId, showAhead, lastShownId, keepShown, focusOpenedPane, focusListLink };
 	const listPlaceholder = <QueueSkeleton label={loadingLabel} />;
 
 	return (
@@ -139,12 +150,12 @@ function RoutedSplitPane({
 			}
 			opened={
 				isPending ? (
-					<DetailSkeleton />
+					openedPlaceholder
 				) : (
 					(isHolding || hasHeld) && (
 						<OpenedContext value={{ ...selection, pane: "opened" }}>
 							<PaneBoundary title={PANE_FAILURE.PAGE_TITLE}>
-								<Suspense fallback={<DetailSkeleton />}>{children}</Suspense>
+								<Suspense fallback={openedPlaceholder}>{children}</Suspense>
 							</PaneBoundary>
 						</OpenedContext>
 					)
@@ -161,35 +172,53 @@ function RoutedSplitPane({
 export function SplitPane({
 	title,
 	loadingLabel,
+	openedLoadingLabel = loadingLabel,
 	action,
 	list,
+	openedPlaceholder = <DetailSkeleton />,
 	children,
 }: {
 	/** Heads the list, and names it in the back link of a phone. */
 	title: string;
 	/** Said while the account opens, for example "Loading your loans". */
 	loadingLabel: string;
+	/**
+	 * Said by the `DetailSkeleton` of the opened pane while the opened thing is on its way, for example
+	 * "Loading the tool". A wide window keeps it quiet while the list has its placeholder too. Without it
+	 * the opened pane says `loadingLabel`.
+	 */
+	openedLoadingLabel?: string;
 	/** One control beside the title, for example a small button. */
 	action?: ReactNode;
 	list: ReactNode;
+	/** Holds the place of the opened thing while it loads, in the shape of what the section opens. */
+	openedPlaceholder?: ReactNode;
 	/** The opened thing: the section's pages. */
 	children: ReactNode;
 }) {
 	return (
-		// Only a route with an id is unknown while it prerenders, so the fallback has something opened.
-		<Suspense
-			fallback={
-				<PaneColumns
+		<DetailSkeletonLabel label={openedLoadingLabel}>
+			{/* Only a route with an id is unknown while it prerenders, so the fallback has something opened. */}
+			<Suspense
+				fallback={
+					<PaneColumns
+						title={title}
+						isOpened
+						list={<QueueSkeleton label={loadingLabel} />}
+						opened={openedPlaceholder}
+					/>
+				}
+			>
+				<RoutedSplitPane
 					title={title}
-					isOpened
-					list={<QueueSkeleton label={loadingLabel} />}
-					opened={<DetailSkeleton />}
-				/>
-			}
-		>
-			<RoutedSplitPane title={title} loadingLabel={loadingLabel} action={action} list={list}>
-				{children}
-			</RoutedSplitPane>
-		</Suspense>
+					loadingLabel={loadingLabel}
+					action={action}
+					list={list}
+					openedPlaceholder={openedPlaceholder}
+				>
+					{children}
+				</RoutedSplitPane>
+			</Suspense>
+		</DetailSkeletonLabel>
 	);
 }

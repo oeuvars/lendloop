@@ -60,7 +60,10 @@ export function QueueItem({
 				aria-current={isOpened ? "true" : undefined}
 				className={classNames(
 					"flex h-17 items-center gap-3 px-6 text-body text-ink -outline-offset-2",
-					isOpened ? "bg-surface-raised" : "hover:bg-(--lift,var(--surface-raised))/55",
+					isOpened
+						? // A forced palette drops the fill, so a line marks the row there, and nothing in it moves.
+							"bg-surface-raised forced-colors:border-l-4 forced-colors:pl-5"
+						: "hover:bg-(--lift,var(--surface-raised))/55",
 					className,
 				)}
 			>

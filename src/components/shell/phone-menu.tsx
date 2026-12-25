@@ -61,8 +61,7 @@ export function PhoneMenu({
 							</svg>
 						</Dialog.Close>
 					</div>
-					{/* The type shrinks under 388px, where the longest link would break into two lines. */}
-					<MainNavigation className="mt-8 [--display-2:min(4rem,16.5vw)]">
+					<MainNavigation className="mt-8">
 						{(address) => (
 							<ul className="grid justify-items-start gap-2">
 								{links.map((link) => {

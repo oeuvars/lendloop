@@ -64,7 +64,7 @@ export class DateWriter {
 			hasYear: this.isDistant(date),
 		});
 
-		return `${this.names.weekday(date)} ${dayOfMonth}`;
+		return `${this.names.weekday(date)}${DATE_WORDS.SPACE}${dayOfMonth}`;
 	}
 
 	/** What follows "by" or "until": "today", "tomorrow", "Sunday" or "12 January". */
@@ -128,7 +128,7 @@ export class DateWriter {
 		if (width) parts.push(this.names.month(date, { width }));
 		if (hasYear) parts.push(date.slice(0, 4));
 
-		return parts.join(" ");
+		return parts.join(DATE_WORDS.SPACE);
 	}
 
 	private daysUntil(date: string) {

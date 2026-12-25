@@ -5,7 +5,7 @@ import type { PicturePlaces, PictureSpot } from "./types";
  * The placeholder of an opened thing while it loads.
  */
 export const DETAIL_SKELETON = {
-	/** Widths of the bars under the title (in pixels). */
+	/** Widths of the bars under the title over a strip of days (in pixels). */
 	SPECIFICATION_WIDTHS: [76, 98, 90],
 
 	/** Days in the empty strip. */
@@ -13,6 +13,36 @@ export const DETAIL_SKELETON = {
 
 	/** Widths of the values in each half of the facts (in pixels). */
 	FACT_WIDTHS: [134, 48, 116, 184],
+
+	/** Widths of the bars under the title over a form (in pixels). */
+	FORM_SPECIFICATION_WIDTHS: [104, 111],
+
+	/** Listed tools under the setting of a person. */
+	ENTRY_COUNT: 4,
+} as const;
+
+/**
+ * How wide the letters of a title are at most, in em of its size. Each class has the width of its widest
+ * letter, rounded up. The numbers belong to the font of the titles with its letter spacing of -0.045em, and
+ * another font or spacing needs new ones.
+ */
+export const TITLE_LETTERS = {
+	/** Classes of letters of one width, from the narrowest to the widest. */
+	CLASSES: [
+		// The narrowest letters and signs.
+		{ letters: "ijlI.,'’", width: 0.21 },
+		// Letters and signs a little wider than those.
+		{ letters: "frtJ1-/", width: 0.35 },
+		// The other small letters, without m and w.
+		{ letters: "abcdeghknopqsuvxyz", width: 0.55 },
+		// Both cases of m.
+		{ letters: "mM", width: 0.84 },
+		// The widest letter.
+		{ letters: "W", width: 0.95 },
+	],
+
+	/** The width of everything else: w, the other capitals, the other digits and any other sign. */
+	OTHER_WIDTH: 0.73,
 } as const;
 
 /**

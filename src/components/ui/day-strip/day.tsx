@@ -52,10 +52,10 @@ export function Day({
 				"relative flex size-full items-baseline gap-1.5 pt-2 pl-2 text-heading whitespace-nowrap text-ink",
 				size === "small" ? "gap-1 pl-1.5 text-body" : "pane-narrow:gap-1 pane-narrow:pl-1.5 pane-narrow:text-body",
 				// Under 22rem a cell can be narrower than a number and a weekday at the usual spacing.
-				"pane-narrow:@max-[22rem]/pane:gap-0.5 pane-narrow:@max-[22rem]/pane:pl-1",
+				"pane-narrow:@max-[22rem]/pane:gap-0.5 pane-narrow:@max-[22rem]/pane:pl-0.5",
 				state === "closed" && "text-ink-muted/60",
 				state === "booked" && "text-ink-muted",
-				isToday && "before:absolute before:-top-px before:right-0 before:-left-px before:h-0.75 before:bg-ink",
+				isToday && "before:absolute before:-top-px before:right-0 before:-left-px before:h-0.75 before:bg-ink forced-colors:before:bg-[CanvasText] forced-colors:before:forced-color-adjust-none",
 				className,
 			)}
 			{...props}

@@ -3,9 +3,12 @@ import type { ComponentProps } from "react";
 import { classNames } from "../class-names";
 import type { LoanBarState } from "./types";
 
-// The note wraps under the label when both do not fit, and the fixed height hides that second line.
+// The fixed height shows the first line only. A note that does not fit beside the label wraps out of sight,
+// and so does a label that does not fit whole in a bar with less than 3em of room, counted in the bar's own
+// type size. The empty item ahead of them lets the label wrap, because the first item of a line never does.
+// It is as high as the bar, and its margin takes back the gap after it.
 const loanBarVariants = cva(
-	"flex w-full flex-wrap content-start gap-x-2 overflow-hidden rounded-panel border border-transparent whitespace-nowrap",
+	"@container flex w-full flex-wrap content-start gap-x-2 overflow-hidden rounded-panel border border-transparent whitespace-nowrap before:-mr-2 before:h-full",
 	{
 		variants: {
 			state: {
@@ -25,8 +28,9 @@ const loanBarVariants = cva(
 );
 
 /**
- * One stretch of days as a block. The label is cut short to fit, and the note at the right end
- * shows only when both fit. A side the loan goes on past has square corners.
+ * One stretch of days as a block. A label that does not fit is cut short where the bar has 3em of room, and
+ * left out where it has less. The note at the right end shows only when both fit. A side the loan goes on
+ * past has square corners.
  */
 export function LoanBar({
 	state,
@@ -59,7 +63,7 @@ export function LoanBar({
 			{...props}
 		>
 			{label && (
-				<span className="mr-auto flex h-full max-w-full min-w-0 items-center">
+				<span className="mr-auto flex h-full min-w-0 items-center @min-[3em]:max-w-full">
 					<span className="truncate">{label}</span>
 				</span>
 			)}

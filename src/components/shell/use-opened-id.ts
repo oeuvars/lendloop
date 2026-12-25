@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, startTransition, useContext, useLayoutEffect, useState } from "react";
 import { useIsWide } from "./use-is-wide";
 
-/** What a `SplitPane` tells each of its two sides about what is open. */
+/** What a `SplitPane` gives each of its two sides: what is open, and the moves of the focus between them. */
 export const OpenedContext = createContext<{
 	/** The id in the URL, or the one the URL is about to name. */
 	openedId: string | null;
@@ -14,11 +14,17 @@ export const OpenedContext = createContext<{
 	/** The id that showed last while the URL named none. Both sides share it, so they agree. */
 	lastShownId: string | null;
 	keepShown: (id: string) => void;
+	/** The two functions of `usePaneFocus`. */
+	focusOpenedPane: () => void;
+	focusListLink: (link: { to: string }) => void;
 } | null>(null);
 
-function useOpened() {
+/** The context of the `SplitPane` above. It throws where there is none. */
+export function useOpened() {
 	const opened = useContext(OpenedContext);
-	if (!opened) throw new Error("useOpenedId and useShowInstead need a SplitPane above them.");
+	if (!opened) {
+		throw new Error("useOpenedId, useShowInstead, usePaneFocus and OpenedTitle need a SplitPane above them.");
+	}
 
 	return opened;
 }
@@ -67,8 +73,8 @@ export function useOpenedId(ids?: readonly string[]) {
  * when the thing is already the opened one, so an action need not ask.
  *
  * Call it in the handler of the action, before any `await`, or the opened thing first shows what became
- * of it. On a phone the opened pane takes the focus. In a wide window the caller moves it, because the
- * button that was pressed is gone.
+ * of it. On a phone the opened pane takes the focus. In a wide window the caller moves it with
+ * `usePaneFocus`, because the button that was pressed is gone.
  */
 export function useShowInstead() {
 	const { openedId, showAhead, lastShownId, keepShown } = useOpened();

@@ -1,10 +1,17 @@
 "use client";
 
 import { catchError, type ErrorInfo } from "next/error";
+import { createContext, useContext, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Heading, Subheading } from "@/components/ui/heading";
 import { Notice } from "@/components/ui/notice";
 import { errorMessages } from "@/lib/errors";
+
+/**
+ * What the frame around a pane does when the pane tries again: it forgets what failed in what the frame
+ * reads itself. Nothing where there is no frame.
+ */
+export const FrameRetryContext = createContext<() => void>(() => {});
 
 /** Why a pane has nothing to show, and the way to try again. */
 export function PaneFailure({
@@ -22,6 +29,14 @@ export function PaneFailure({
 	className?: string;
 }) {
 	const Title = hasHeadingAbove ? Subheading : Heading;
+	const retryFrame = useContext(FrameRetryContext);
+
+	function tryAgain({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+		// The button leaves when the retry works, and the focus would fall to the document.
+		currentTarget.closest<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true });
+		retryFrame();
+		retry();
+	}
 
 	return (
 		<div data-slot="pane-failure" className={className}>
@@ -30,7 +45,7 @@ export function PaneFailure({
 				title={<Title>{title}</Title>}
 				className="max-w-md"
 				action={
-					<Button variant="secondary" size="small" onClick={() => retry()}>
+					<Button variant="secondary" size="small" onClick={tryAgain}>
 						Try again
 					</Button>
 				}

@@ -1,7 +1,7 @@
 import { parseCalendarDate } from "@/components/ui/calendar-date";
 import type { DateRange } from "../../../shared/types";
 import { CalendarNames } from "./calendar-names";
-import { AGE_WORDS, RANGE_WORDS } from "./constants";
+import { AGE_WORDS, DATE_WORDS, RANGE_WORDS } from "./constants";
 import { DateWriter } from "./writer";
 
 /** Writes lending days and the age of a moment the way every screen shows them. */
@@ -28,7 +28,7 @@ export class LoanDates {
 	describeRange({ startDate, endDate }: DateRange) {
 		const start = this.partsOf(startDate);
 		const end = this.partsOf(endDate);
-		const last = `${end.day} ${end.month} ${end.year}`;
+		const last = [end.day, end.month, end.year].join(DATE_WORDS.SPACE);
 
 		if (startDate === endDate) return last;
 
@@ -36,7 +36,7 @@ export class LoanDates {
 		const sharesMonth = sharesYear && start.month === end.month;
 		const first = [start.day, sharesMonth ? null : start.month, sharesYear ? null : start.year]
 			.filter((part) => part !== null)
-			.join(" ");
+			.join(DATE_WORDS.SPACE);
 
 		return `${first} ${RANGE_WORDS.SEPARATOR} ${last}`;
 	}
