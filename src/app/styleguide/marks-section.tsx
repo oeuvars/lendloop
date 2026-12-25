@@ -9,7 +9,7 @@ import {
 	MenuGlyph,
 	PointerGlyph,
 } from "@/components/ui/glyphs";
-import { EmptyLoop, Logo } from "@/components/ui/logo";
+import { Logo } from "@/components/ui/logo";
 import { RegistrationFrame } from "@/components/ui/registration-marks";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { SECTIONS } from "./constants";
@@ -34,11 +34,8 @@ export function MarksSection() {
 					<Logo className="h-16" />
 					<Logo />
 					<Logo variant="mark" className="h-16" />
-					{/* Volt is a light ground in both themes. */}
-					<span data-theme="light" className="flex size-24 items-center justify-center bg-volt">
-						<Logo variant="mark" className="h-[70%]" />
-					</span>
-					<EmptyLoop className="h-16" />
+					{/* The app icon, before a phone rounds its corners. */}
+					<span className="size-24 bg-[url(/brand/app-icon-192.png)] bg-cover" />
 				</div>
 			</Specimen>
 			<Specimen title="Registration frame and barcode label">

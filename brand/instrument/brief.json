@@ -7,7 +7,7 @@
   "app icon",
   "site header"
  ],
- "color": "the app's own palette: a black loop that holds volt #dffd0a on light grounds, a volt loop on dark grounds, black on volt for icons",
+ "color": "the app's own palette: a loop in the color of the text, black #000000 on light grounds and light grey #eceef1 on dark ones, and a volt #dffd0a gate with a black edge; icons are on black",
  "deliver": "mark and wordmark",
  "recommended": "1-corner-brace",
  "chosen": "round-2/2-carabiner"

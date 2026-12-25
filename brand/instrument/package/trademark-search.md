@@ -14,7 +14,7 @@ The mark was drawn from arcs and lines. It was not traced from another logo.
 
 ## The mark
 
-The mark is a carabiner with its gate open, leaning to the right. In WIPO's Vienna Classification (9th edition),
+The mark is a carabiner with its gate open, leaning to the right. The gate is a yellow-green bar with a black edge. In WIPO's Vienna Classification (9th edition),
 search these codes in the classes above:
 
 - A 14.3.11, hooks
@@ -25,5 +25,5 @@ and 28). Look for marks that would read as the same at a glance. The USPTO uses 
 
 ## What make-logo checked
 
-The mark was compared with 181 reference marks. The nearest scored 0.612, where 1 is the same shape and anything over
+The mark was compared with 181 reference marks. The nearest scored 0.652, where 1 is the same shape and anything over
 0.889 is too close. This covers those references only, not every mark in use.

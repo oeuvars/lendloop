@@ -8,7 +8,7 @@ import { PUBLIC_ROUTES } from "@/lib/routes/constants";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-/** Any address without a page. The loop of the logo is empty here. */
+/** Any address without a page, beside the carabiner of the logo. */
 export default function NotFound() {
 	return (
 		<div className="flex min-h-dvh flex-col">

@@ -4,8 +4,7 @@ import { EmptyLoop } from "./logo";
 import { RegistrationFrame } from "./registration-marks";
 
 /**
- * What is empty, one sentence about it, and the next thing to do, beside the loop of the logo with
- * nothing in it.
+ * What is empty, one sentence about it, and the next thing to do, beside the carabiner of the logo.
  */
 export function EmptyState({
 	title,
