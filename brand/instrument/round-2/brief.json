@@ -14,7 +14,7 @@
   "tab icon",
   "app icon"
  ],
- "color": "the app's own palette: black on paper #e6e8eb or on volt #dffd0a, paper on black; volt is never the color of the logo",
+ "color": "the drafts are in one color from the app's own palette: black on paper #e6e8eb or on volt #dffd0a, paper on black",
  "cap_height_in_header_px": {
   "1-round-trip": 14.5,
   "2-carabiner": 18.5,
@@ -27,5 +27,6 @@
   "3-two-ls": "arena 15804747"
  },
  "recommended": "1-round-trip",
- "chosen": null
+ "chosen": "2-carabiner",
+ "after_the_pick": "The owner asked for the app's neon green in it. The loop holds volt on light grounds and is volt on dark ones. The package has the final drawing, with a larger mark beside the name than in the draft."
 }

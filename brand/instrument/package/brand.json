@@ -1,14 +1,40 @@
 {
  "name": "LendLoop",
- "direction": "Open hand",
+ "direction": "Carabiner",
  "palette": {
   "ink": "#000000",
   "paper": "#e6e8eb",
   "accent": "#dffd0a",
   "neutral": "#c9ced5",
-  "tint": "#f0f2f4"
+  "tint": "#f0f2f4",
+  "ink_on_dark": "#eceef1"
+ },
+ "colors": {
+  "color": "Light grounds. The loop is ink and holds the accent.",
+  "dark": "Dark grounds. The loop is the accent and holds nothing. The name is ink_on_dark.",
+  "ink": "One color, for print and for pages with nothing to show.",
+  "reversed": "One color on a dark ground."
+ },
+ "drawing": {
+  "grid": 48,
+  "bar_width": 7.7,
+  "side_x": 10.6,
+  "bend_radius": 11.2,
+  "upper_bend_y": 14.6,
+  "lower_bend_y": 33.2,
+  "gate_tip": [
+   23.3,
+   18.4
+  ],
+  "nose_length": 1.0,
+  "lean_degrees": 22
+ },
+ "lockup": {
+  "capital_height_to_mark_height": "18 to 32",
+  "gap_in_capital_heights": 0.46
  },
  "fonts": [
-  "Bricolage Grotesque"
+  "Special Gothic Condensed One",
+  "Special Gothic"
  ]
 }

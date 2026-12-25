@@ -7,8 +7,8 @@
   "app icon",
   "site header"
  ],
- "color": "the app's own palette: black on paper #e6e8eb or on volt #dffd0a, paper on black; volt is never the color of the logo",
+ "color": "the app's own palette: a black loop that holds volt #dffd0a on light grounds, a volt loop on dark grounds, black on volt for icons",
  "deliver": "mark and wordmark",
  "recommended": "1-corner-brace",
- "chosen": "6-open-hand"
+ "chosen": "round-2/2-carabiner"
 }

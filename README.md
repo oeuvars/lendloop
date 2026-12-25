@@ -1,8 +1,8 @@
 # LendLoop
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/instrument/package/svg/lockup-reversed.svg">
-  <img src="brand/instrument/package/svg/lockup-ink.svg" alt="The LendLoop logo, an open hand with a nut in its palm" height="64">
+  <source media="(prefers-color-scheme: dark)" srcset="brand/instrument/package/svg/lockup-dark.svg">
+  <img src="brand/instrument/package/svg/lockup-color.svg" alt="The LendLoop logo, a carabiner with its gate open" height="64">
 </picture>
 
 LendLoop is a tool-lending board for one neighborhood. Neighbors list the tools they can lend, ask to borrow a tool for a range of dates, and approve or decline the requests they receive. n8n emails people when a loan changes and reminds borrowers whose loan is overdue.
