@@ -1,5 +1,10 @@
 # LendLoop
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/instrument/package/svg/lockup-reversed.svg">
+  <img src="brand/instrument/package/svg/lockup-ink.svg" alt="The LendLoop logo, an open hand with a nut in its palm" height="64">
+</picture>
+
 LendLoop is a tool-lending board for one neighborhood. Neighbors list the tools they can lend, ask to borrow a tool for a range of dates, and approve or decline the requests they receive. n8n emails people when a loan changes and reminds borrowers whose loan is overdue.
 
 A visitor who is not signed in sees each tool's name, its category and whether it is on loan. Signed-in neighbors also see the condition, the description, the booked dates and the lender's first name. Admins can see every loan, remove any listing, mark a lender as a Trusted Lender and check the health of the automation.
@@ -38,6 +43,7 @@ The code is laid out as follows.
 | `scripts/` | Local setup, the n8n import, the webhook check and the secret scan |
 | `e2e/` | The Playwright test of one loan from listing to return |
 | `art/` | Blender sources of the tool renders |
+| `brand/instrument/` | The logo: its recipe, the finished files in `package/`, and the directions that were not chosen |
 
 Sections 2, 3 and 8 of the design hold the diagrams, the decision table and the automation contracts.
 
@@ -170,7 +176,7 @@ If you delete the n8n volume, delete the Convex volume too. n8n starts its execu
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Next.js and the browser | Clerk publishable key |
 | `CLERK_SECRET_KEY` | Next.js server | Clerk secret key |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex | The issuer whose tokens Convex accepts |
-| `APP_BASE_URL` | Convex | Base of the links in emails |
+| `APP_BASE_URL` | Convex, and Next.js at build time | Base of the links and the logo in emails, and of the image on share cards |
 | `N8N_LOAN_EVENTS_WEBHOOK_URL` | Convex | Where Convex posts loan events |
 | `CONVEX_TO_N8N_SECRET` | Convex, and n8n as a credential | Signs requests from Convex to n8n |
 | `N8N_TO_CONVEX_SECRET` | Convex, and n8n as a credential | Signs requests from n8n to Convex |

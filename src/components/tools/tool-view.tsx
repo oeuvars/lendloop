@@ -3,7 +3,7 @@
 import { useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
-import { NAVIGATION } from "@/components/ui/constants";
+import { LOGO } from "@/components/ui/constants";
 import { SpecificationList, SpecificationRow } from "@/components/ui/specification-list";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
@@ -26,7 +26,7 @@ export function ToolView() {
 	return (
 		<>
 			{/* React puts this ahead of the page's metadata title and takes it out when the route is left. */}
-			<title>{`${tool.name} | ${NAVIGATION.WORDMARK}`}</title>
+			<title>{`${tool.name} | ${LOGO.NAME}`}</title>
 			<PageHeader title={tool.name}>
 				<ToolStatus isOnLoan={tool.isOnLoan} />
 			</PageHeader>

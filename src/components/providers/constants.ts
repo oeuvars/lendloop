@@ -1,6 +1,6 @@
 import type { ClerkProvider } from "@clerk/nextjs";
 import type { ComponentProps } from "react";
-import { NAVIGATION } from "@/components/ui/constants";
+import { LOGO } from "@/components/ui/constants";
 
 /**
  * Keyboard focus for everything inside a Clerk box, drawn like the page's own focus ring.
@@ -23,8 +23,11 @@ export const CLERK_APPEARANCE = {
 	 */
 	cssLayerName: "components",
 
-	/** Choices about what Clerk's forms contain. */
+	/** Choices about what Clerk's cards contain. */
 	options: {
+		/** Clerk names its logo image after the Clerk application, so `signIn` below draws the hand. */
+		logoPlacement: "none",
+
 		/** Sign-up asks for a first and last name, which are optional here. Neighbors see the first name. */
 		showOptionalFields: true,
 	},
@@ -126,6 +129,16 @@ export const CLERK_APPEARANCE = {
 		/** One digit of a verification code. */
 		otpCodeFieldInput: "rounded-panel border border-ink/55 bg-surface text-ink shadow-none",
 	},
+
+	/** The sign-in card alone. The account dialog has headers too. */
+	signIn: {
+		/** Classes on top of the shared ones. */
+		elements: {
+			/** The hand of the logo above the title of every step. */
+			header:
+				"before:mx-auto before:h-12 before:w-10 before:bg-ink before:mask-[url(/brand/mark.svg)] before:mask-contain before:mask-center before:mask-no-repeat",
+		},
+	},
 } as const satisfies ComponentProps<typeof ClerkProvider>["appearance"];
 
 /**
@@ -136,8 +149,8 @@ export const CLERK_LOCALIZATION = {
 	signIn: {
 		/** The first screen, whether it signs in only or also signs up. */
 		start: {
-			title: `Sign in to ${NAVIGATION.WORDMARK}`,
-			titleCombined: `Continue to ${NAVIGATION.WORDMARK}`,
+			title: `Sign in to ${LOGO.NAME}`,
+			titleCombined: `Continue to ${LOGO.NAME}`,
 		},
 	},
 } as const satisfies ComponentProps<typeof ClerkProvider>["localization"];

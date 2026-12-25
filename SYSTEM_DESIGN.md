@@ -432,7 +432,7 @@ All four are exported to `n8n/workflows/` with `n8n export:workflow`, which writ
 |---|---|
 | `request-notification` | Webhook (POST, Raw Body, response sent by a Respond to Webhook node). Verify the signature and `sentAt`. Respond `401` and stop, or respond `202`. Start `deliver-notification` without waiting for it. |
 | `overdue-reminders` | Schedule trigger, daily at 09:00 community time. Signed GET of overdue loans, 3 tries. One item per loan. Start `deliver-notification` for each item without waiting, so one loan cannot hold up another. |
-| `deliver-notification` | Signed claim carrying the execution id. Stop when not claimed. Render the template for the kind. Send the email once, with no node retry. Classify the outcome. Report the result, retrying every 2 minutes for up to 1 hour. |
+| `deliver-notification` | Signed claim carrying the execution id. Stop when not claimed. Render the template for the kind, under the logo, which the app serves as a PNG. Send the email once, with no node retry. Classify the outcome. Report the result, retrying every 2 minutes for up to 1 hour. |
 | `error-handler` | Error Trigger. Signed failure report to Convex with the execution id, the last node executed, and whether the run had reached the send step. Email to the ops address. Set as the error workflow of the other three. |
 
 The send step reports one of three outcomes:
@@ -489,6 +489,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 | `/requests` | Signed in | My requests, with status, the lender's email once approved, cancel, and activity. |
 | `/incoming` | Signed in | Incoming requests, with approve, decline, mark returned, the borrower's email once approved, and activity. |
 | `/admin` | Admin | All loans, all listings with remove, lenders with the Trusted Lender toggle, automation health. |
+| Any other address | Public | A 404 page with the hand of the logo, without its nut, and a button to the homepage. |
 
 ### Rendering and data flow
 
@@ -520,6 +521,7 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | Signal | One red (`#b3121d` on light, `#ff7a70` on dark) for errors, overdue loans and destructive actions, always with text that carries the meaning. |
 | Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
 | Data type | One monospace face, uppercase, small, for specifications, statuses, dates, counts and identifiers. Body copy stays in the sans at small sizes. |
+| Logo | An open hand with a hexagon nut in its palm, alone or beside the name in Bricolage Grotesque Bold. Black on the grey ground or on volt, and light grey on the dark ground. It is never volt. Every header has it, with the hand alone where the name does not fit. On an app icon the hand is black on a square volt block. At 16px the browser icon is a separate, heavier drawing. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind a render, circular crops of render details, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
 | Imagery | Studio renders of real tool types in brushed silver and matte black, made with Blender from `art/`. Soft top light, no cast color. Renders are cropped hard by the page edge. |
 | Buttons | Primary: black pill, white monospace uppercase label, arrow glyph. Secondary: 1px black outline. |
@@ -532,7 +534,7 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | Opening | A large render of a cordless drill, cropped by the top edge. The tagline, a volt block holding the live count of tools free today, the sign-in button, and a list of categories with how many are free. The drill turns as the visitor scrolls, where the screen is tall enough to hold the opening. Under reduced motion or Save-Data the still shows and no turn frame is requested. |
 | Free to borrow today | Every listed tool in a monospace specification list grouped by category, each row with its status written out as `AVAILABLE` or `ON LOAN`. Circular crops of render details sit beside the list. The list is plain HTML and is in the first response. |
 | What you lend comes back | A second render on a thin circle outline, with the three steps of a loan (request, approve, return) and what the reminders do. |
-| Closing | A third render, a volt label, and the sign-in button again. |
+| Closing | A third render, a volt label, and the sign-in button again. The logo ends the page. From tablet width it is the hand alone, standing on the bottom edge. |
 
 - The page shows only what section 12 allows an anonymous visitor: tool name, category, and whether it is on loan.
 - `catalog.listed` supplies the list and the count through `preloadQuery`. The server's copy of the list may be a minute old, and the page updates it once the browser connects. If the list cannot be read, the page says so and leaves the count out, and the browser subscribes by itself so the list appears once Convex answers. `SAMPLE_CATALOG` feeds the style guide only.
@@ -681,7 +683,7 @@ Conventions:
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Next.js | Clerk frontend key |
 | `CLERK_SECRET_KEY` | Next.js | Clerk middleware |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex | The Clerk Frontend API URL, used for JWT validation |
-| `APP_BASE_URL` | Convex | Links inside notifications |
+| `APP_BASE_URL` | Convex, and Next.js at build time | Links and the logo inside notifications, and the image address on share cards |
 | `N8N_LOAN_EVENTS_WEBHOOK_URL` | Convex | Dispatch target |
 | `CONVEX_TO_N8N_SECRET` | Convex, and an n8n Crypto credential | Signs dispatches, verified in n8n |
 | `N8N_TO_CONVEX_SECRET` | Convex, and an n8n Crypto credential | Signs n8n calls, verified in Convex |

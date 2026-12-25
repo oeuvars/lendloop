@@ -1,6 +1,6 @@
 {
  "name": "LendLoop",
- "direction": "Corner brace",
+ "direction": "Open hand",
  "palette": {
   "ink": "#000000",
   "paper": "#e6e8eb",
@@ -9,6 +9,6 @@
   "tint": "#f0f2f4"
  },
  "fonts": [
-  "Special Gothic Expanded One"
+  "Bricolage Grotesque"
  ]
 }

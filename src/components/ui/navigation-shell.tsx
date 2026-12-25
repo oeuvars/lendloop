@@ -8,6 +8,7 @@ import { classNames } from "./class-names";
 import { NAVIGATION } from "./constants";
 import { CountBadge } from "./count-badge";
 import { CloseGlyph, MenuGlyph, PointerGlyph } from "./glyphs";
+import { Logo } from "./logo";
 import { useThemePortal } from "./theme-scope";
 import type { NavigationLink } from "./types";
 
@@ -75,7 +76,7 @@ function NavigationLandmark({ className, ...props }: Omit<NavigationListProps, "
 
 /**
  * The signed-in frame: a slim top bar over the page's `main`. Under 48rem of bar width the
- * links move into a full-screen menu, and the bar keeps the wordmark, the first pending count,
+ * links move into a full-screen menu, and the bar keeps the logo, the first pending count,
  * and the account. Render it inside a `ThemeScope` so the menu keeps the theme.
  */
 export function NavigationShell({
@@ -109,8 +110,8 @@ export function NavigationShell({
 			{/* The bar lays itself out by its own width. Only the bar is a container, so nothing fixed in `main` is trapped. */}
 			<header data-slot="navigation-bar" className="@container/bar border-b">
 				<div className="flex h-14 items-center gap-8 px-4 @3xl/bar:px-8">
-					<Link href={homeHref} className="flex min-h-11 items-center text-heading">
-						{NAVIGATION.WORDMARK}
+					<Link href={homeHref} className="flex min-h-11 items-center">
+						<Logo />
 					</Link>
 					<NavigationLandmark links={links} placement="bar" className="hidden @3xl/bar:block" />
 					<div className="ml-auto flex items-center gap-1 @3xl/bar:gap-4">
@@ -140,9 +141,7 @@ export function NavigationShell({
 								>
 									<Dialog.Title className="sr-only">{NAVIGATION.MENU_TITLE}</Dialog.Title>
 									<div className="flex h-14 shrink-0 items-center justify-between border-b">
-										<span aria-hidden="true" className="text-heading">
-											{NAVIGATION.WORDMARK}
-										</span>
+										<Logo aria-hidden="true" />
 										<Dialog.Close aria-label={NAVIGATION.CLOSE_MENU_NAME} className={glyphButtonClasses}>
 											<CloseGlyph />
 										</Dialog.Close>

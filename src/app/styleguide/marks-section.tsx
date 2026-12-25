@@ -9,6 +9,7 @@ import {
 	MenuGlyph,
 	PointerGlyph,
 } from "@/components/ui/glyphs";
+import { EmptyHand, Logo } from "@/components/ui/logo";
 import { RegistrationFrame } from "@/components/ui/registration-marks";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { SECTIONS } from "./constants";
@@ -28,6 +29,17 @@ export function MarksSection() {
 
 	return (
 		<Section section={SECTIONS.MARKS}>
+			<Specimen title="Logo">
+				<div className="flex flex-wrap items-end gap-x-12 gap-y-8">
+					<Logo className="h-16" />
+					<Logo />
+					<Logo variant="mark" className="h-16" />
+					<span className="flex size-24 items-center justify-center bg-volt text-on-volt">
+						<Logo variant="mark" className="h-[70%]" />
+					</span>
+					<EmptyHand className="h-16" />
+				</div>
+			</Specimen>
 			<Specimen title="Registration frame and barcode label">
 				<div className="flex flex-wrap items-start gap-8">
 					<RegistrationFrame className="max-w-56">

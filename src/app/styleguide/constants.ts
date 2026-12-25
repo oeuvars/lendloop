@@ -41,7 +41,7 @@ export const SECTIONS = {
 	PALETTE: { id: "palette", title: "Palette" },
 	/** The type scale. */
 	TYPE: { id: "type", title: "Type scale" },
-	/** Registration marks, barcode, volt blocks, and icons. */
+	/** The logo, registration marks, barcode, volt blocks, and icons. */
 	MARKS: { id: "marks", title: "Marks" },
 	/** Every button variant and state. */
 	BUTTONS: { id: "buttons", title: "Buttons" },

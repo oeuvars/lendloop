@@ -1,4 +1,5 @@
 import { classNames } from "@/components/ui/class-names";
+import { Logo } from "@/components/ui/logo";
 import { VoltLabel } from "@/components/ui/volt-label";
 import { LOAN_POLICY } from "../../../shared/constants";
 import { PAGE_LAYOUT, RENDERS } from "./constants";
@@ -31,6 +32,12 @@ export function Closing() {
 				<div className="mt-6">
 					<SignInButton />
 				</div>
+			</div>
+
+			{/* The logo ends the page. From tablet width the hand stands on the bottom edge, beside the render. */}
+			<div className="col-span-4 mt-16 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-0 md:self-end">
+				<Logo className="h-9 md:hidden" />
+				<Logo variant="mark" className="hidden h-[clamp(9rem,18vw,18rem)] md:block" />
 			</div>
 
 			<div className="col-span-4 -mx-[15%] mt-10 -mb-[9%] aspect-[5/3] md:col-span-9 md:col-start-4 md:row-start-2 md:mx-0 md:mt-8 md:-mb-[5%]">

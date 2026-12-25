@@ -1,32 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Special_Gothic, Spline_Sans_Mono } from "next/font/google";
 import { Providers } from "@/components/providers/providers";
-import { THEME_COLORS } from "@/components/ui/constants";
+import { LOGO, THEME_COLORS } from "@/components/ui/constants";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
-const specialGothic = Special_Gothic({
-	variable: "--font-special-gothic",
-	subsets: ["latin"],
-	axes: ["wdth"],
-	// Next has no metrics for this face, so it cannot size a matching fallback.
-	adjustFontFallback: false,
-});
-
-const splineSansMono = Spline_Sans_Mono({
-	variable: "--font-spline-sans-mono",
-	subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-	title: { default: "LendLoop: borrow tools from your neighbors", template: "%s | LendLoop" },
+	// Share cards need the full address of their image.
+	metadataBase: process.env.APP_BASE_URL ? new URL(process.env.APP_BASE_URL) : undefined,
+	applicationName: LOGO.NAME,
+	title: { default: `${LOGO.NAME}: borrow tools from your neighbors`, template: `%s | ${LOGO.NAME}` },
 	description: "Borrow what you need. Lend what you don’t. A tool-lending board for your neighborhood.",
+	openGraph: { type: "website", siteName: LOGO.NAME },
 };
 
 export const viewport: Viewport = { themeColor: THEME_COLORS.LIGHT_GROUND };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
-		<html lang="en" className={`${specialGothic.variable} ${splineSansMono.variable}`}>
+		<html lang="en" className={fontVariables}>
 			<body>
 				<Providers>{children}</Providers>
 			</body>

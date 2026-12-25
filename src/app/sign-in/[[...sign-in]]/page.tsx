@@ -1,8 +1,7 @@
 import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { NAVIGATION } from "@/components/ui/constants";
+import { LogoBar } from "@/components/ui/logo-bar";
 import { RegistrationFrame } from "@/components/ui/registration-marks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeScope } from "@/components/ui/theme-scope";
@@ -21,11 +20,7 @@ export default function SignInPage() {
 
 	return (
 		<ThemeScope theme="light" className="flex min-h-dvh flex-col">
-			<header className="flex h-14 items-center border-b px-4 md:px-8">
-				<Link href={PUBLIC_ROUTES.HOME} className="flex min-h-11 items-center text-heading">
-					{NAVIGATION.WORDMARK}
-				</Link>
-			</header>
+			<LogoBar href={PUBLIC_ROUTES.HOME} />
 			<main className="flex grow flex-col items-center px-2 py-10 md:px-8 md:py-14">
 				<h1 className="text-center text-display-2">
 					Borrow tools.
