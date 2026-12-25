@@ -484,7 +484,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 | `/` | Public | Name, tagline "Borrow what you need. Lend what you don't.", available tools as name and category, the button "Sign in to lend or borrow". |
 | `/sign-in` | Public | Clerk sign-in and sign-up. |
 | `/tools` | Signed in | All listed tools with availability. Category filter held in the URL as `?category=`. |
-| `/tools/[toolId]` | Signed in | Tool details, lender first name, Trusted Lender badge, booked ranges, request form. |
+| `/tools/[toolId]` | Signed in | Tool details, lender first name, Trusted Lender badge, booked ranges, request form. A tool that is gone gets a message and the hand of the 404 page. |
 | `/listings` | Signed in | My listings, with create, edit, and remove. |
 | `/requests` | Signed in | My requests, with status, the lender's email once approved, cancel, and activity. |
 | `/incoming` | Signed in | Incoming requests, with approve, decline, mark returned, the borrower's email once approved, and activity. |
@@ -503,7 +503,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - The app is the primary channel and email is the secondary one. Every state a notification announces is already visible in the app, so a failed email never hides a decision from a user.
 - Approve, decline, cancel, and mark returned update optimistically and roll back with a message on error.
 - Removing a listing and declining a request ask for confirmation.
-- Every list has an empty state that names the next action, and a skeleton while loading.
+- Every list has an empty state that names the next action, beside the hand of the logo without its nut, and a skeleton while loading.
 - The request form disables booked dates and shows the same limits the server enforces. Limits come from the shared constants so the two cannot drift.
 - Each loan shows its activity from `notifications`, for example "Reminder sent 2 days ago", "Approval notice could not be delivered", or "Approval notice not confirmed".
 - Layouts are designed for a phone first. Status is always written as text and never conveyed by color alone. All controls work from the keyboard and have visible focus.
