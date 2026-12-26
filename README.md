@@ -162,11 +162,11 @@ npx convex run --env-file .env users:promote '{"email":"you@example.com"}'
 
 ### Stand in for a demo neighbor
 
-The five demo neighbors are Priya, Marcus, Dana, Theo and Ines. To see one neighbor's tools and loans, sign in once with a Clerk test account, whose address has `+clerk_test` before the @, and let it stand in. The second command ends that, and what the account did as the neighbor stays with the neighbor. Priya is an admin, so only an admin account can stand in for her.
+The five demo neighbors are Archer, Barbarian, Healer, Dragon and Witch. To see one neighbor's tools and loans, sign in once with a Clerk test account, whose address has `+clerk_test` before the @, and let it stand in. The second command ends that, and what the account did as the neighbor stays with the neighbor. Archer is an admin, so only an admin account can stand in for her.
 
 ```bash
-npx convex run --env-file .env seed:standIn '{"email":"you+clerk_test@example.com","for":"Marcus"}'
-npx convex run --env-file .env seed:standDown '{"for":"Marcus"}'
+npx convex run --env-file .env seed:standIn '{"email":"you+clerk_test@example.com","for":"Barbarian"}'
+npx convex run --env-file .env seed:standDown '{"for":"Barbarian"}'
 ```
 
 ### Check the webhook

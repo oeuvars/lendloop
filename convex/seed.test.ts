@@ -3,7 +3,7 @@ import { TOOL } from "../shared/constants";
 import type { Role } from "../shared/types";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { DEMO_TOOLS } from "./model/demo/constants";
+import { DEMO_NEIGHBORS, DEMO_TOOLS } from "./model/demo/constants";
 import type { Member } from "./testing/types";
 import { World, publicFunctions } from "./testing/world.fixture";
 
@@ -43,16 +43,16 @@ async function userRow(userId: Id<"users">) {
 }
 
 async function neighborRow(firstName: string) {
-	const token = `demo-seed|${firstName.toLowerCase()}`;
-	const user = (await users()).find((row) => row.tokenIdentifier === token);
+	const person = DEMO_NEIGHBORS.PEOPLE.find((candidate) => candidate.firstName === firstName);
+	const user = (await users()).find((row) => row.tokenIdentifier === person?.tokenIdentifier);
 	if (!user) throw new Error(`No neighbor ${firstName}`);
 	return user;
 }
 
 /** A test account with one listing of its own. */
 async function joinTestAccount({
-	firstName = "Lena",
-	email = "lena+clerk_test@example.com",
+	firstName = "Wizard",
+	email = "wizard+clerk_test@anurag.gg",
 	role,
 }: { firstName?: string; email?: string; role?: Role } = {}) {
 	const account = await world.join({ firstName, email, role });
@@ -100,7 +100,7 @@ describe("seed.fill", () => {
 		expect(users).toHaveLength(5);
 		expect(users.filter((user) => user.role === "admin")).toHaveLength(1);
 		expect(users.filter((user) => user.isTrustedLender)).toHaveLength(1);
-		expect(users.every((user) => user.email.endsWith("@example.com"))).toBe(true);
+		expect(users.every((user) => user.email.endsWith("@anurag.gg"))).toBe(true);
 		expect(users.some((user) => user.tokenIdentifier.startsWith("https://"))).toBe(false);
 		expect(tools).toHaveLength(23);
 		expect(new Set(tools.map((tool) => tool.category))).toEqual(new Set(TOOL.CATEGORIES));
@@ -210,9 +210,9 @@ describe("seed.standIn", () => {
 	it("shows the account the neighbor's tools, loans and badge and not its own listing", async () => {
 		const account = await fillAndJoin();
 
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 
-		expect(await listingNames(account)).toEqual(demoListings("Marcus"));
+		expect(await listingNames(account)).toEqual(demoListings("Barbarian"));
 		expect(await incomingNames(account)).toEqual([
 			"Cordless drill",
 			"Jigsaw",
@@ -221,9 +221,9 @@ describe("seed.standIn", () => {
 		]);
 		expect(await borrowedNames(account)).toEqual([]);
 		expect(await account.client.query(api.users.me, {})).toEqual({
-			firstName: "Marcus",
-			lastInitial: "O",
-			email: "marcus@example.com",
+			firstName: "Barbarian",
+			lastInitial: "K",
+			email: "barbarian.king@anurag.gg",
 			role: "user",
 			isTrustedLender: true,
 		});
@@ -231,15 +231,15 @@ describe("seed.standIn", () => {
 
 	it("still does after users.ensure, which adds no row and leaves role and badge alone", async () => {
 		const account = await fillAndJoin();
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		const count = (await users()).length;
 
 		await account.client.mutation(api.users.ensure, {});
 
 		expect(await users()).toHaveLength(count);
-		expect(await listingNames(account)).toEqual(demoListings("Marcus"));
+		expect(await listingNames(account)).toEqual(demoListings("Barbarian"));
 		expect(await account.client.query(api.users.me, {})).toEqual({
-			firstName: "Lena",
+			firstName: "Wizard",
 			lastInitial: "T",
 			email: account.email,
 			role: "user",
@@ -250,37 +250,37 @@ describe("seed.standIn", () => {
 	it("moves the account's token to the neighbor's row and parks the account's row", async () => {
 		const account = await fillAndJoin();
 		const { tokenIdentifier } = await userRow(account.userId);
-		const marcus = await neighborRow("Marcus");
+		const barbarian = await neighborRow("Barbarian");
 
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 
-		expect((await userRow(marcus._id)).tokenIdentifier).toBe(tokenIdentifier);
+		expect((await userRow(barbarian._id)).tokenIdentifier).toBe(tokenIdentifier);
 		expect((await userRow(account.userId)).tokenIdentifier).toBe(
-			`demo-seed|marcus|${tokenIdentifier}`,
+			`demo-seed|barbarian-king|${tokenIdentifier}`,
 		);
 		const tokens = (await users()).map((user) => user.tokenIdentifier);
-		expect(tokens).not.toContain("demo-seed|marcus");
+		expect(tokens).not.toContain("demo-seed|barbarian-king");
 	});
 
 	it("keeps two accounts that stand in at once apart", async () => {
-		const lena = await fillAndJoin();
-		const omar = await joinTestAccount({
-			firstName: "Omar",
-			email: "omar+clerk_test@neighbors.test",
+		const wizard = await fillAndJoin();
+		const goblin = await joinTestAccount({
+			firstName: "Goblin",
+			email: "goblin+clerk_test@neighbors.test",
 		});
 
-		await standIn({ account: lena, for: "Marcus" });
-		await standIn({ account: omar, for: "Theo" });
-		await standDown("Theo");
+		await standIn({ account: wizard, for: "Barbarian" });
+		await standIn({ account: goblin, for: "Dragon" });
+		await standDown("Dragon");
 
-		expect(await listingNames(lena)).toEqual(demoListings("Marcus"));
-		expect(await listingNames(omar)).toEqual(["Tile cutter"]);
+		expect(await listingNames(wizard)).toEqual(demoListings("Barbarian"));
+		expect(await listingNames(goblin)).toEqual(["Tile cutter"]);
 	});
 
 	it("lets an admin account stand in for the admin neighbor", async () => {
 		const account = await fillAndJoin({ role: "admin" });
 
-		await standIn({ account, for: "Priya" });
+		await standIn({ account, for: "Archer" });
 
 		expect((await account.client.query(api.users.me, {})).role).toBe("admin");
 		expect(await listingNames(account)).toContain("Circular saw");
@@ -289,12 +289,12 @@ describe("seed.standIn", () => {
 	it("takes the admin screens from an admin account that stands in for a user", async () => {
 		const account = await fillAndJoin({ role: "admin" });
 
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		await account.client.mutation(api.users.ensure, {});
 
 		expect((await account.client.query(api.users.me, {})).role).toBe("user");
 
-		await standDown("Marcus");
+		await standDown("Barbarian");
 
 		expect((await account.client.query(api.users.me, {})).role).toBe("admin");
 	});
@@ -303,7 +303,7 @@ describe("seed.standIn", () => {
 		const account = await fillAndJoin();
 		const before = await users();
 
-		await expect(standIn({ account, for: "Priya" })).rejects.toThrow("Priya is an admin");
+		await expect(standIn({ account, for: "Archer" })).rejects.toThrow("Archer is an admin");
 
 		expect(await users()).toEqual(before);
 	});
@@ -313,7 +313,7 @@ describe("seed.standIn", () => {
 		const before = await users();
 
 		await expect(standIn({ account, for: "Vera" })).rejects.toThrow(
-			"Use one of Priya, Marcus, Dana, Theo, Ines.",
+			"Use one of Archer, Barbarian, Healer, Dragon, Witch.",
 		);
 
 		expect(await users()).toEqual(before);
@@ -326,7 +326,7 @@ describe("seed.standIn", () => {
 			const account = await joinTestAccount({ firstName: "Grace", email });
 			const before = await users();
 
-			await expect(standIn({ account, for: "Marcus" })).rejects.toThrow(
+			await expect(standIn({ account, for: "Barbarian" })).rejects.toThrow(
 				"Only a Clerk test address",
 			);
 
@@ -339,7 +339,7 @@ describe("seed.standIn", () => {
 		const before = await users();
 
 		await expect(
-			standIn({ account: { email: "nobody+clerk_test@example.com" }, for: "Marcus" }),
+			standIn({ account: { email: "nobody+clerk_test@example.com" }, for: "Barbarian" }),
 		).rejects.toThrow("No user has that email address.");
 
 		expect(await users()).toEqual(before);
@@ -347,39 +347,39 @@ describe("seed.standIn", () => {
 
 	it("refuses an address that two users have", async () => {
 		const account = await fillAndJoin();
-		await joinTestAccount({ firstName: "Omar", email: account.email });
+		await joinTestAccount({ firstName: "Goblin", email: account.email });
 		const before = await users();
 
-		await expect(standIn({ account, for: "Marcus" })).rejects.toThrow("More than one user");
+		await expect(standIn({ account, for: "Barbarian" })).rejects.toThrow("More than one user");
 
 		expect(await users()).toEqual(before);
 	});
 
-	it.each(["Marcus", "Dana"])(
+	it.each(["Barbarian", "Healer"])(
 		"refuses %s to an account that already stands in, before users.ensure has run",
 		async (name) => {
 			const account = await fillAndJoin();
-			await standIn({ account, for: "Marcus" });
+			await standIn({ account, for: "Barbarian" });
 			const before = await users();
 
 			await expect(standIn({ account, for: name })).rejects.toThrow(
-				"That account already stands in for Marcus.",
+				"That account already stands in for Barbarian.",
 			);
 
 			expect(await users()).toEqual(before);
 		},
 	);
 
-	it.each(["Marcus", "Dana"])(
+	it.each(["Barbarian", "Healer"])(
 		"refuses %s to an account that already stands in, after users.ensure has run",
 		async (name) => {
 			const account = await fillAndJoin();
-			await standIn({ account, for: "Marcus" });
+			await standIn({ account, for: "Barbarian" });
 			await account.client.mutation(api.users.ensure, {});
 			const before = await users();
 
 			await expect(standIn({ account, for: name })).rejects.toThrow(
-				"That account already stands in for Marcus.",
+				"That account already stands in for Barbarian.",
 			);
 
 			expect(await users()).toEqual(before);
@@ -389,15 +389,15 @@ describe("seed.standIn", () => {
 	it("refuses an account that changed its address while it stood in", async () => {
 		const account = await fillAndJoin();
 		const { tokenIdentifier } = await userRow(account.userId);
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		const email = "augusta+clerk_test@example.com";
 		await world.t
 			.withIdentity({ tokenIdentifier, email, givenName: "Augusta" })
 			.mutation(api.users.ensure, {});
 		const before = await users();
 
-		await expect(standIn({ account: { email }, for: "Dana" })).rejects.toThrow(
-			"That account already stands in for Marcus.",
+		await expect(standIn({ account: { email }, for: "Healer" })).rejects.toThrow(
+			"That account already stands in for Barbarian.",
 		);
 
 		expect(await users()).toEqual(before);
@@ -406,14 +406,14 @@ describe("seed.standIn", () => {
 	it("refuses a neighbor that somebody already stands in for", async () => {
 		const account = await fillAndJoin();
 		const other = await joinTestAccount({
-			firstName: "Omar",
-			email: "omar+clerk_test@example.com",
+			firstName: "Goblin",
+			email: "goblin+clerk_test@anurag.gg",
 		});
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		const before = await users();
 
-		await expect(standIn({ account: other, for: "Marcus" })).rejects.toThrow(
-			"Somebody already stands in for Marcus.",
+		await expect(standIn({ account: other, for: "Barbarian" })).rejects.toThrow(
+			"Somebody already stands in for Barbarian.",
 		);
 
 		expect(await users()).toEqual(before);
@@ -423,8 +423,8 @@ describe("seed.standIn", () => {
 		const account = await joinTestAccount();
 		const before = await users();
 
-		await expect(standIn({ account, for: "Marcus" })).rejects.toThrow(
-			"Marcus is not on the board.",
+		await expect(standIn({ account, for: "Barbarian" })).rejects.toThrow(
+			"Barbarian is not on the board.",
 		);
 
 		expect(await users()).toEqual(before);
@@ -435,10 +435,10 @@ describe("seed.standDown", () => {
 	it("puts the users table back and gives the account its listing again", async () => {
 		const account = await fillAndJoin();
 		const before = await users();
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		await account.client.mutation(api.users.ensure, {});
 
-		await standDown("Marcus");
+		await standDown("Barbarian");
 
 		expect(await users()).toEqual(before);
 		expect(await listingNames(account)).toEqual(["Tile cutter"]);
@@ -446,11 +446,11 @@ describe("seed.standDown", () => {
 
 	it("leaves the account free to stand in for another neighbor", async () => {
 		const account = await fillAndJoin();
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		await account.client.mutation(api.users.ensure, {});
-		await standDown("Marcus");
+		await standDown("Barbarian");
 
-		await standIn({ account, for: "Theo" });
+		await standIn({ account, for: "Dragon" });
 
 		expect(await borrowedNames(account)).toEqual([
 			"Camp stove",
@@ -462,16 +462,16 @@ describe("seed.standDown", () => {
 
 	it("keeps the role and badge the neighbor's row has by then", async () => {
 		const account = await fillAndJoin();
-		const marcus = await neighborRow("Marcus");
-		await standIn({ account, for: "Marcus" });
+		const barbarian = await neighborRow("Barbarian");
+		await standIn({ account, for: "Barbarian" });
 		await world.t.run(async (ctx) => {
-			await ctx.db.patch(marcus._id, { role: "admin", isTrustedLender: false });
+			await ctx.db.patch(barbarian._id, { role: "admin", isTrustedLender: false });
 		});
 
-		await standDown("Marcus");
+		await standDown("Barbarian");
 
-		expect(await userRow(marcus._id)).toEqual({
-			...marcus,
+		expect(await userRow(barbarian._id)).toEqual({
+			...barbarian,
 			role: "admin",
 			isTrustedLender: false,
 		});
@@ -488,25 +488,25 @@ describe("seed.standDown", () => {
 
 	it("refuses a neighbor nobody stands in for", async () => {
 		const account = await fillAndJoin();
-		await standIn({ account, for: "Marcus" });
+		await standIn({ account, for: "Barbarian" });
 		const before = await users();
 
-		await expect(standDown("Dana")).rejects.toThrow("Nobody stands in for Dana.");
+		await expect(standDown("Healer")).rejects.toThrow("Nobody stands in for Healer.");
 
 		expect(await users()).toEqual(before);
 	});
 
 	it("refuses a neighbor whose row no longer holds the account's token", async () => {
 		const account = await fillAndJoin();
-		const marcus = await neighborRow("Marcus");
-		await standIn({ account, for: "Marcus" });
+		const barbarian = await neighborRow("Barbarian");
+		await standIn({ account, for: "Barbarian" });
 		await world.t.run(async (ctx) => {
-			await ctx.db.patch(marcus._id, { tokenIdentifier: marcus.tokenIdentifier });
+			await ctx.db.patch(barbarian._id, { tokenIdentifier: barbarian.tokenIdentifier });
 		});
 		const before = await users();
 
-		await expect(standDown("Marcus")).rejects.toThrow(
-			"The account standing in for Marcus has no row to sign in to.",
+		await expect(standDown("Barbarian")).rejects.toThrow(
+			"The account standing in for Barbarian has no row to sign in to.",
 		);
 
 		expect(await users()).toEqual(before);
