@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "re
 import { classNames } from "@/components/ui/class-names";
 import type { StripBar } from "@/components/ui/day-strip/types";
 import type { booking } from "@/lib/booking";
+import { DATE_WORDS } from "@/lib/dates/constants";
 import type { DateWriter } from "@/lib/dates/writer";
 import type { DateRange } from "../../../shared/types";
 import { positionAfter } from "./calendar-keys";
@@ -79,12 +80,14 @@ export function ToolCalendar({
 	}
 
 	function nameOf(date: string) {
-		const name = dates.long({ startDate: date, endDate: date });
-		if (heldDays.some(({ startDate, endDate }) => date >= startDate && date <= endDate)) {
-			return `${name}, booked by you`;
-		}
+		const words: string[] = [dates.long({ startDate: date, endDate: date })];
+		const isOwn = heldDays.some(({ startDate, endDate }) => date >= startDate && date <= endDate);
 
-		return days.isBooked(date) ? `${name}, booked` : name;
+		if (isOwn) words.push("booked by you");
+		else if (days.isBooked(date)) words.push("booked");
+		if (date === dates.today) words.push(DATE_WORDS.TODAY.toLowerCase());
+
+		return words.join(", ");
 	}
 
 	return (
