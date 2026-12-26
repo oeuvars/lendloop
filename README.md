@@ -7,7 +7,7 @@
 
 LendLoop is a tool-lending board for one neighborhood. Neighbors list the tools they can lend, ask to borrow a tool for a range of dates, and approve or decline the requests they receive. n8n emails people when a loan changes and reminds borrowers whose loan is overdue.
 
-A visitor who is not signed in sees each tool's name, its category and whether it is on loan. Signed-in neighbors also see the condition, the description, the booked dates and the lender's first name. Admins can see every loan, remove any listing, mark a lender as a Trusted Lender and check the health of the automation.
+A visitor who is not signed in sees each tool's name, its category and whether it is on loan. Signed-in neighbors also see the condition, the description, the booked dates, the day a tool on loan is due back, and the lender's first name and last initial. Admins can see every loan, remove any listing, mark a lender as a Trusted Lender and check the health of the automation.
 
 [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) is the full design. It covers the data model, the loan rules, the message contracts and the reasons for each decision.
 
@@ -38,7 +38,12 @@ The code is laid out as follows.
 |---|---|
 | `convex/` | Schema, functions, and the domain services in `convex/model/` |
 | `shared/` | Limits and types used by Convex and the interface |
-| `src/` | The Next.js app |
+| `src/app/` | The routes and the style guide |
+| `src/components/shell/` | The frame around every signed-in page |
+| `src/components/ui/` | The components the sections share |
+| `src/components/{loans,tools,listings,admin}/` | What each section shows |
+| `src/components/home/` | The homepage |
+| `src/lib/` | Wording, dates, booking rules, sorting and addresses, in classes with no component |
 | `n8n/workflows/` | The four exported workflows |
 | `scripts/` | Local setup, the n8n import, the webhook check and the secret scan |
 | `e2e/` | The Playwright test of one loan from listing to return |
@@ -46,6 +51,30 @@ The code is laid out as follows.
 | `brand/instrument/` | The logo: its recipe, the finished files in `package/`, and the directions that were not chosen |
 
 Sections 2, 3 and 8 of the design hold the diagrams, the decision table and the automation contracts.
+
+## Pages
+
+A signed-in page has three panes: the sidebar, a list, and the thing opened from the list. They stand side by side from a width of 64rem, which is 1024 pixels at the browser's default text size. A narrower window shows either the list or the opened thing, and the sidebar becomes a bar at the top with a menu that fills the screen.
+
+The address names the opened thing, so a reload and the back button keep it. When the address names nothing and the window is wide, the first row of the list is opened beside it. Admin Loans and Admin Automation have no list. Each is one wide pane beside the sidebar.
+
+| Route | What is there |
+|---|---|
+| `/` | The homepage, with the tools anyone can see |
+| `/sign-in` | Sign-in and sign-up. They lead to `/home`, or back to the page that sent the visitor there. |
+| `/home`, `/home/<loan>` | What needs the person now: late loans, requests to answer, what is coming up to hand over or give back, and requests that wait for a neighbor |
+| `/tools`, `/tools/<tool>` | Every listed tool, and an opened one with the calendar to choose days and ask for it. `?category=` narrows the list. |
+| `/listings`, `/listings/<tool>`, `/listings/new` | The person's own listings, an opened one to change or remove, and the form for a new one |
+| `/requests`, `/requests/<loan>` | What the person asked to borrow |
+| `/incoming`, `/incoming/<loan>` | What neighbors asked to borrow from the person |
+| `/admin/loans` | Every loan. `/admin` leads here. |
+| `/admin/listings`, `/admin/listings/<tool>` | Every listed tool, with the control that removes one |
+| `/admin/lenders`, `/admin/lenders/<user>` | Everybody who has listed a tool, with the switch for Trusted Lender |
+| `/admin/automation` | The emails counted by delivery stage, the scheduled workflows and the recent failures |
+
+The proxy (`src/proxy.ts`) asks a visitor who is not signed in to sign in before it serves `/home`, `/tools`, `/listings`, `/requests`, `/incoming`, `/admin` or any route below them. Convex refuses the admin queries to anyone who is not an admin.
+
+`/styleguide` shows the components in the light and the dark theme. `/styleguide/sample/loans` is a whole section in the real frame, written the way a page is, with made-up loans. The same frame links to a section with nothing in it and to a page that is one wide pane. These pages need no account and exist in development only. A production build answers 404.
 
 ## Local setup
 
@@ -108,7 +137,7 @@ This step is optional, and it has to come before anyone signs in, because the se
 npx convex run --env-file .env seed:fill
 ```
 
-It adds five fictional neighbors, their tools and a set of loans in different states. Seeding sends no email. Nobody can sign in as these neighbors, so use two accounts of your own to try a loan from both sides.
+It adds five fictional neighbors, their tools and a set of loans in different states. Seeding sends no email. Nobody can sign in as these neighbors, so use two accounts of your own to try a loan from both sides, or let a test account stand in for one of them, as described below.
 
 ### 6. Start the app
 
@@ -129,6 +158,15 @@ Sign in once so that your account exists, then run the command below with your e
 
 ```bash
 npx convex run --env-file .env users:promote '{"email":"you@example.com"}'
+```
+
+### Stand in for a demo neighbor
+
+The five demo neighbors are Priya, Marcus, Dana, Theo and Ines. To see one neighbor's tools and loans, sign in once with a Clerk test account, whose address has `+clerk_test` before the @, and let it stand in. The second command ends that, and what the account did as the neighbor stays with the neighbor. Priya is an admin, so only an admin account can stand in for her.
+
+```bash
+npx convex run --env-file .env seed:standIn '{"email":"you+clerk_test@example.com","for":"Marcus"}'
+npx convex run --env-file .env seed:standDown '{"for":"Marcus"}'
 ```
 
 ### Check the webhook
@@ -217,9 +255,13 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 |---|---|---|---|---|
 | Tool name, category, on loan or not | yes | yes | yes | yes |
 | Condition and description | no | yes | yes | yes |
+| Booked dates, and the day a tool on loan is due back | no | yes | yes | yes |
 | Lender's first name, last initial and badge | no | yes | yes | yes |
 | Email | no | no | yes | yes |
 
+- Other neighbors see the dates a tool is booked and never who borrows it.
+- A lender sees the first name and last initial of a neighbor who asks, how many of the lender's own loans that neighbor returned, and how many of those were late. Only an admin sees what that neighbor did with other lenders.
+- Each party sees the other's email address only while the loan is approved.
 - A message to n8n holds the recipient's first name and email, the tool's name, the dates and a link. It says nothing about the other person beyond what the email needs.
 - The `notifications` table stores no message text and no address.
 - n8n keeps no data from successful runs and deletes failed runs after 14 days. Email addresses are removed from error text before it reaches Convex.
@@ -229,7 +271,7 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 `.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
 
-`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. It starts only by hand and needs three repository secrets from a claimed Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. This workflow has never been run.
+`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. It starts only by hand and needs three repository secrets from a claimed Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. This workflow has never been run. GitHub can start it by hand once the file is on the default branch.
 
 | Command | What it does |
 |---|---|
@@ -253,11 +295,12 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 ## Not verified
 
-The setup above was followed once from step 1 to step 6, with empty volumes, in a checkout that already had its packages installed. A scripted browser then took one loan from listing to return with two accounts, and all three emails arrived in Mailpit. The following was not checked:
+The setup above was followed once from step 1 to step 6, with empty volumes, in a checkout that already had its packages installed. One loan went from listing to return between two accounts, with all three emails in Mailpit. The following was not checked:
 
-- The end-to-end workflow and its Playwright test were never run.
+- The end-to-end workflow and its Playwright test have never run.
 - The Clerk steps for claiming an instance or creating a new one were not run. The setup used the unclaimed instance with its JWT template.
 - The containers were run with Colima on an Apple silicon Mac. Linux and Docker Desktop were not tried.
 - Email was sent to Mailpit only, never through a real provider.
 - The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
-- The pages were checked in Chromium only, and no screen reader was used.
+- The pages were opened in Chromium only. Safari and Firefox, a screen reader and a real phone were not tried.
+- Signing in was tried with an email address and a password. A password reset, a second factor and sign-in through Google were not.
