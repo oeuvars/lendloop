@@ -107,7 +107,7 @@ describe("which loans are due", () => {
 				recipient: { firstName: "Bo", email: borrower.email },
 				tool: { name: "Cordless drill" },
 				loan: { startDate: world.day(-5), endDate: world.day(-2), daysOverdue: 2 },
-				path: "/requests",
+				path: `/requests/${loanId}`,
 			},
 		]);
 	});

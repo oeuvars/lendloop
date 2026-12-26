@@ -387,10 +387,26 @@ describe("dispatch", () => {
 			recipient: { firstName: "Lena", email: lender.email },
 			tool: { name: "Hedge trimmer" },
 			loan: { startDate: world.day(1), endDate: world.day(3) },
-			link: `${TEST_WORLD.ENV.APP_BASE_URL}/incoming`,
+			link: `${TEST_WORLD.ENV.APP_BASE_URL}/incoming/${requested.loanId}`,
 		});
 		expect(new Date(message.sentAt).toISOString()).toBe(message.sentAt);
 		expect(row).toMatchObject({ status: "dispatched", attempts: 1 });
+	});
+
+	it.each([
+		["loan.requested", "/incoming"],
+		["loan.cancelled", "/incoming"],
+		["loan.approved", "/requests"],
+		["loan.declined", "/requests"],
+		["loan.expired", "/requests"],
+		["loan.returned", "/requests"],
+	] as const)("links a %s message to the loan under %s", async (kind, section) => {
+		const row = await event({ kind, status: "queued", nextAttemptAt: Date.now() });
+		await dispatch(row._id);
+		const [, init] = world.fetch.mock.calls[0];
+		expect(JSON.parse(String(init?.body)).link).toBe(
+			`${TEST_WORLD.ENV.APP_BASE_URL}${section}/${loanId}`,
+		);
 	});
 
 	it("waits 30 seconds, 2 minutes, 10 minutes and 1 hour, then is dead after five", async () => {

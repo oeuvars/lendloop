@@ -71,7 +71,7 @@ export class Outbox<Ctx extends QueryCtx = QueryCtx> {
 			recipient: { firstName: recipient.firstName, email: recipient.email },
 			tool: { name: tool.name },
 			loan: { startDate: loan.startDate, endDate: loan.endDate },
-			path: NOTIFICATION_ROUTING.PATH[party],
+			path: `${NOTIFICATION_ROUTING.PATH[party]}/${loan._id}`,
 		};
 	}
 

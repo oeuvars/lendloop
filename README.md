@@ -262,7 +262,7 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 - Other neighbors see the dates a tool is booked and never who borrows it.
 - A lender sees the first name and last initial of a neighbor who asks, how many of the lender's own loans that neighbor returned, and how many of those were late. Only an admin sees what that neighbor did with other lenders.
 - Each party sees the other's email address only while the loan is approved.
-- A message to n8n holds the recipient's first name and email, the tool's name, the dates and a link. It says nothing about the other person beyond what the email needs.
+- A message to n8n holds the recipient's first name and email, the tool's name, the dates and a link to the loan. It says nothing about the other person beyond what the email needs.
 - The `notifications` table stores no message text and no address.
 - n8n keeps no data from successful runs and deletes failed runs after 14 days. Email addresses are removed from error text before it reaches Convex.
 - Convex logs a function name, a user id and a result code, and never an email.

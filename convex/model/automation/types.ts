@@ -23,7 +23,7 @@ export interface MessageDraft {
 	recipient: { firstName: string; email: string };
 	tool: { name: string };
 	loan: { startDate: string; endDate: string };
-	/** App path the message links to. */
+	/** App path of the loan the message is about. */
 	path: string;
 }
 

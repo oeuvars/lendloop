@@ -112,7 +112,7 @@ export class EventCases {
 			recipient: { firstName: "Webhook", email: "webhook-check@example.com" },
 			tool: { name: "Cordless drill" },
 			loan: { startDate: today, endDate: today },
-			link: "https://lendloop.example/requests",
+			link: "https://lendloop.example/requests/webhook-check",
 		};
 	}
 }

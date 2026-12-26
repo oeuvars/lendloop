@@ -101,7 +101,7 @@ export const NOTIFICATION_ROUTING = {
 		"loan.overdue": "borrower",
 	} satisfies Record<NotificationKind, LoanParty>,
 
-	/** The app page each party is sent to. */
+	/** The section of the app with the loans of each party. A loan's page is its id below that. */
 	PATH: {
 		lender: "/incoming",
 		borrower: "/requests",

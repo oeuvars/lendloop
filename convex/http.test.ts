@@ -262,7 +262,7 @@ describe("GET overdue", () => {
 			kind: "loan.overdue",
 			tool: { name: "Cordless drill" },
 			loan: { startDate: world.day(-5), endDate: world.day(-2), daysOverdue: 2 },
-			link: `${TEST_WORLD.ENV.APP_BASE_URL}/requests`,
+			link: `${TEST_WORLD.ENV.APP_BASE_URL}/requests/${loanId}`,
 		});
 		const heartbeats = await world.t.run(async (ctx) =>
 			ctx.db.query("automationHeartbeats").collect(),
