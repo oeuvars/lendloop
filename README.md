@@ -271,7 +271,7 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 `.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
 
-`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. A push to a branch whose name begins with `e2e/` starts it, and GitHub can start it by hand once the file is on the default branch. It needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. A failed run keeps its screenshots for seven days.
+`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack, then builds the app. A push to a branch whose name begins with `e2e/` starts it, and GitHub can start it by hand once the file is on the default branch. It needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. A failed test keeps its screenshots for seven days.
 
 | Command | What it does |
 |---|---|

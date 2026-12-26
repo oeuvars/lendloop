@@ -86,6 +86,10 @@ jobs:
       - name: Run the Playwright test
         run: pnpm exec playwright test
 
+      # The test runs on the development server, and `ci.yml` has no Clerk key to build with.
+      - name: Build the app
+        run: pnpm build
+
       # A screenshot of each page and the accessible names on it. An earlier failure leaves no folder.
       - name: Keep the screenshots of a failed run
         if: failure()
