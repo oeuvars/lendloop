@@ -11,6 +11,14 @@ export const LISTING_SECTION = {
 } as const;
 
 /**
+ * What the opened pane says when the address names none of the person's listings.
+ */
+export const LISTING_NOT_FOUND = {
+	/** Follows a title that says the listing was not found. */
+	REASON: "It may belong to someone else, or the link may be wrong.",
+} as const;
+
+/**
  * What is typed into listings and not yet saved.
  */
 export const LISTING_DRAFTS = {

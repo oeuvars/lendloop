@@ -34,6 +34,14 @@ export const LOAN_SECTIONS = {
 } as const;
 
 /**
+ * What the opened pane says when the address names no loan the person can open.
+ */
+export const LOAN_NOT_FOUND = {
+	/** Follows a title that says what was not found. The lists hold only the newest closed loans. */
+	REASON: "It may belong to someone else, it may be too old to show here, or the link may be wrong.",
+} as const;
+
+/**
  * What Home offers a person with no open loan.
  */
 export const FIRST_DAY = {

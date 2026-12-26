@@ -131,14 +131,6 @@ export const PANE_FAILURE = {
 } as const;
 
 /**
- * What the opened pane says when the address names nothing the person can open.
- */
-export const OPENED_NOT_FOUND = {
-	/** Follows a title that says what was not found. */
-	REASON: "It may belong to someone else, or the link may be wrong.",
-} as const;
-
-/**
  * The account actions that are not themes, with their icons on the 16px glyph grid.
  */
 export const ACCOUNT_ACTIONS = {
