@@ -28,7 +28,7 @@ function loanFrom(sample: SampleLoan, { now, today }: { now: number; today: stri
 
 	return {
 		loanId: sample.loanId as Id<"loans">,
-		tool: { toolId: toolId as Id<"tools">, name, category, condition, isListed: true },
+		tool: { toolId: toolId as Id<"tools">, name, category, condition, isListed: true, photo: null },
 		startDate: shiftCalendarDate(today, { days: sample.startsIn }),
 		endDate,
 		status: sample.status,

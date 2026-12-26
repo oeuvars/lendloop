@@ -21,6 +21,19 @@ export function logCall({
 }
 
 /**
+ * Writes one JSON line about a delete of a picture's files. It takes closed words and a row id
+ * only, so no key, address, header or error text can reach the log.
+ */
+export function logPhoto(entry: {
+	event: "delete";
+	code: "deleted" | "refused" | "timeout" | "unreachable";
+	photoId: Id<"photos">;
+	attempt: number;
+}): void {
+	console.log(JSON.stringify(entry));
+}
+
+/**
  * Writes one JSON line about a step of the automation. Keys, execution ids and
  * paths arrive from outside, so any text shaped like an address is withheld.
  */

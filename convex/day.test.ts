@@ -142,6 +142,7 @@ describe("every registered query", () => {
 		"catalog:listed": ({ client }) => client.query(api.catalog.listed, {}),
 		"loans:incoming": ({ client }) => client.query(api.loans.incoming, {}),
 		"loans:mine": ({ client }) => client.query(api.loans.mine, {}),
+		"photos:isAvailable": ({ client }) => client.query(api.photos.isAvailable, {}),
 		"tools:detail": ({ client }, toolId) => client.query(api.tools.detail, { toolId }),
 		"tools:list": ({ client }) => client.query(api.tools.list, { paginationOpts: page }),
 		"tools:mine": ({ client }) => client.query(api.tools.mine, {}),

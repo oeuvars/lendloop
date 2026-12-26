@@ -90,10 +90,14 @@ export const CONVEX_DEPLOYMENT_VARIABLES = {
 	],
 
 	/**
-	 * The retiring secret Convex still accepts. Set during a rotation, and removed from
-	 * the deployment once blank again. The other direction's is n8n's alone.
+	 * Set on the deployment when they have a value in `.env`, and removed from it once blank
+	 * again: the retiring secret Convex still accepts during a rotation (the other direction's
+	 * is n8n's alone), and the two settings of the photos service.
 	 */
-	ROTATION: ["N8N_TO_CONVEX_SECRET_PREVIOUS"],
+	OPTIONAL: ["N8N_TO_CONVEX_SECRET_PREVIOUS", "PHOTOS_URL", "PHOTOS_SECRET"],
+
+	/** Of no use one without the other, so both have a value or both are blank. */
+	PHOTOS: ["PHOTOS_URL", "PHOTOS_SECRET"],
 
 	/** Tell the CLI which backend to talk to. */
 	CLI_REQUIRED: ["CONVEX_SELF_HOSTED_URL", "CONVEX_SELF_HOSTED_ADMIN_KEY"],

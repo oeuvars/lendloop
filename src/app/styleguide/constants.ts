@@ -2,7 +2,7 @@ import { shiftCalendarDate } from "@/components/ui/calendar-date";
 import type { StatusTone } from "@/components/ui/types";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
 import { TOOL } from "../../../shared/constants";
-import type { DateRange, ToolCondition, ToolSummary } from "../../../shared/types";
+import type { DateRange, ToolCondition, ToolPhoto, ToolSummary } from "../../../shared/types";
 import type { GuideSection, PaletteToken, SampleStrip, SampleTableLoan, SpecimenTheme } from "./types";
 
 /**
@@ -19,6 +19,64 @@ export const SAMPLE_CLOCK = {
 function daysFromToday(days: number) {
 	return shiftCalendarDate(SAMPLE_CLOCK.TODAY, { days });
 }
+
+/** A picture drawn here as SVG, in place of a photo. Its square one is the middle of it. */
+function samplePhoto({
+	width,
+	height,
+	wall,
+	bench,
+}: {
+	width: number;
+	height: number;
+	wall: string;
+	bench: string;
+}): ToolPhoto {
+	const edge = Math.min(width, height);
+	const address = (viewBox: string, size: string) =>
+		`data:image/svg+xml,${encodeURIComponent(
+			`<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="${viewBox}">` +
+				`<rect width="${width}" height="${height}" fill="${wall}"/>` +
+				`<rect y="${height * 0.68}" width="${width}" height="${height * 0.32}" fill="${bench}"/>` +
+				`<rect x="${width / 2 - edge * 0.34}" y="${height * 0.55}" width="${edge * 0.68}" height="${edge * 0.16}" rx="${edge * 0.05}" fill="#d9822b"/>` +
+				`<circle cx="${width / 2 + edge * 0.2}" cy="${height * 0.55}" r="${edge * 0.11}" fill="#2f3236"/>` +
+				`</svg>`,
+		)}`;
+
+	return {
+		large: address(`0 0 ${width} ${height}`, `width="${width}" height="${height}"`),
+		small: address(`${(width - edge) / 2} ${(height - edge) / 2} ${edge} ${edge}`, 'width="256" height="256"'),
+		width,
+		height,
+	};
+}
+
+/**
+ * Pictures in place of a lender's photos, one of each shape. A white wall and a dark bench show what the
+ * hairline is for.
+ */
+export const SAMPLE_PHOTOS = {
+	/** Wider than high, against a white wall, which would melt into the light sheet. */
+	WIDE: samplePhoto({ width: 1200, height: 800, wall: "#ffffff", bench: "#8b7357" }),
+
+	/** Square, on a grey wall. */
+	SQUARE: samplePhoto({ width: 1200, height: 1200, wall: "#c4c8cc", bench: "#5c4b3a" }),
+
+	/** Higher than wide, in a dark shed, which would melt into the dark sheet. */
+	TALL: samplePhoto({ width: 900, height: 1200, wall: "#1b1e22", bench: "#101215" }),
+} as const;
+
+/**
+ * Tools with a photo.
+ */
+export const SAMPLE_PHOTO_TOOLS = {
+	/** One of each shape. The last has a name that takes more than one line. */
+	EVERY_SHAPE: [
+		{ name: "Hedge trimmer", category: "garden", photo: SAMPLE_PHOTOS.WIDE },
+		{ name: "Belt sander", category: "power-tools", photo: SAMPLE_PHOTOS.SQUARE },
+		{ name: "Extension ladder with a rather long name", category: "other", photo: SAMPLE_PHOTOS.TALL },
+	] satisfies Pick<ToolSummary, "name" | "category" | "photo">[],
+} as const;
 
 /**
  * How the specimens pretend to talk to a server.
@@ -63,6 +121,8 @@ export const SECTIONS = {
 	OPENED: { id: "opened", title: "The opened thing" },
 	/** The pictured tools in the opened pane. */
 	PICTURES: { id: "pictures", title: "Tool pictures" },
+	/** A lender's photo in every place, and the field that takes it. */
+	PHOTOS: { id: "photos", title: "Photos" },
 	/** Fields and the listing form. */
 	FORMS: { id: "forms", title: "Forms" },
 	/** Menus and filter chips. */
@@ -183,19 +243,19 @@ export const CONDITION_DISPLAY = {
 export const SAMPLE_TOOLS = {
 	/** Every tool that has a picture. */
 	PICTURED: [
-		{ name: "Cordless drill", category: "power-tools" },
-		{ name: "Orbital sander", category: "power-tools" },
-		{ name: "Socket set", category: "hand-tools" },
-		{ name: "Tape measure", category: "hand-tools" },
-		{ name: "Work torch", category: "other" },
-	] satisfies Pick<ToolSummary, "name" | "category">[],
+		{ name: "Cordless drill", category: "power-tools", photo: null },
+		{ name: "Orbital sander", category: "power-tools", photo: null },
+		{ name: "Socket set", category: "hand-tools", photo: null },
+		{ name: "Tape measure", category: "hand-tools", photo: null },
+		{ name: "Work torch", category: "other", photo: null },
+	] satisfies Pick<ToolSummary, "name" | "category" | "photo">[],
 
 	/** Three without one, which show the drawing of their category. */
 	DRAWN: [
-		{ name: "Extension ladder", category: "other" },
-		{ name: "Stand mixer", category: "kitchen" },
-		{ name: "Camp stove", category: "camping" },
-	] satisfies Pick<ToolSummary, "name" | "category">[],
+		{ name: "Extension ladder", category: "other", photo: null },
+		{ name: "Stand mixer", category: "kitchen", photo: null },
+		{ name: "Camp stove", category: "camping", photo: null },
+	] satisfies Pick<ToolSummary, "name" | "category" | "photo">[],
 } as const;
 
 /**
@@ -309,7 +369,7 @@ export const SAMPLE_TABLE = {
 	/** One with earlier messages, one whose last message failed, and one without any. */
 	LOANS: [
 		{
-			tool: { name: "Cordless drill", category: "power-tools" },
+			tool: { name: "Cordless drill", category: "power-tools", photo: null },
 			borrower: { firstName: "Ravi", lastInitial: "M", email: "ravi.m@example.com" },
 			lender: { firstName: "Asha", lastInitial: "K", email: "asha.k@example.com" },
 			range: { startDate: daysFromToday(-2), endDate: daysFromToday(3) },
@@ -321,7 +381,7 @@ export const SAMPLE_TABLE = {
 			],
 		},
 		{
-			tool: { name: "Orbital sander", category: "power-tools" },
+			tool: { name: "Orbital sander", category: "power-tools", photo: null },
 			borrower: { firstName: "Meera", lastInitial: "S", email: "meera.srinivasan.long.address@example.com" },
 			lender: { firstName: "Tom", lastInitial: "H", email: "tom.h@example.com" },
 			range: { startDate: daysFromToday(-9), endDate: daysFromToday(-3) },
@@ -333,7 +393,7 @@ export const SAMPLE_TABLE = {
 			],
 		},
 		{
-			tool: { name: "Extension ladder", category: "other" },
+			tool: { name: "Extension ladder", category: "other", photo: null },
 			borrower: { firstName: "Daniel", lastInitial: "O", email: "daniel.o@example.com" },
 			lender: { firstName: "Asha", lastInitial: "K", email: "asha.k@example.com" },
 			range: { startDate: daysFromToday(6), endDate: daysFromToday(8) },

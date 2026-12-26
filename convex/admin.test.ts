@@ -47,6 +47,8 @@ const calls = {
 	"tools:create": (client) => client.mutation(api.tools.create, drill),
 	"tools:edit": (client, { toolId }) => client.mutation(api.tools.edit, { toolId, ...drill }),
 	"tools:remove": (client, { toolId }) => client.mutation(api.tools.remove, { toolId }),
+	"photos:isAvailable": (client) => client.query(api.photos.isAvailable, {}),
+	"photos:reserve": (client, { toolId }) => client.mutation(api.photos.reserve, { toolId }),
 	"loans:request": (client, { toolId, day }) =>
 		client.mutation(api.loans.request, { toolId, startDate: day(10), endDate: day(11) }),
 	"loans:approve": (client, { requested }) =>
@@ -145,6 +147,9 @@ const matrix: Cell[] = [
 	...anyUser("tools:create"),
 	...ownListing("tools:edit"),
 	...ownListing("tools:remove"),
+	...anyUser("photos:isAvailable"),
+	// A picture for a listing is reserved by whoever may edit the listing.
+	...ownListing("photos:reserve"),
 	...outsiders("loans:request"),
 	{ call: "loans:request", as: "stranger", outcome: "OK" },
 	{ call: "loans:request", as: "admin", outcome: "OK" },
@@ -186,6 +191,7 @@ async function everyRow() {
 		loans: await ctx.db.query("loans").collect(),
 		notifications: await ctx.db.query("notifications").collect(),
 		auditLog: await ctx.db.query("auditLog").collect(),
+		photos: await ctx.db.query("photos").collect(),
 	}));
 }
 
@@ -206,6 +212,8 @@ describe("authorization matrix", () => {
 	it.each(matrix.map(complete))(
 		"$call as $as (lender $lender, borrower $borrower) gives $outcome",
 		async ({ call, as, outcome, lender, borrower }) => {
+			// Off, every reservation is refused, whoever asks.
+			world.servePhotos();
 			const members = await cast();
 			const toolId = await world.list(members[lender]);
 			const bookedToolId = await world.list(members[lender], { name: "Stepladder" });
@@ -364,7 +372,13 @@ describe("admin.listing", () => {
 			startsIn: 0,
 			endsIn: 2,
 		});
-		const tool = { toolId, name: "Cordless drill", category: "power-tools", condition: "good" };
+		const tool = {
+			toolId,
+			name: "Cordless drill",
+			category: "power-tools",
+			condition: "good",
+			photo: null,
+		};
 		const ownerName = { firstName: "Omar", lastInitial: "T", isTrustedLender: false };
 
 		expect(await admin.client.query(api.admin.listing, { toolId })).toEqual({

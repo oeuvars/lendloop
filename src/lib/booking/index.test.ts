@@ -16,6 +16,7 @@ function loan({ of, status = "requested" }: { of: string; status?: LoanStatus })
 			category: "other" as const,
 			condition: "good" as const,
 			isListed: true,
+			photo: null,
 		},
 		status,
 		startDate: "2027-01-04",

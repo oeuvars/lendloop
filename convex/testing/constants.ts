@@ -26,6 +26,12 @@ export const TEST_WORLD = {
 		APP_BASE_URL: "https://lendloop.test",
 	},
 
+	/** The settings of the photos service, for a test that turns it on. */
+	PHOTOS: {
+		PHOTOS_URL: "https://lendloop.test/photos",
+		PHOTOS_SECRET: "test-photos-secret",
+	},
+
 	/** Header n8n puts its signature in. */
 	SIGNATURE_HEADER: "X-LendLoop-Signature",
 

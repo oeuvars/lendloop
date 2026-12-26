@@ -1,6 +1,7 @@
 import type { StatusTone } from "@/components/ui/types";
+import type { PreparedPicture } from "@/lib/photos/types";
 import type { Id } from "../../../convex/_generated/dataModel";
-import type { Listing, ToolCategory, ToolCondition } from "../../../shared/types";
+import type { Listing, StoredPhoto, ToolCategory, ToolCondition, ToolPhoto } from "../../../shared/types";
 
 /** What the listing form holds. An empty choice has not been made yet. */
 export interface ListingDraft {
@@ -8,13 +9,24 @@ export interface ListingDraft {
 	category: ToolCategory | "";
 	condition: ToolCondition | "";
 	description: string;
+	/** The saved picture, one that was chosen and is still to be sent, or none. */
+	photo: ToolPhoto | PreparedPicture | null;
 }
+
+/**
+ * A draft as it is kept between looks. `photo` is there only once a picture was chosen or taken away, so
+ * that until then the listing's own picture shows, also one that arrives with a live update.
+ */
+export type KeptDraft = Omit<ListingDraft, "photo"> & { photo?: PreparedPicture | null };
 
 /** The fields of a listing as they are sent to the server. */
 export type ListingFields = Pick<Listing, "name" | "category" | "condition" | "description">;
 
+/** What a save sends. `photo` puts a picture there, null takes it away, and without it the picture stays. */
+export type ListingSubmission = ListingFields & { photo?: StoredPhoto | null };
+
 /** One sentence for each field that stops a save. */
-export type ListingProblems = Partial<Record<keyof ListingDraft, string>>;
+export type ListingProblems = Partial<Record<keyof ListingFields, string>>;
 
 /** A draft after checking. `listing` is null while any field has a problem. */
 export interface ListingCheck {

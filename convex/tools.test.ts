@@ -402,6 +402,7 @@ describe("browsing", () => {
 			dueDate: null,
 			isOwn: false,
 			lender: { firstName: "Lena", lastInitial: "T", isTrustedLender: false },
+			photo: null,
 		});
 		expect((await browse(lender))[0].isOwn).toBe(true);
 		const detail = await borrower.client.query(api.tools.detail, { toolId });

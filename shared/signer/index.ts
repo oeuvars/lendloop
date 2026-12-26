@@ -1,6 +1,6 @@
-import { DURATION, SIGNATURE } from "../../constants";
+import { SIGNATURE } from "../constants";
 
-/** HMAC-SHA256 signatures shared with n8n, written as `v1=<hex>`. */
+/** HMAC-SHA256 signatures shared with n8n and the photos service, written as `v1=<hex>`. */
 export class Signer {
 	private readonly encoder = new TextEncoder();
 
@@ -45,7 +45,8 @@ export class Signer {
 	/** True for a time in whole Unix seconds close enough to this clock, either side. */
 	isFresh(timestamp: string | null): boolean {
 		if (!timestamp || !/^\d+$/.test(timestamp)) return false;
-		return Math.abs(Date.now() - Number(timestamp) * DURATION.SECOND_MS) <= SIGNATURE.TOLERANCE_MS;
+		const signedAt = Number(timestamp) * SIGNATURE.TIMESTAMP_UNIT_MS;
+		return Math.abs(Date.now() - signedAt) <= SIGNATURE.TOLERANCE_MS;
 	}
 
 	/** Visits every expected byte whatever differs, so timing says nothing about where. */

@@ -7,6 +7,7 @@ import {
 	loanStatus,
 	notificationKind,
 	notificationStatus,
+	photoStatus,
 	role,
 	toolCategory,
 	toolCondition,
@@ -31,11 +32,31 @@ export default defineSchema({
 		isListed: v.boolean(),
 		removedBy: v.optional(listingRemover),
 		removedAt: v.optional(v.number()),
+		// The picture the listing shows. Its row in `photos` is found by the key.
+		photo: v.optional(v.object({ key: v.string(), width: v.number(), height: v.number() })),
 	})
 		.index("by_owner", ["ownerId"])
 		// Orders listed tools by age. The next index would group them by category first.
 		.index("by_listed", ["isListed"])
 		.index("by_listed_and_category", ["isListed", "category"]),
+
+	// The pictures in the photos service's bucket. The invariant every writer keeps: every file in
+	// the bucket has a row here, and a row goes only after a delete that was made when no ticket
+	// for its key works any more.
+	photos: defineTable({
+		key: v.string(),
+		ownerId: v.id("users"),
+		// The tool it was reserved for, or the one that took it. Absent for a new listing not yet made.
+		toolId: v.optional(v.id("tools")),
+		status: photoStatus,
+		ticketEndsAt: v.number(),
+		// When the sweep takes the row up. Absent while a listing shows the picture.
+		dueAt: v.optional(v.number()),
+		// Deletes sent since the last one that worked.
+		attempts: v.number(),
+	})
+		.index("by_key", ["key"])
+		.index("by_dueAt", ["dueAt"]),
 
 	loans: defineTable({
 		toolId: v.id("tools"),

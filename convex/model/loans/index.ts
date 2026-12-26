@@ -14,6 +14,7 @@ import { LOAN_HISTORY, LOAN_TRANSITIONS } from "../../constants";
 import { refuse } from "../../lib/errors";
 import { limiter } from "../../lib/limiter";
 import type { Automation } from "../automation";
+import type { Photos } from "../photos";
 import type { Actor, ToolOccupancy } from "../types";
 import type { Users } from "../users";
 import type { Calendar } from "./calendar";
@@ -29,6 +30,7 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 	private readonly actor: Actor;
 	private readonly users: Users<Ctx>;
 	private readonly automation: Automation<Ctx>;
+	private readonly photos: Photos<Ctx>;
 	private readonly calendar: Calendar;
 
 	constructor({
@@ -36,18 +38,21 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 		actor,
 		users,
 		automation,
+		photos,
 		calendar,
 	}: {
 		ctx: Ctx;
 		actor?: Actor;
 		users: Users<Ctx>;
 		automation: Automation<Ctx>;
+		photos: Photos<Ctx>;
 		calendar: Calendar;
 	}) {
 		this.ctx = ctx;
 		this.actor = actor;
 		this.users = users;
 		this.automation = automation;
+		this.photos = photos;
 		this.calendar = calendar;
 	}
 
@@ -402,6 +407,7 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 			ctx: this.ctx,
 			users: this.users,
 			automation: this.automation,
+			photos: this.photos,
 			calendar: this.calendar,
 		});
 	}

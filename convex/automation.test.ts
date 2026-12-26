@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SIGNATURE } from "../shared/constants";
 import type { NotificationStatus } from "../shared/types";
 import { api, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { DURATION, SIGNATURE } from "./constants";
+import { DURATION } from "./constants";
 import type { ClaimResponse, SettleResult } from "./model/automation/types";
 import { TEST_WORLD } from "./testing/constants";
 import type { Member } from "./testing/types";

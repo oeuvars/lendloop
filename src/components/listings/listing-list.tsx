@@ -6,7 +6,7 @@ import { EmptyQueue } from "@/components/ui/queue/empty-queue";
 import { QueueGroup } from "@/components/ui/queue/queue-group";
 import { QueueItem } from "@/components/ui/queue/queue-item";
 import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
-import { EmptyDisc, ToolDisc } from "@/components/ui/tool/tool-disc";
+import { DraftDisc, ToolDisc } from "@/components/ui/tool/tool-disc";
 import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import { toolFacts } from "@/lib/tool-facts";
@@ -37,7 +37,7 @@ export function ListingList() {
 					<QueueItem
 						href={APP_ROUTES.LISTING_NEW}
 						isOpened={isWritingNew}
-						disc={<EmptyDisc />}
+						disc={<DraftDisc photo={newDraft?.photo} />}
 						title={newDraft?.name.trim() || "New tool"}
 						line="Only you see it"
 						status="Not listed"

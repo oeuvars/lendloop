@@ -73,7 +73,7 @@ export const REMOVAL_DISPLAY = {
  */
 export const LISTING_FORM = {
 	/** What a new listing starts from. */
-	BLANK_DRAFT: { name: "", category: "", condition: "", description: "" } satisfies ListingDraft,
+	BLANK_DRAFT: { name: "", category: "", condition: "", description: "", photo: null } satisfies ListingDraft,
 } as const;
 
 /**

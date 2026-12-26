@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# wrangler's local state
+.wrangler/
+
 # clerk development instance (claim token and keys)
 /.clerk/
 

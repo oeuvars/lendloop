@@ -81,6 +81,55 @@ export const ERROR = {
 } as const;
 
 /**
+ * What the pages, Convex and the photos service agree on about a tool's picture.
+ */
+export const PHOTO = {
+	/** Image types an upload may hold. */
+	ACCEPTED_TYPES: ["image/webp", "image/jpeg"],
+
+	/** The two files of one picture: the names of the upload's parts and of the files' addresses. */
+	PARTS: {
+		/** The whole picture. */
+		LARGE: "large",
+
+		/** The square one. */
+		SMALL: "small",
+	},
+
+	/** Longest edge of the large file (in pixels). */
+	LARGE_MAX_EDGE: 1200,
+
+	/** Edge of the small file (in pixels). */
+	SMALL_MAX_EDGE: 256,
+
+	/** Largest large file (in bytes). */
+	LARGE_MAX_BYTES: 2 * 1024 * 1024,
+
+	/** Largest small file (in bytes). */
+	SMALL_MAX_BYTES: 200 * 1024,
+} as const;
+
+/**
+ * The HMAC scheme Convex shares with n8n and with the photos service.
+ */
+export const SIGNATURE = {
+	/** Prefix that names the scheme in the signature header. */
+	VERSION: "v1",
+
+	/** Header that carries the signature. */
+	HEADER: "X-LendLoop-Signature",
+
+	/** Header that carries the signing time in Unix seconds. */
+	TIMESTAMP_HEADER: "X-LendLoop-Timestamp",
+
+	/** The unit of the signing time, one second (in milliseconds). */
+	TIMESTAMP_UNIT_MS: 1000,
+
+	/** Largest accepted distance between a signing time and this clock (in milliseconds). */
+	TOLERANCE_MS: 300_000,
+} as const;
+
+/**
  * Bounds on a listing and on the public catalog.
  */
 export const LISTING_LIMITS = {

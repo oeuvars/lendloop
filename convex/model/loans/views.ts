@@ -3,6 +3,7 @@ import type { Doc, Id } from "../../_generated/dataModel";
 import type { QueryCtx } from "../../_generated/server";
 import { refuse } from "../../lib/errors";
 import type { Automation } from "../automation";
+import type { Photos } from "../photos";
 import type { Users } from "../users";
 import type { Calendar } from "./calendar";
 
@@ -14,6 +15,7 @@ export class LoanViews {
 	private readonly ctx: QueryCtx;
 	private readonly users: Users;
 	private readonly automation: Automation;
+	private readonly photos: Photos;
 	private readonly calendar: Calendar;
 	private readonly people = new Map<Id<"users">, Promise<Doc<"users">>>();
 	private readonly tools = new Map<Id<"tools">, Promise<Loan["tool"]>>();
@@ -22,16 +24,19 @@ export class LoanViews {
 		ctx,
 		users,
 		automation,
+		photos,
 		calendar,
 	}: {
 		ctx: QueryCtx;
 		users: Users;
 		automation: Automation;
+		photos: Photos;
 		calendar: Calendar;
 	}) {
 		this.ctx = ctx;
 		this.users = users;
 		this.automation = automation;
+		this.photos = photos;
 		this.calendar = calendar;
 	}
 
@@ -78,6 +83,7 @@ export class LoanViews {
 			category: tool.category,
 			condition: tool.condition,
 			isListed: tool.isListed,
+			photo: this.photos.view(tool.photo),
 		};
 	}
 }

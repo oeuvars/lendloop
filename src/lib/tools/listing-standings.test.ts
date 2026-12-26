@@ -20,6 +20,7 @@ const listing: Listing = {
 	canRemove: true,
 	removedBy: null,
 	removedAt: null,
+	photo: null,
 };
 
 const kept: Listing = { ...listing, canRemove: false };

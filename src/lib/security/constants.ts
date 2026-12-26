@@ -13,7 +13,7 @@ export const SECURITY_HEADERS = {
 
 /**
  * What the Content-Security-Policy adds to Clerk's defaults. The proxy also adds the Convex origins
- * to `connect-src`.
+ * to `connect-src`, and the origin of `PHOTOS_URL`, where it is set, to `connect-src` and `img-src`.
  */
 export const CONTENT_SECURITY_POLICY = {
 	/** Images written inline as `data:` addresses, added to Clerk's `img-src`. */

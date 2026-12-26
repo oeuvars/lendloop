@@ -5,9 +5,9 @@
   <img src="brand/instrument/package/svg/lockup-color.svg" alt="The LendLoop logo, a carabiner with its gate open" height="64">
 </picture>
 
-LendLoop is a tool-lending board for one neighborhood. Neighbors list the tools they can lend, ask to borrow a tool for a range of dates, and approve or decline the requests they receive. n8n emails people when a loan changes and reminds borrowers whose loan is overdue.
+LendLoop is a tool-lending board for one neighborhood. Neighbors list the tools they can lend, ask to borrow a tool for a range of dates, and approve or decline the requests they receive. n8n emails people when a loan changes and reminds borrowers whose loan is overdue. A lender can give a listing a picture of the tool, once the [photos service](#turn-on-pictures-of-tools) is set up.
 
-A visitor who is not signed in sees each tool's name, its category and whether it is on loan. Signed-in neighbors also see the condition, the description, the booked dates, the day a tool on loan is due back, and the lender's first name and last initial. Admins can see every loan, remove any listing, mark a lender as a Trusted Lender and check the health of the automation.
+A visitor who is not signed in sees each tool's name, its category and whether it is on loan. Signed-in neighbors also see the picture, the condition, the description, the booked dates, the day a tool on loan is due back, and the lender's first name and last initial. Admins can see every loan, remove any listing, mark a lender as a Trusted Lender and check the health of the automation.
 
 [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) is the full design. It covers the data model, the loan rules, the message contracts and the reasons for each decision.
 
@@ -20,6 +20,7 @@ A visitor who is not signed in sees each tool's name, its category and whether i
 | Convex | Database, business rules, access control and the notification queue |
 | n8n 2 | Email templates, sending, and the daily reminder schedule |
 | Mailpit | Catches every email in the local setup |
+| Cloudflare Workers and R2 | Pictures of tools, which are optional |
 | TypeScript, Vitest, Playwright | Types and tests |
 
 ## Architecture
@@ -37,7 +38,10 @@ The code is laid out as follows.
 | Path | Contents |
 |---|---|
 | `convex/` | Schema, functions, and the domain services in `convex/model/` |
+| `convex/photos.ts`, `convex/model/photos/` | Who may store a picture, which listing shows it and when its files are deleted |
+| `workers/photos/` | The Cloudflare Worker that takes, serves and deletes the picture files |
 | `shared/` | Limits and types used by Convex and the interface |
+| `shared/signer/`, `shared/photo-messages/` | The HMAC signature, and the text Convex and the Worker sign for a picture |
 | `src/app/` | The routes and the style guide |
 | `src/components/shell/` | The frame around every signed-in page |
 | `src/components/ui/` | The components the sections share |
@@ -49,6 +53,8 @@ The code is laid out as follows.
 | `e2e/` | The Playwright test of one loan from listing to return |
 | `art/` | Blender sources of the tool renders |
 | `brand/instrument/` | The logo: its recipe, the finished files in `package/`, and the directions that were not chosen |
+
+A picture does not pass through Convex. Convex signs a ticket, the browser sends two files with it to the Worker, and the Worker removes the camera's data, stores them in R2 and answers with a receipt. A listing takes a picture only with a receipt that Convex can verify.
 
 Sections 2, 3 and 8 of the design hold the diagrams, the decision table and the automation contracts.
 
@@ -78,7 +84,7 @@ The proxy (`src/proxy.ts`) asks a visitor who is not signed in to sign in before
 
 ## Local setup
 
-You need Node.js 22.21.1, pnpm 11.1.2, and Docker with Compose. Clerk is the only cloud service. Everything else runs on your machine, and no tunnel is needed.
+You need Node.js 22.21.1, pnpm 11.1.2, and Docker with Compose. Clerk is the only cloud service the app needs. Everything else runs on your machine, and no tunnel is needed. Pictures of tools are optional and [use Cloudflare](#turn-on-pictures-of-tools).
 
 Run the commands from the root of the repository.
 
@@ -151,6 +157,44 @@ pnpm dev
 | http://localhost:8025 | Mailpit, with every email the workflows send |
 | http://localhost:5678 | n8n editor |
 | http://localhost:6791 | Convex dashboard, which asks for the admin key |
+
+### Turn on pictures of tools
+
+This step is optional. Without it the listing form has no picture field, and everything else works.
+
+The pictures need a Cloudflare account. The Worker in `workers/photos/` answers on `/photos/*` of the site's host, so that host has to be on a zone of the account and proxied by Cloudflare. Sign Wrangler in and create the bucket.
+
+```bash
+pnpm dlx wrangler@4 login
+pnpm dlx wrangler@4 r2 bucket create lendloop-tool-photos
+```
+
+Make the secret that Convex and the Worker share, and put it in `.env` as `PHOTOS_SECRET`.
+
+```bash
+openssl rand -hex 32
+```
+
+Deploy the Worker with your host in the route. The Worker's configuration requires `PHOTOS_SECRET`, so a first deploy has to bring the secret along. These commands pass that one line of `.env` through a temporary file outside the repository.
+
+```bash
+secrets="$(mktemp)"
+grep '^PHOTOS_SECRET=' .env > "$secrets"
+(cd workers/photos && pnpm dlx wrangler@4 deploy --route "<your host>/photos/*" --secrets-file "$secrets")
+rm "$secrets"
+```
+
+Put `PHOTOS_URL=https://<your host>/photos` in `.env`, without a closing slash. Then copy both settings to Convex, and start Next.js again.
+
+```bash
+node scripts/setup/index.ts convex
+```
+
+Without a domain, set `workers_dev` to `true` in `workers/photos/wrangler.jsonc`, deploy without `--route`, and use `https://lendloop-photos.<subdomain>.workers.dev/photos` as `PHOTOS_URL`. The address always ends in `/photos`, because the Worker answers under that path only.
+
+To change the secret later, put the new value in `.env`, run `pnpm dlx wrangler@4 secret put PHOTOS_SECRET` in `workers/photos/` and give it the same value, then run the setup script again. Uploads and deletes are refused while the two values differ, and Convex tries the deletes again.
+
+To turn pictures off, blank `PHOTOS_URL` and `PHOTOS_SECRET` in `.env`, run `node scripts/setup/index.ts convex` and start Next.js again. A blank value removes the setting from the deployment. The pictures already stored stay in the bucket, the Worker still serves them to anyone who has an address, and Convex deletes none of them until the service is on again.
 
 ### Make yourself an admin
 
@@ -235,6 +279,8 @@ The second command runs the `n8n-init` container again, which imports and publis
 | `NOTIFICATION_FROM_EMAIL` | n8n | Sender of every email |
 | `OPS_ALERT_EMAIL` | n8n | Who is emailed when a workflow fails |
 | `N8N_ENCRYPTION_KEY_FILE` | n8n | Where the key that encrypts n8n's credentials is mounted |
+| `PHOTOS_URL` | Next.js and Convex | Address of the photos service, ending in `/photos`. Next.js adds it to the content policy. Blank turns pictures off. |
+| `PHOTOS_SECRET` | Convex, and the Worker as a secret | Signs upload tickets, receipts and deletes. It and `PHOTOS_URL` both have a value or are both blank. |
 | `GENERIC_TIMEZONE` | n8n | Time zone of the reminder schedule. It must equal `COMMUNITY.TIME_ZONE` in `shared/constants.ts`. |
 | `CONVEX_SELF_HOSTED_URL` | Convex CLI | The local backend to deploy to |
 | `CONVEX_SELF_HOSTED_ADMIN_KEY` | Convex CLI | Admin key of that backend |
@@ -249,7 +295,7 @@ The second command runs the `n8n-init` container again, which imports and publis
 - Roles are stored in Convex and read in the same transaction as the change they guard, so a role change applies to the next call.
 - Convex takes the acting user from the verified token and never from an argument.
 - Someone who is not part of a loan gets `NOT_FOUND` when they try to change it, whether or not the loan exists.
-- Creating listings and requesting loans are rate limited for each person.
+- Creating listings, requesting loans and uploading pictures are rate limited for each person.
 
 ### Automation
 
@@ -258,15 +304,22 @@ The second command runs the `n8n-init` container again, which imports and publis
 - The secret scan fails if a workflow file contains a secret or the details of an n8n account.
 - Compose publishes every port on 127.0.0.1 only. In a hosted setup only the n8n `/webhook/*` path should be public.
 
+### Pictures
+
+- The Worker stores or deletes a file only for a request that Convex signed. The signature names one picture and one method, and it is refused more than 300 seconds after it was made.
+- The Worker reads the bytes of each file to decide what it is, takes JPEG and still WebP within fixed limits, and never writes over a stored file.
+- Reading a picture needs no sign-in. Its address holds a random key.
+
 ### Personal data
 
-LendLoop stores a first name, a last initial, an email address and the Clerk user identifier. It collects no phone number, address or photo.
+LendLoop stores a first name, a last initial, an email address, the Clerk user identifier and the pictures that lenders add to their listings. It collects no phone number or home address.
 
 | Data | Anyone | Signed-in neighbor | Other party of an approved loan | Admin |
 |---|---|---|---|---|
 | Tool name, category, on loan or not | yes | yes | yes | yes |
 | Condition and description | no | yes | yes | yes |
 | Booked dates, and the day a tool on loan is due back | no | yes | yes | yes |
+| The picture's address | no | yes | yes | yes |
 | Lender's first name, last initial and badge | no | yes | yes | yes |
 | Email | no | no | yes | yes |
 
@@ -277,6 +330,9 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 - The `notifications` table stores no message text and no address.
 - n8n keeps no data from successful runs and deletes failed runs after 14 days. Email addresses are removed from error text before it reaches Convex.
 - Convex logs a function name, a user id and a result code, and never an email.
+- A picture is kept as two files, one up to 1200 pixels on its longest edge and a square one up to 256, without the camera's data such as the place, the time and the device. What the picture itself shows is kept as it is.
+- Anyone who has a file's address can open it. LendLoop gives addresses to signed-in neighbors only, and a browser may keep a file it has loaded for a day.
+- The files are deleted when the lender replaces or removes the picture, or when the listing is removed. A delete that fails is tried again. A picture that was uploaded and never used on a listing is deleted after about an hour.
 
 ## Tests and CI
 
@@ -312,5 +368,6 @@ The setup above was followed once from step 1 to step 6, with empty volumes, in 
 - The containers were run with Colima on an Apple silicon Mac, and on Ubuntu in the end-to-end workflow. Docker Desktop was not tried.
 - Email was sent to Mailpit only, never through a real provider.
 - The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
+- The photos Worker was deployed on a route of a domain. A `workers.dev` address was not tried.
 - The pages were opened in Chromium only. Safari and Firefox, a screen reader and a real phone were not tried.
 - Signing in was tried with an email address and a password, and with an email code in the end-to-end workflow. A password reset, a second factor and sign-in through Google were not.

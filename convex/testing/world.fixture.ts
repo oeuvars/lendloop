@@ -2,7 +2,13 @@ import { register as registerRateLimiter } from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { expect, vi, type Mock } from "vitest";
 import { COMMUNITY } from "../../shared/constants";
-import type { ErrorCode, LoanStatus, NotificationKind, Role } from "../../shared/types";
+import type {
+	ErrorCode,
+	LoanStatus,
+	NotificationKind,
+	Role,
+	StoredPhoto,
+} from "../../shared/types";
 import { api } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { DURATION } from "../constants";
@@ -51,6 +57,8 @@ export class World {
 		vi.setSystemTime(new Date(now));
 		for (const [name, value] of Object.entries(TEST_WORLD.ENV)) vi.stubEnv(name, value);
 		vi.stubEnv("N8N_TO_CONVEX_SECRET_PREVIOUS", undefined);
+		// Pictures are off unless a test turns them on.
+		for (const name of Object.keys(TEST_WORLD.PHOTOS)) vi.stubEnv(name, undefined);
 		const fetch = vi.fn<typeof globalThis.fetch>(
 			async () => new Response(null, { status: 202 }),
 		);
@@ -59,6 +67,33 @@ export class World {
 		const t = convexTest(schema, import.meta.glob("../**/*.*s"));
 		registerRateLimiter(t, "rateLimiter");
 		return new World({ t, fetch });
+	}
+
+	/** Gives the deployment the two settings of the photos service. */
+	servePhotos(): void {
+		for (const [name, value] of Object.entries(TEST_WORLD.PHOTOS)) vi.stubEnv(name, value);
+	}
+
+	/**
+	 * Reserves as this member and answers as the photos service would once both files are
+	 * stored. Needs `servePhotos`.
+	 */
+	async storePhoto(
+		member: Member,
+		{ toolId, width = 800, height = 600 }: { toolId?: Id<"tools">; width?: number; height?: number } = {},
+	): Promise<StoredPhoto> {
+		const { address } = await member.client.mutation(api.photos.reserve, { toolId });
+		const key = address.slice(address.lastIndexOf("/") + 1);
+		const receipt = await this.sign({
+			message: `stored.${key}.${width}x${height}`,
+			secret: TEST_WORLD.PHOTOS.PHOTOS_SECRET,
+		});
+		return { key, width, height, receipt };
+	}
+
+	/** Oldest first. */
+	async photos(): Promise<Doc<"photos">[]> {
+		return await this.t.run(async (ctx) => ctx.db.query("photos").collect());
 	}
 
 	/** The community date this many days from today. */

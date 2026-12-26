@@ -4,7 +4,7 @@ import type { IncomingLoan, Listing, ToolCategory, ToolCondition } from "../../.
 import { ListingDrafts } from "./listing-drafts";
 import { ListingQueues } from "./listing-queues";
 import { ListingStandings } from "./listing-standings";
-import type { ListingDraft, ListingFields } from "./types";
+import type { KeptDraft, ListingDraft, ListingFields } from "./types";
 
 /** Rules for showing and listing tools. */
 export class Tools {
@@ -38,12 +38,31 @@ export class Tools {
 	}
 
 	/** What the form of a listing shows before anything is typed. */
-	draftOf(listing: ListingFields) {
+	draftOf(listing: ListingFields & Pick<Listing, "photo">) {
 		return this.drafts.of(listing);
 	}
 
-	isSameDraft(first: ListingDraft, second: ListingDraft) {
-		return this.drafts.isSame(first, second);
+	/** What the form shows: the kept draft over what is saved. */
+	shownDraft(kept: KeptDraft | undefined, saved: ListingDraft) {
+		return this.drafts.shown(kept, saved);
+	}
+
+	/** The draft to keep after a change, or undefined once it holds what is saved. */
+	changedDraft(
+		kept: KeptDraft | undefined,
+		edit: { changes: Partial<KeptDraft>; saved: ListingDraft; isSending: boolean },
+	) {
+		return this.drafts.changed(kept, edit);
+	}
+
+	/** The draft to keep after `sent` was saved. */
+	draftAfterSending(kept: KeptDraft | undefined, sent: ListingDraft) {
+		return this.drafts.afterSending(kept, sent);
+	}
+
+	/** What a save does with the picture. */
+	pictureChange(draft: ListingDraft, saved: ListingDraft) {
+		return this.drafts.pictureChange(draft, saved);
 	}
 
 	checkDraft(draft: ListingDraft) {

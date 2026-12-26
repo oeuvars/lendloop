@@ -88,6 +88,7 @@ function makeLoan(id: string, changes: Omit<Partial<Loan>, "tool"> & { tool?: st
 			category: "hand-tools",
 			condition: "good",
 			isListed: true,
+			photo: null,
 		},
 		startDate: "2027-01-10",
 		endDate: "2027-01-12",

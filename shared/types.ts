@@ -1,5 +1,5 @@
 import type { Id } from "../convex/_generated/dataModel";
-import type { ERROR, LOAN, NOTIFICATION, TOOL, USER } from "./constants";
+import type { ERROR, LOAN, NOTIFICATION, PHOTO, TOOL, USER } from "./constants";
 
 export type ToolCategory = (typeof TOOL.CATEGORIES)[number];
 export type ToolCondition = (typeof TOOL.CONDITIONS)[number];
@@ -9,6 +9,7 @@ export type NotificationKind = (typeof NOTIFICATION.KINDS)[number];
 export type NotificationStatus = (typeof NOTIFICATION.STATUSES)[number];
 export type Role = (typeof USER.ROLES)[number];
 export type ErrorCode = (typeof ERROR.CODES)[number];
+export type PhotoType = (typeof PHOTO.ACCEPTED_TYPES)[number];
 
 /** The side of a loan a person is on. */
 export type LoanParty = "lender" | "borrower";
@@ -23,6 +24,32 @@ export interface DateRange {
 export type ErrorData = {
 	code: ErrorCode;
 };
+
+/** The picture a lender uploaded of a tool. */
+export interface ToolPhoto {
+	/** Address of the whole picture. */
+	large: string;
+	/** Address of the square one, for discs and lists. */
+	small: string;
+	/** Size of the whole picture (in pixels). */
+	width: number;
+	height: number;
+}
+
+/** Leave to store one picture. The browser sends `headers` with the upload and reads nothing out of them. */
+export interface PhotoTicket {
+	/** Where the upload goes, with `PUT`. */
+	address: string;
+	headers: Record<string, string>;
+}
+
+/** What the photos service answers once a picture is stored. It proves to Convex that the files exist and how large they are. */
+export interface StoredPhoto {
+	key: string;
+	width: number;
+	height: number;
+	receipt: string;
+}
 
 /** A tool as an anonymous visitor sees it. */
 export interface PublicTool {
@@ -61,6 +88,7 @@ export interface ToolSummary {
 	dueDate: string | null;
 	isOwn: boolean;
 	lender: Lender;
+	photo: ToolPhoto | null;
 }
 
 export interface ToolDetail extends ToolSummary {
@@ -79,6 +107,7 @@ export interface Listing {
 	canRemove: boolean;
 	removedBy: ListingRemover | null;
 	removedAt: number | null;
+	photo: ToolPhoto | null;
 }
 
 /** One notification shown in the history of a loan. */
@@ -100,6 +129,7 @@ export interface Loan {
 		condition: ToolCondition;
 		/** False once the listing is removed. Its page then opens only for its owner and admins. */
 		isListed: boolean;
+		photo: ToolPhoto | null;
 	};
 	startDate: string;
 	endDate: string;

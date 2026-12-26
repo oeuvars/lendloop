@@ -28,5 +28,12 @@ export function OpenedListing() {
 	if (!listing) return <ListingNotFound openedId={openedId} />;
 
 	// Keyed, so that errors and an open dialog do not carry over to another listing.
-	return <ListingDetail key={listing.toolId} listing={listing} loans={data.loans} />;
+	return (
+		<ListingDetail
+			key={listing.toolId}
+			listing={listing}
+			loans={data.loans}
+			canAddPicture={data.canAddPicture}
+		/>
+	);
 }

@@ -5,7 +5,9 @@ import type {
 	LenderAccount,
 	Listing,
 	ListingRemover,
+	PhotoTicket,
 	PublicTool,
+	StoredPhoto,
 	ToolCategory,
 	ToolDetail,
 	ToolSummary,
@@ -16,6 +18,7 @@ import { refuse } from "../../lib/errors";
 import { limiter } from "../../lib/limiter";
 import type { AuditLog } from "../audit";
 import type { Loans } from "../loans";
+import type { Photos } from "../photos";
 import type { Actor, ToolOccupancy } from "../types";
 import type { Users } from "../users";
 
@@ -28,6 +31,7 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 	private readonly actor: Actor;
 	private readonly users: Users<Ctx>;
 	private readonly loans: Loans<Ctx>;
+	private readonly photos: Photos<Ctx>;
 	private readonly audit: AuditLog<Ctx>;
 
 	constructor({
@@ -35,18 +39,21 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		actor,
 		users,
 		loans,
+		photos,
 		audit,
 	}: {
 		ctx: Ctx;
 		actor?: Actor;
 		users: Users<Ctx>;
 		loans: Loans<Ctx>;
+		photos: Photos<Ctx>;
 		audit: AuditLog<Ctx>;
 	}) {
 		this.ctx = ctx;
 		this.actor = actor;
 		this.users = users;
 		this.loans = loans;
+		this.photos = photos;
 		this.audit = audit;
 	}
 
@@ -181,6 +188,7 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 					canRemove: tool.isListed && !hasApprovedLoan,
 					removedBy: tool.removedBy ?? null,
 					removedAt: tool.removedAt ?? null,
+					photo: this.photos.view(tool.photo),
 				};
 			}),
 		);
@@ -213,32 +221,54 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		);
 	}
 
+	/**
+	 * Leave to upload a picture, for a listing of the caller's or for a new one. Whoever may
+	 * edit a listing may reserve for it.
+	 */
+	async reservePhoto(this: Tools<MutationCtx>, toolId?: Id<"tools">): Promise<PhotoTicket> {
+		if (toolId) await this.editable(toolId);
+		return await this.photos.reserve({ toolId });
+	}
+
 	async create(
 		this: Tools<MutationCtx>,
-		draft: ListingDraft,
+		{ photo, ...draft }: ListingDraft & { photo?: StoredPhoto },
 	): Promise<{ toolId: Id<"tools"> }> {
 		const ownerId = this.signedIn._id;
 		const listing = this.validated(draft);
 		await limiter.consume(this.ctx, { action: "CREATE_LISTING", by: ownerId });
 		const toolId = await this.ctx.db.insert("tools", { ...listing, ownerId, isListed: true });
+		// A refused picture takes the new row back with it.
+		if (photo) {
+			await this.ctx.db.patch(toolId, {
+				photo: await this.photos.take(photo, { toolId, isNewListing: true }),
+			});
+		}
 		return { toolId };
 	}
 
 	async edit(
 		this: Tools<MutationCtx>,
-		{ toolId, ...draft }: ListingDraft & { toolId: Id<"tools"> },
+		{ toolId, photo, ...draft }: ListingDraft & { toolId: Id<"tools">; photo?: StoredPhoto | null },
 	): Promise<null> {
-		await this.editable(toolId);
-		await this.ctx.db.patch(toolId, this.validated(draft));
+		const tool = await this.editable(toolId);
+		const listing = this.validated(draft);
+		await this.ctx.db.patch(toolId, {
+			...listing,
+			// Without the argument the field is left out of the patch, so the picture stays.
+			...(photo !== undefined && {
+				photo: await this.photos.replace(tool.photo, { next: photo, toolId }),
+			}),
+		});
 		return null;
 	}
 
 	/** The owner's removal, refused while the tool is booked or out. */
 	async remove(this: Tools<MutationCtx>, toolId: Id<"tools">): Promise<null> {
-		await this.editable(toolId);
+		const tool = await this.editable(toolId);
 		const { hasApprovedLoan } = await this.loans.occupancy(toolId);
 		if (hasApprovedLoan) refuse("INVALID_TRANSITION");
-		await this.unlist({ toolId, removedBy: "owner" });
+		await this.unlist({ tool, removedBy: "owner" });
 		return null;
 	}
 
@@ -246,7 +276,7 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 	async removeAsAdmin(this: Tools<MutationCtx>, toolId: Id<"tools">): Promise<null> {
 		const tool = await this.find(toolId);
 		if (!tool.isListed) refuse("INVALID_TRANSITION");
-		await this.unlist({ toolId, removedBy: "admin" });
+		await this.unlist({ tool, removedBy: "admin" });
 		await this.audit.record({
 			action: "listing.removed",
 			target: { type: "tools", id: toolId },
@@ -254,12 +284,19 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 		return null;
 	}
 
+	/** A removed listing keeps its row and loses its picture. */
 	private async unlist(
 		this: Tools<MutationCtx>,
-		{ toolId, removedBy }: { toolId: Id<"tools">; removedBy: ListingRemover },
+		{ tool, removedBy }: { tool: Doc<"tools">; removedBy: ListingRemover },
 	): Promise<void> {
-		await this.ctx.db.patch(toolId, { isListed: false, removedBy, removedAt: Date.now() });
-		await this.loans.declineOpenRequests(toolId);
+		await this.ctx.db.patch(tool._id, {
+			isListed: false,
+			removedBy,
+			removedAt: Date.now(),
+			photo: undefined,
+		});
+		await this.photos.discard(tool.photo);
+		await this.loans.declineOpenRequests(tool._id);
 	}
 
 	/** Every listing of one user, removed ones included, newest first. */
@@ -337,6 +374,7 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 			dueDate: occupancy.dueDate,
 			isOwn: tool.ownerId === this.signedIn._id,
 			lender: this.users.lender(lender),
+			photo: this.photos.view(tool.photo),
 		};
 	}
 

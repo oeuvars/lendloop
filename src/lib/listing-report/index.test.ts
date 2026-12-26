@@ -32,6 +32,7 @@ function loan({
 			category: "hand-tools",
 			condition: "fair",
 			isListed: true,
+			photo: null,
 		},
 		startDate,
 		endDate,

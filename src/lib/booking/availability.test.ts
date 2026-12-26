@@ -24,7 +24,7 @@ function loan({
 	of?: Id<"tools">;
 }) {
 	return {
-		tool: { toolId: of, name: "Kayak", category: "other" as const, condition: "good" as const, isListed: true },
+		tool: { toolId: of, name: "Kayak", category: "other" as const, condition: "good" as const, isListed: true, photo: null },
 		status,
 		startDate,
 		isOverdue,

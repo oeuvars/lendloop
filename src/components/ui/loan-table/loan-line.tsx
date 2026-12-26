@@ -61,7 +61,7 @@ export function LoanLine({
 	className,
 	...props
 }: Omit<ComponentProps<"div">, "children" | "role"> & {
-	tool: Pick<ToolSummary, "name" | "category">;
+	tool: Pick<ToolSummary, "name" | "category" | "photo">;
 	borrower: Neighbor & { email: string };
 	lender: Neighbor & { email: string };
 	/** The days, already written out. */

@@ -674,6 +674,7 @@ describe("loan lists", () => {
 			category: "power-tools",
 			condition: "good",
 			isListed: true,
+			photo: null,
 		};
 		expect(await tools()).toEqual([tool, { ...tool, timesLent: 0 }, tool]);
 

@@ -9,7 +9,7 @@ describe("LoanUpdates", () => {
 	function loan(id: string, changes: Partial<Loan> = {}): Loan {
 		return {
 			loanId: id as Id<"loans">,
-			tool: { toolId: "drill" as Id<"tools">, name: "Drill", category: "power-tools", condition: "good", isListed: true },
+			tool: { toolId: "drill" as Id<"tools">, name: "Drill", category: "power-tools", condition: "good", isListed: true, photo: null },
 			startDate: "2027-01-10",
 			endDate: "2027-01-14",
 			status: "requested",
@@ -56,7 +56,7 @@ describe("LoanUpdates", () => {
 			incoming("shares-last-day", { startDate: "2027-01-14", endDate: "2027-01-18" }),
 			incoming("ends-before", { startDate: "2027-01-07", endDate: "2027-01-09" }),
 			incoming("starts-after", { startDate: "2027-01-15", endDate: "2027-01-18" }),
-			incoming("other-tool", { tool: { toolId: "saw" as Id<"tools">, name: "Saw", category: "other", condition: "good", isListed: true } }),
+			incoming("other-tool", { tool: { toolId: "saw" as Id<"tools">, name: "Saw", category: "other", condition: "good", isListed: true, photo: null } }),
 			incoming("closed", { status: "cancelled" }),
 		];
 

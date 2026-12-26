@@ -33,7 +33,7 @@ export interface SampleStrip {
 
 /** An invented loan of the table. */
 export interface SampleTableLoan {
-	tool: Pick<ToolSummary, "name" | "category">;
+	tool: Pick<ToolSummary, "name" | "category" | "photo">;
 	borrower: Neighbor & { email: string };
 	lender: Neighbor & { email: string };
 	range: DateRange;

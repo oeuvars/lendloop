@@ -1,10 +1,10 @@
 import { PersonDisc } from "@/components/ui/person-disc";
 import { CategoryGlyph } from "@/components/ui/tool/category-glyph";
-import { EmptyDisc, ToolDisc } from "@/components/ui/tool/tool-disc";
+import { DraftDisc, ToolDisc } from "@/components/ui/tool/tool-disc";
 import { ToolPicture } from "@/components/ui/tool/tool-picture";
 import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
 import { TOOL } from "../../../shared/constants";
-import { SAMPLE_TOOLS, SECTIONS } from "./constants";
+import { SAMPLE_PHOTOS, SAMPLE_TOOLS, SECTIONS } from "./constants";
 import { Section, Specimen } from "./specimen";
 
 /** What stands for a tool and for a person. */
@@ -36,8 +36,12 @@ export function ToolsSection() {
 							</li>
 						))}
 						<li className={captionClasses}>
-							<EmptyDisc />
+							<DraftDisc />
 							Not listed yet
+						</li>
+						<li className={captionClasses}>
+							<DraftDisc photo={SAMPLE_PHOTOS.SQUARE} />
+							Not listed, photo chosen
 						</li>
 					</ul>
 				)}

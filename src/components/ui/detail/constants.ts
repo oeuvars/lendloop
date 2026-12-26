@@ -129,3 +129,78 @@ export const EMPTY_PICTURE = {
 	/** Its place beside a form. */
 	SPOT: { least: 428, width: 480, top: 176 } satisfies PictureSpot,
 } as const;
+
+/**
+ * Where a lender's photo stands in the opened pane (in pixels). Unlike a render it has a ground of its
+ * own, so it stands whole on the sheet and never runs past an edge.
+ */
+export const PHOTO_PLACES = {
+	/**
+	 * Behind the header of a pane from 40rem to under 69rem, which a laptop has. It is kept this small so
+	 * that the buttons that answer a request stay in view there.
+	 */
+	HEADER: {
+		/** From the top of the pane. */
+		TOP: 40,
+
+		/** From the right edge of the pane, on the line where the content ends. */
+		RIGHT: 40,
+
+		/** The widest it is drawn. */
+		WIDEST: 392,
+
+		/**
+		 * The highest it is drawn. A photo has hard edges and needs more air than a cutout, so its foot
+		 * ends at 282 at the lowest, which leaves the 24 under it that a phone has under its picture.
+		 */
+		TALLEST: 242,
+
+		/** The closest it comes to the left edge: the text column starts at 40, is 320 wide and keeps 32. */
+		LEAST_LEFT: 392,
+	},
+
+	/**
+	 * Behind the header of a pane of 69rem or more, which has room for a larger photo. The window is 1720
+	 * wide then, and a screen that has one is high enough to keep those buttons in view under it. `TOP`
+	 * and `RIGHT` of `HEADER` hold there too.
+	 */
+	ROOMY_HEADER: {
+		/** The widest it is drawn. From 69rem on, that stays clear of the text. */
+		WIDEST: 480,
+
+		/** The highest it is drawn. */
+		TALLEST: 320,
+
+		/** The header ends at least this far under the photo, so that what follows keeps off it. */
+		SPACE_UNDER: 24,
+
+		/** The least height of the header, which `min-h-66.5` gives a smaller pane. */
+		LEAST_HEIGHT: 266,
+	},
+
+	/** Under the text of a narrow pane, where it is as wide as the text at most. */
+	NARROW_HEADER: {
+		/** The highest it is drawn. */
+		TALLEST: 320,
+	},
+
+	/** Beside the form of a wide pane, its top level with the first label of the form. */
+	BESIDE_FORM: {
+		/** From the left edge of the content: the 340 of the form's column and 48 after it. */
+		LEAST_LEFT: 388,
+
+		/** The widest it is drawn. */
+		WIDEST: 560,
+
+		/** The highest it is drawn. */
+		TALLEST: 560,
+	},
+} as const;
+
+/**
+ * Words for the photo of an opened tool.
+ */
+export const PHOTO_TEXT = {
+	/** Read in place of the picture, where `{name}` stands for the name of the tool. */
+	ALTERNATIVE: "Picture of {name}",
+} as const;

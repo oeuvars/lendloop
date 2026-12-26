@@ -1,3 +1,4 @@
+import { SIGNATURE } from "../shared/constants";
 import type { LoanParty, LoanStatus, NotificationKind } from "../shared/types";
 
 /**
@@ -42,23 +43,6 @@ export const DISPATCH_POLICY = {
 
 	/** Longest stored error text, in characters. */
 	ERROR_MAX_LENGTH: 500,
-} as const;
-
-/**
- * The HMAC scheme shared with n8n.
- */
-export const SIGNATURE = {
-	/** Prefix that names the scheme in the signature header. */
-	VERSION: "v1",
-
-	/** Header that carries the signature. */
-	HEADER: "X-LendLoop-Signature",
-
-	/** Header that carries the signing time in Unix seconds. */
-	TIMESTAMP_HEADER: "X-LendLoop-Timestamp",
-
-	/** Largest accepted distance between a signing time and this clock (in milliseconds). */
-	TOLERANCE_MS: 300_000,
 } as const;
 
 /**
@@ -159,6 +143,40 @@ export const RESULT_REPORT = {
 } as const;
 
 /**
+ * Closed sets that describe a stored picture.
+ */
+export const PHOTO_ROW = {
+	/** A ticket was given out, a listing shows the picture, or its files are to be deleted. */
+	STATUSES: ["reserved", "attached", "discarded"],
+} as const;
+
+/**
+ * How long a picture is waited for, and how its files are deleted.
+ */
+export const PHOTO_POLICY = {
+	/** A reservation no listing has taken lapses after this long (in milliseconds). */
+	RESERVATION_MS: 60 * 60_000,
+
+	/**
+	 * Allowed for the clocks of Convex and the photos service to differ once a ticket has
+	 * ended (in milliseconds). A delete made later than this is the last one.
+	 */
+	CLOCK_MARGIN_MS: SIGNATURE.TOLERANCE_MS,
+
+	/** Wait after each failed delete (in milliseconds). The last one repeats for ever. */
+	DELETE_BACKOFF_MS: [5 * 60_000, 15 * 60_000, 60 * 60_000],
+
+	/** Longest wait for the photos service to answer a delete (in milliseconds). */
+	REQUEST_TIMEOUT_MS: 10_000,
+
+	/** How often due rows are swept (in minutes). */
+	SWEEP_INTERVAL_MINUTES: 5,
+
+	/** Most rows one sweep handles. */
+	SWEEP_BATCH_SIZE: 100,
+} as const;
+
+/**
  * Per-user rate limits on writes that create rows.
  */
 export const RATE_LIMITS = {
@@ -167,6 +185,9 @@ export const RATE_LIMITS = {
 
 	/** New borrow requests. */
 	REQUEST_LOAN: { kind: "token bucket", rate: 20, period: 60 * 60_000, capacity: 10 },
+
+	/** Tickets for a picture upload. Every try takes one, so there are more than for listings. */
+	RESERVE_PHOTO: { kind: "token bucket", rate: 30, period: 60 * 60_000, capacity: 10 },
 } as const;
 
 /**

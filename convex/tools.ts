@@ -5,6 +5,7 @@ import type { Id } from "./_generated/dataModel";
 import { userMutation, userQuery } from "./lib/functions";
 import { toolCategory, toolCondition } from "./lib/validators";
 import { LendLoop } from "./model";
+import { storedPhoto } from "./model/photos/validators";
 
 export const list = userQuery({
 	args: { paginationOpts: paginationOptsValidator, category: v.optional(toolCategory) },
@@ -30,6 +31,7 @@ export const create = userMutation({
 		category: toolCategory,
 		condition: toolCondition,
 		description: v.string(),
+		photo: v.optional(storedPhoto),
 	},
 	handler: async (ctx, args): Promise<{ toolId: Id<"tools"> }> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.create(args),
@@ -42,6 +44,9 @@ export const edit = userMutation({
 		category: toolCategory,
 		condition: toolCondition,
 		description: v.string(),
+		// A picture puts it there or in place of the old one, null takes it away, and without
+		// the argument it stays.
+		photo: v.optional(v.union(storedPhoto, v.null())),
 	},
 	handler: async (ctx, args): Promise<null> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.edit(args),

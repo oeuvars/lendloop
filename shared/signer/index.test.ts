@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Signer } from "./signer";
+import { Signer } from ".";
 
 const signer = new Signer();
 const message = `1799042400.POST./automation/notifications/claim.{"key":"event:1"}`;

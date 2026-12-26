@@ -32,7 +32,7 @@ export function ToolEntry({
 	availability,
 	...props
 }: Omit<ComponentProps<"li">, "children"> & {
-	tool: Pick<ToolSummary, "name" | "category">;
+	tool: Pick<ToolSummary, "name" | "category" | "photo">;
 	facts: string;
 	availability: string;
 }) {

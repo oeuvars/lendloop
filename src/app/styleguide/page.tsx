@@ -11,6 +11,7 @@ import { MenusSection } from "./menus-section";
 import { MessagesSection } from "./messages-section";
 import { OpenedSection } from "./opened-section";
 import { PaletteSection } from "./palette-section";
+import { PhotosSection } from "./photos-section";
 import { PicturesSection } from "./pictures-section";
 import { PublicSection } from "./public-section";
 import { SAMPLE_ROUTES } from "./sample/constants";
@@ -57,6 +58,7 @@ export default function StyleGuidePage() {
 				<DaysSection />
 				<OpenedSection />
 				<PicturesSection />
+				<PhotosSection />
 				<FormSection />
 				<MenusSection />
 				<TableSection />

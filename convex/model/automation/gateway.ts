@@ -1,11 +1,12 @@
 import type { Validator } from "convex/values";
 import { validate } from "convex-helpers/validators";
+import { SIGNATURE } from "../../../shared/constants";
+import { Signer } from "../../../shared/signer";
 import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
-import { DISPATCH_POLICY, SIGNATURE } from "../../constants";
+import { DISPATCH_POLICY } from "../../constants";
 import { logAutomation } from "../../lib/log";
-import { Signer } from "./signer";
 import type {
 	ClaimResponse,
 	DispatchOutcome,

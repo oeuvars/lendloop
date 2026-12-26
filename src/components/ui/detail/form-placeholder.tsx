@@ -53,6 +53,17 @@ export function FormPlaceholder() {
 						<Skeleton className="h-2.25 w-13.5" />
 					</div>
 				</div>
+				{/* The picture: its label, its square of 80px and the button beside it. */}
+				<div>
+					<div className="mb-1.5 flex h-5.25 items-center gap-3">
+						<Skeleton className="h-3 w-13" />
+						<Skeleton className="h-3 w-12.5" />
+					</div>
+					<div className="flex items-center gap-4">
+						<Skeleton className="size-20 rounded-none" />
+						<Skeleton className="h-8 w-38 rounded-full" />
+					</div>
+				</div>
 				<div className="mt-1 flex gap-2">
 					<Skeleton className="h-11 w-34.75 rounded-full" />
 					<Skeleton className="h-11 w-23.75 rounded-full" />

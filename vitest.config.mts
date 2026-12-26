@@ -11,6 +11,7 @@ export default defineConfig({
 			"convex/**/*.test.ts",
 			"shared/**/*.test.ts",
 			"src/**/*.test.ts",
+			"workers/**/*.test.ts",
 			// These name the node environment themselves, in their first line.
 			"scripts/**/*.test.ts",
 		],

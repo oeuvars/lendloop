@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SIGNATURE } from "../shared/constants";
+import { Signer } from "../shared/signer";
 import type { Id } from "./_generated/dataModel";
-import { AUTOMATION_ROUTES, DURATION, SIGNATURE } from "./constants";
-import { Signer } from "./model/automation/signer";
+import { AUTOMATION_ROUTES, DURATION } from "./constants";
 import { TEST_WORLD } from "./testing/constants";
 import { World } from "./testing/world.fixture";
 

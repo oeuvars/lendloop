@@ -207,6 +207,7 @@ describe("roles", () => {
 			"loans:decline",
 			"loans:markReturned",
 			"loans:request",
+			"photos:reserve",
 			"tools:create",
 			"tools:edit",
 			"tools:remove",
@@ -229,6 +230,8 @@ describe("roles", () => {
 		await owner.client.mutation(api.users.ensure, {});
 		const { toolId } = await owner.client.mutation(api.tools.create, listing);
 		await owner.client.mutation(api.tools.edit, { toolId, ...listing });
+		world.servePhotos();
+		await owner.client.mutation(api.photos.reserve, { toolId });
 		const first = await borrower.client.mutation(api.loans.request, { toolId, ...range });
 		await owner.client.mutation(api.loans.decline, { loanId: first.loanId });
 		const second = await borrower.client.mutation(api.loans.request, { toolId, ...range });
