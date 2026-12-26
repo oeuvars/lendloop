@@ -27,6 +27,11 @@ export class Tools {
 		return this.queues.of(listings);
 	}
 
+	/** The question that heads the dialog before a listing is removed. */
+	removalQuestionFor({ name }: Pick<Listing, "name">) {
+		return `Remove ${name}?`;
+	}
+
 	/** What the lender's loans say about one listing. */
 	standingOf(listing: Listing, context: { loans: IncomingLoan[]; dates: DateWriter }) {
 		return this.standings.of(listing, context);

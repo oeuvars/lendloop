@@ -20,3 +20,9 @@ describe("tools.conditionFrom", () => {
 		for (const value of ["", "New", "mint"]) expect(tools.conditionFrom(value)).toBeUndefined();
 	});
 });
+
+describe("tools.removalQuestionFor", () => {
+	it("asks about the listing by its name", () => {
+		expect(tools.removalQuestionFor({ name: "Tile cutter" })).toBe("Remove Tile cutter?");
+	});
+});

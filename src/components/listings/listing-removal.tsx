@@ -10,6 +10,7 @@ import { DetailNote } from "@/components/ui/detail/detail-note";
 import { DetailSection } from "@/components/ui/detail/detail-section";
 import { toast } from "@/components/ui/toast";
 import { errorMessages } from "@/lib/errors";
+import { tools } from "@/lib/tools";
 import { REMOVAL_DISPLAY } from "@/lib/tools/constants";
 import { api } from "../../../convex/_generated/api";
 import type { Listing } from "../../../shared/types";
@@ -29,7 +30,7 @@ export function ListingRemoval({ listing, blocker }: { listing: Listing; blocker
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const blockerRef = useRef<HTMLParagraphElement>(null);
 	const removedRef = useRef<HTMLElement>(null);
-	const { toolId, name, isListed, removedBy, removedAt } = listing;
+	const { toolId, isListed, removedBy, removedAt } = listing;
 
 	// The dialog holds the focus until it has closed, so the focus moves after that render.
 	useEffect(() => {
@@ -85,7 +86,7 @@ export function ListingRemoval({ listing, blocker }: { listing: Listing; blocker
 			<ConfirmDialog
 				isOpen={isConfirming}
 				onOpenChange={setIsConfirming}
-				title={`Remove ${name}?`}
+				title={tools.removalQuestionFor(listing)}
 				description={LISTING_REMOVAL.CONSEQUENCE}
 				confirmLabel={REMOVAL_DISPLAY.ACTION}
 				cancelLabel={REMOVAL_DISPLAY.KEEP}

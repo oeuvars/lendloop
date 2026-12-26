@@ -5,6 +5,7 @@ import type { DateWriter } from "@/lib/dates/writer";
 import { loanBook } from "@/lib/loans";
 import { neighborNames } from "@/lib/neighbors";
 import { toolFacts } from "@/lib/tool-facts";
+import { tools } from "@/lib/tools";
 import { REMOVAL_DISPLAY } from "@/lib/tools/constants";
 import type { AdminListing, AdminLoan, ToolSummary } from "../../../shared/types";
 import { LISTING_WORDS } from "./constants";
@@ -70,7 +71,7 @@ export class ListingReport {
 				: `${REMOVAL_DISPLAY.OUTCOME} ${stays}`,
 			action: REMOVAL_DISPLAY.ACTION,
 			wayOut: REMOVAL_DISPLAY.KEEP,
-			question: `Remove ${name}?`,
+			question: tools.removalQuestionFor({ name }),
 			warning: isLent ? `${warning} ${stays}` : warning,
 			confirmation: isAsked ? `${name} removed. ${who} ${gets} an email.` : `${name} removed.`,
 		};
