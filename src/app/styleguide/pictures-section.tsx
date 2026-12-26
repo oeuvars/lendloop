@@ -11,7 +11,7 @@ import { SAMPLE_TOOLS, SECTIONS } from "./constants";
 import { Section, Specimen } from "./specimen";
 import { SpecimenPane } from "./specimen-pane";
 
-/** The five pictured tools one under the other, each in a pane of its own. */
+/** Five pictured tools one under the other, each in a pane of its own. */
 function EveryPicture({
 	paneWidth,
 	children,
@@ -34,7 +34,7 @@ function EveryPicture({
 	);
 }
 
-/** Every tool picture in every place of the opened pane, to judge the pictures on one page. */
+/** The pictures of five tools in every place of the opened pane, to judge the places on one page. */
 export function PicturesSection() {
 	const behindHeader = (tool: (typeof SAMPLE_TOOLS.PICTURED)[number]) => (
 		<>

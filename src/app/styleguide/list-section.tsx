@@ -69,7 +69,7 @@ function Rows() {
 				<QueueItem
 					href="/incoming/mixer"
 					disc={<ToolDisc tool={mixer} />}
-					title="Stand mixer with a dough hook, two whisks, a splash guard and a spare bowl"
+					title="Hand mixer with a dough hook, two whisks, a splash guard and a spare bowl"
 					line="Meera Srinivasan-Raghunathan of the corner house"
 					status={dates.short(SAMPLE_RANGES.ACROSS_MONTHS)}
 				/>

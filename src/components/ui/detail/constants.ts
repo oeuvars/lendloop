@@ -79,8 +79,9 @@ export const PICTURE = {
  * A picture of another shape needs a change here and in the catalog of renders only.
  *
  * The numbers place the file, and a file keeps clear space around its tool: the drill 14 percent at its
- * left and top, the tape measure 5 percent at the sides and 10 above and below, the others 3 percent. So a
- * file can run well past an edge while its tool stays nearly whole.
+ * left and top, the stepladder 13 and the preserving pan 11 at both sides, the tape measure 5 at the sides
+ * and 10 above and below, the others 3 to 4. So a file can run well past an edge while its tool stays
+ * nearly whole.
  */
 export const PICTURE_PLACES = {
 	/** The cordless drill. */
@@ -93,7 +94,7 @@ export const PICTURE_PLACES = {
 	/** The orbital sander. */
 	sander: {
 		header: { least: 318, width: 438, top: 14, right: 0 },
-		narrowHeader: { least: 131, width: 255, top: 139, right: 3 },
+		narrowHeader: { least: 147, width: 240, top: 157, right: 3 },
 		besideForm: { least: 384, width: 560, top: 200 },
 	},
 
@@ -116,6 +117,76 @@ export const PICTURE_PLACES = {
 		header: { least: 321, width: 382, top: -38, right: -11 },
 		narrowHeader: { least: 143, width: 246, top: 84, right: 1 },
 		besideForm: { least: 384, width: 556, top: 134 },
+	},
+
+	/** The wheelbarrow. */
+	wheelbarrow: {
+		header: { least: 321, width: 489, top: 36, right: -3 },
+		narrowHeader: { least: 132, width: 255, top: 165, right: 3 },
+		besideForm: { least: 360, width: 404, top: 269 },
+	},
+
+	/** The trolley jack. */
+	"trolley-jack": {
+		header: { least: 321, width: 489, top: 2, right: -3 },
+		narrowHeader: { least: 132, width: 255, top: 148, right: 3 },
+		besideForm: { least: 360, width: 404, top: 255 },
+	},
+
+	/** The cool box. */
+	"cool-box": {
+		header: { least: 323, width: 420, top: 22, right: -1 },
+		narrowHeader: { least: 147, width: 240, top: 146, right: 3 },
+		besideForm: { least: 360, width: 404, top: 245 },
+	},
+
+	/** The preserving pan. */
+	"preserving-pan": {
+		header: { least: 290, width: 406, top: 4, right: -34 },
+		narrowHeader: { least: 135, width: 270, top: 105, right: -15 },
+		besideForm: { least: 328, width: 478, top: 202 },
+	},
+
+	/** The stepladder. */
+	stepladder: {
+		header: { least: 296, width: 302, top: 3, right: -28 },
+		narrowHeader: { least: 176, width: 228, top: 78, right: -14 },
+		besideForm: { least: 320, width: 490, top: 135 },
+	},
+
+	/** The extension ladder. */
+	"extension-ladder": {
+		header: { least: 322, width: 459, top: -3, right: -2 },
+		narrowHeader: { least: 132, width: 255, top: 134, right: 3 },
+		besideForm: { least: 360, width: 404, top: 244 },
+	},
+
+	/** The roof ladder. */
+	"roof-ladder": {
+		header: { least: 346, width: 476, top: 0, right: -2 },
+		narrowHeader: { least: 132, width: 255, top: 142, right: 3 },
+		besideForm: { least: 360, width: 404, top: 250 },
+	},
+
+	/** The car ramps. */
+	"car-ramps": {
+		header: { least: 323, width: 435, top: 19, right: -1 },
+		narrowHeader: { least: 142, width: 245, top: 146, right: 3 },
+		besideForm: { least: 360, width: 404, top: 249 },
+	},
+
+	/** The two-person tent. */
+	tent: {
+		header: { least: 350, width: 476, top: 45, right: -3 },
+		narrowHeader: { least: 147, width: 240, top: 177, right: 3 },
+		besideForm: { least: 360, width: 404, top: 271 },
+	},
+
+	/** The watering can. */
+	"watering-can": {
+		header: { least: 321, width: 489, top: 8, right: -3 },
+		narrowHeader: { least: 142, width: 245, top: 159, right: 3 },
+		besideForm: { least: 360, width: 404, top: 259 },
 	},
 } as const satisfies Record<ToolRenderId, PicturePlaces>;
 

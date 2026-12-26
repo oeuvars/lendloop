@@ -10,12 +10,22 @@ describe("ToolRenders", () => {
 		["Socket set", "socket-set"],
 		["Tape measure", "tape-measure"],
 		["Work torch", "torch"],
+		["Wheelbarrow", "wheelbarrow"],
+		["Trolley jack", "trolley-jack"],
+		["Cool box", "cool-box"],
+		["Preserving pan", "preserving-pan"],
+		["Stepladder", "stepladder"],
+		["Extension ladder", "extension-ladder"],
+		["Roof ladder", "roof-ladder"],
+		["Car ramps", "car-ramps"],
+		["Two-person tent", "tent"],
+		["Watering can", "watering-can"],
 		["  cordless DRILL ", "drill"],
 	])("finds %j", (name, id) => {
 		expect(renders.find(name)?.id).toBe(id);
 	});
 
-	it.each(["", "Stepladder", "Cordless drills", "Cordless  drill", "constructor"])("has none for %j", (name) => {
+	it.each(["", "Leaf blower", "Cordless drills", "Cordless  drill", "constructor"])("has none for %j", (name) => {
 		expect(renders.find(name)).toBeNull();
 	});
 

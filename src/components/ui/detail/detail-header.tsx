@@ -59,7 +59,12 @@ export function DetailHeader({
 					<Specifications
 						items={specifications}
 						isStacked={hasStackedSpecifications}
-						className="mt-3 pane-wide:mt-4"
+						className={classNames(
+							"mt-3 pane-wide:mt-4",
+							// In a narrow pane they stand beside a picture. At this width and balanced, a line with
+							// a Trusted Lender breaks before those two words and stays clear of it.
+							hasStackedSpecifications && "pane-narrow:max-w-30 pane-narrow:text-balance",
+						)}
 					/>
 				)}
 			</div>

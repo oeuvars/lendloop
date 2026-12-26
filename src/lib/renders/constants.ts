@@ -23,6 +23,16 @@ export const TOOL_RENDERS = {
 		{ name: "Socket set", id: "socket-set", middleWidth: 1100, width: 2200, height: 916 },
 		{ name: "Tape measure", id: "tape-measure", middleWidth: 800, width: 1700, height: 1700 },
 		{ name: "Work torch", id: "torch", middleWidth: 800, width: 1600, height: 1440 },
+		{ name: "Wheelbarrow", id: "wheelbarrow", middleWidth: 800, width: 1600, height: 880 },
+		{ name: "Trolley jack", id: "trolley-jack", middleWidth: 800, width: 1600, height: 990 },
+		{ name: "Cool box", id: "cool-box", middleWidth: 800, width: 1600, height: 1066 },
+		{ name: "Preserving pan", id: "preserving-pan", middleWidth: 700, width: 1400, height: 1040 },
+		{ name: "Stepladder", id: "stepladder", middleWidth: 800, width: 1600, height: 1600 },
+		{ name: "Extension ladder", id: "extension-ladder", middleWidth: 800, width: 1600, height: 1076 },
+		{ name: "Roof ladder", id: "roof-ladder", middleWidth: 800, width: 1600, height: 1026 },
+		{ name: "Car ramps", id: "car-ramps", middleWidth: 800, width: 1600, height: 1040 },
+		{ name: "Two-person tent", id: "tent", middleWidth: 800, width: 1600, height: 860 },
+		{ name: "Watering can", id: "watering-can", middleWidth: 800, width: 1600, height: 960 },
 	] satisfies readonly {
 		name: string;
 		id: ToolRenderId;

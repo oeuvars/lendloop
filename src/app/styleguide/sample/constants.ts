@@ -125,7 +125,7 @@ export const SAMPLE_TOOLS = {
 	TORCH: { toolId: "torch", name: "Work torch", category: "other", condition: "good", timesLent: 2 },
 
 	/** Back again. It has no picture. */
-	LADDER: { toolId: "ladder", name: "Extension ladder", category: "other", condition: "fair", timesLent: 3 },
+	LADDER: { toolId: "ladder", name: "Combination ladder", category: "other", condition: "fair", timesLent: 3 },
 } as const satisfies Record<string, SampleTool>;
 
 /**

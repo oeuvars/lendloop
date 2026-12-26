@@ -241,7 +241,7 @@ export const CONDITION_DISPLAY = {
  * Tools the specimens are about.
  */
 export const SAMPLE_TOOLS = {
-	/** Every tool that has a picture. */
+	/** The first five tools of `TOOL_RENDERS.TOOLS`, each with a picture. */
 	PICTURED: [
 		{ name: "Cordless drill", category: "power-tools", photo: null },
 		{ name: "Orbital sander", category: "power-tools", photo: null },
@@ -250,11 +250,11 @@ export const SAMPLE_TOOLS = {
 		{ name: "Work torch", category: "other", photo: null },
 	] satisfies Pick<ToolSummary, "name" | "category" | "photo">[],
 
-	/** Three without one, which show the drawing of their category. */
+	/** Three without one, drawn by category. No render has these names, so keep listed tools out of here. */
 	DRAWN: [
-		{ name: "Extension ladder", category: "other", photo: null },
-		{ name: "Stand mixer", category: "kitchen", photo: null },
-		{ name: "Camp stove", category: "camping", photo: null },
+		{ name: "Combination ladder", category: "other", photo: null },
+		{ name: "Hand mixer", category: "kitchen", photo: null },
+		{ name: "Camp bed", category: "camping", photo: null },
 	] satisfies Pick<ToolSummary, "name" | "category" | "photo">[],
 } as const;
 
@@ -393,7 +393,7 @@ export const SAMPLE_TABLE = {
 			],
 		},
 		{
-			tool: { name: "Extension ladder", category: "other", photo: null },
+			tool: { name: "Combination ladder", category: "other", photo: null },
 			borrower: { firstName: "Daniel", lastInitial: "O", email: "daniel.o@example.com" },
 			lender: { firstName: "Asha", lastInitial: "K", email: "asha.k@example.com" },
 			range: { startDate: daysFromToday(6), endDate: daysFromToday(8) },
