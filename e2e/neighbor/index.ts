@@ -69,7 +69,7 @@ export class Neighbor {
 
 	/** Opens a link without a session, signs in on the page it leads to and ends on the loan. */
 	async signInFrom(link: string, { emailAddress, toolName }: { emailAddress: string; toolName: string }) {
-		// `clerk.signIn` does this by itself, and this page never goes through it.
+		// Gets the form past Clerk's bot protection. `clerk.signIn` does this by itself.
 		await setupClerkTestingToken({ page: this.page });
 		await this.page.goto(link);
 		// Checked before the form, so that a fault of the proxy does not look like one of the form.

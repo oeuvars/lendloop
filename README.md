@@ -271,7 +271,7 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 `.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
 
-`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack, then builds the app. A push to a branch whose name begins with `e2e/` starts it, and GitHub can start it by hand once the file is on the default branch. It needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. A failed test keeps its screenshots for seven days.
+`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack, then builds the app. A push to a branch whose name begins with `e2e/` starts it, and GitHub can start it by hand once the file is on the default branch. It needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users without a password and deletes them when it ends. It signs one of them in with an email code, so the instance has to offer that way to sign in. A failed test keeps its screenshots for seven days.
 
 | Command | What it does |
 |---|---|
@@ -302,4 +302,4 @@ The setup above was followed once from step 1 to step 6, with empty volumes, in 
 - Email was sent to Mailpit only, never through a real provider.
 - The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
 - The pages were opened in Chromium only. Safari and Firefox, a screen reader and a real phone were not tried.
-- Signing in was tried with an email address and a password. A password reset, a second factor and sign-in through Google were not.
+- Signing in was tried with an email address and a password, and with an email code in the end-to-end workflow. A password reset, a second factor and sign-in through Google were not.
