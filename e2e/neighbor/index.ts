@@ -1,4 +1,5 @@
-import { clerk } from "@clerk/testing/playwright";
+import { clerk, setupClerkTestingToken } from "@clerk/testing/playwright";
+import { createPageObjects } from "@clerk/testing/playwright/unstable";
 import { expect, type Page } from "@playwright/test";
 import { APP_ROUTES, PUBLIC_ROUTES } from "../../src/lib/routes/constants";
 import type { Tool } from "../types";
@@ -59,25 +60,29 @@ export class Neighbor {
 		await this.page.getByRole("button", { name: APP_NAMES.MARK_RETURNED_BUTTON }).click();
 	}
 
-	/**
-	 * Opens an address that leads to a loan and ends on the loan's page. `to` is the address of that page,
-	 * where it differs from the one opened, as after a sign-in.
-	 */
-	async follow(address: string, { to = address, toolName }: { to?: string; toolName: string }) {
-		await this.page.goto(address);
-		await expect(this.page).toHaveURL(to);
+	/** Opens a link to a loan with the session the page has, and ends on the loan. */
+	async follow(link: string, { toolName }: { toolName: string }) {
+		await this.page.goto(link);
+		await expect(this.page).toHaveURL(link);
 		await this.expectOpened(toolName);
 	}
 
-	/** Opens a link without a session. Returns the address of the sign-in page, which keeps the link. */
-	async followSignedOut(link: string) {
+	/** Opens a link without a session, signs in on the page it leads to and ends on the loan. */
+	async signInFrom(link: string, { emailAddress, toolName }: { emailAddress: string; toolName: string }) {
+		// `clerk.signIn` does this by itself, and this page never goes through it.
+		await setupClerkTestingToken({ page: this.page });
 		await this.page.goto(link);
+		// Checked before the form, so that a fault of the proxy does not look like one of the form.
 		await expect(this.page).toHaveURL(
 			({ pathname, searchParams }) =>
 				pathname === PUBLIC_ROUTES.SIGN_IN && searchParams.get(SIGN_IN_QUERY.RETURN_ADDRESS) === link,
 		);
-
-		return this.page.url();
+		const { signIn: form } = createPageObjects({ page: this.page });
+		await form.setIdentifier(emailAddress);
+		await form.continue();
+		await form.enterTestOtpCode();
+		await expect(this.page).toHaveURL(link);
+		await this.expectOpened(toolName);
 	}
 
 	/** An email address the app shows is a link with the address as its text. */

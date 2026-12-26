@@ -18,11 +18,11 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 	const mailbox = new Mailbox(request);
 	const lenderContext = await browser.newContext();
 	const borrowerContext = await browser.newContext();
-	const visitorContext = await browser.newContext();
+	const borrowerElsewhereContext = await browser.newContext();
 	const lender = new Neighbor(await lenderContext.newPage());
 	const borrower = new Neighbor(await borrowerContext.newPage());
-	// Never signs in.
-	const visitor = new Neighbor(await visitorContext.newPage());
+	// The borrower in a second browser, which has no session until a link asks for one.
+	const borrowerElsewhere = new Neighbor(await borrowerElsewhereContext.newPage());
 	const users = new Accounts({ suffix });
 	accounts = users;
 
@@ -71,10 +71,11 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 		await borrower.expectNotToSee(lenderAddress);
 	});
 
-	await test.step("a signed-out reader of a link is asked to sign in and keeps the way back", async () => {
-		const requestLink = await mailbox.linkIn(requestEmail);
-		const signInAddress = await visitor.followSignedOut(requestLink);
-		await lender.follow(signInAddress, { to: requestLink, toolName: tool.name });
+	await test.step("a signed-out reader signs in from the link and ends on the loan", async () => {
+		await borrowerElsewhere.signInFrom(await mailbox.linkIn(approvalEmail), {
+			emailAddress: borrowerAddress,
+			toolName: tool.name,
+		});
 	});
 
 	await test.step("no email arrived twice", async () => {
@@ -83,5 +84,5 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 
 	await lenderContext.close();
 	await borrowerContext.close();
-	await visitorContext.close();
+	await borrowerElsewhereContext.close();
 });
