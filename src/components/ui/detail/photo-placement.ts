@@ -35,12 +35,15 @@ export class PhotoPlacement {
 		};
 	}
 
-	/** Beside a form, where it hangs from the right edge of the content and shrinks with the pane. */
+	/** Beside a form. It stands in the middle of the room that the form leaves, and shrinks with the pane. */
 	besideForm(): PictureVariables {
 		const { LEAST_LEFT, WIDEST, TALLEST } = PHOTO_PLACES.BESIDE_FORM;
 		const width = this.widthWithin({ widest: WIDEST, tallest: TALLEST });
 
-		return { "--picture-width": `min(${width}px, 100% - ${LEAST_LEFT}px)` };
+		return {
+			"--picture-right": `calc((100% - ${LEAST_LEFT}px - var(--picture-width)) / 2)`,
+			"--picture-width": `min(${width}px, 100% - ${LEAST_LEFT}px)`,
+		};
 	}
 
 	private widthWithin({ widest, tallest }: { widest: number; tallest: number }) {

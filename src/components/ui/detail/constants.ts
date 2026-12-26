@@ -65,10 +65,25 @@ export const PICTURE = {
 	},
 
 	/**
-	 * Width of the opened pane in a 1440px window (in pixels). A picture beside a form has its full width
-	 * there, so how far it runs past the right edge and how fast it shrinks follow from it.
+	 * Width of the opened pane in a 1440px window (in pixels). A picture beside a form has the width of its
+	 * row there. A smaller pane draws it smaller by the room the form leaves, and a wider one draws it larger.
 	 */
 	FULL_SIZE_PANE: 824,
+
+	/** How a picture beside a form uses a pane wider than `FULL_SIZE_PANE`. */
+	WIDE_PANE: {
+		/** The share of the extra width that goes to the picture. The rest is space, half on each side of it. */
+		GROWTH: 0.35,
+
+		/** The widest it grows to (in pixels). A row that is wider keeps its own width. */
+		WIDEST: 720,
+	},
+
+	/** Where the form of a wide pane ends, from the left edge of the pane (in pixels). */
+	FORM_END: 380,
+
+	/** Padding of a wide pane (in pixels), inside which its header and its form start. */
+	WIDE_PANE_PADDING: 40,
 
 	/** Padding above the content of a narrow pane (in pixels), where a header starts. */
 	NARROW_PANE_TOP: 12,

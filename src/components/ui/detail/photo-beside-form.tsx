@@ -30,7 +30,7 @@ export function PhotoBesideForm({
 			loading="lazy"
 			style={new PhotoPlacement(photo).besideForm()}
 			className={classNames(
-				"pointer-events-none absolute top-full right-0 h-auto w-(--picture-width) max-w-none pane-narrow:hidden",
+				"pointer-events-none absolute top-full right-(--picture-right) h-auto w-(--picture-width) max-w-none pane-narrow:hidden",
 				className,
 			)}
 			{...props}

@@ -25,7 +25,7 @@ export interface PicturePlaces {
 	 * there as the picture shrinks. Null for a picture that stands in the flow under the text.
 	 */
 	narrowHeader: HeaderSpot | null;
-	/** Beside the form of a wide pane. */
+	/** Beside the form of a wide pane, measured from the corner of the header, which lies 40px inside the pane. */
 	besideForm: PictureSpot;
 }
 

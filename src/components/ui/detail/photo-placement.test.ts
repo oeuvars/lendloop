@@ -1,9 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { PHOTO_PLACES } from "./constants";
+import { PHOTO_PLACES, PICTURE } from "./constants";
 import { PhotoPlacement } from "./photo-placement";
 
 const inHeader = (width: number, height: number) => new PhotoPlacement({ width, height }).inHeader();
 const besideForm = (width: number, height: number) => new PhotoPlacement({ width, height }).besideForm();
+
+/** What the two strings beside a form come to in a pane of `paneWidth`, from the edges of its content. */
+function edgesAndWidth(width: number, height: number, paneWidth: number) {
+	const style = besideForm(width, height);
+	const contentWidth = paneWidth - 2 * PICTURE.WIDE_PANE_PADDING;
+	const numbersIn = (value: string, form: RegExp) => {
+		const numbers = form.exec(value)?.slice(1).map(Number);
+		if (!numbers || numbers.some(Number.isNaN)) throw new Error(`The test cannot read "${value}".`);
+
+		return numbers;
+	};
+	const [widest, widthLeast] = numbersIn(style["--picture-width"], /^min\((\S+)px, 100% - (\S+)px\)$/);
+	const [rightLeast] = numbersIn(
+		style["--picture-right"],
+		/^calc\(\(100% - (\S+)px - var\(--picture-width\)\) \/ 2\)$/,
+	);
+	const drawn = Math.min(widest, contentWidth - widthLeast);
+	const right = (contentWidth - rightLeast - drawn) / 2;
+
+	return { left: contentWidth - right - drawn, right, width: drawn };
+}
 
 describe("PhotoPlacement in a header", () => {
 	it("stands clear of the top and the right edge, and keeps off the text", () => {
@@ -66,6 +87,29 @@ describe("PhotoPlacement beside a form", () => {
 		[900, 1200, "min(420px, 100% - 388px)"],
 		[300, 200, "min(300px, 100% - 388px)"],
 	])("bounds a %i by %i photo", (width, height, drawn) => {
-		expect(besideForm(width, height)).toEqual({ "--picture-width": drawn });
+		expect(besideForm(width, height)).toEqual({
+			"--picture-right": "calc((100% - 388px - var(--picture-width)) / 2)",
+			"--picture-width": drawn,
+		});
+	});
+
+	it.each([664, 824])("fills the room the form leaves in a pane of %i", (paneWidth) => {
+		const { left, right } = edgesAndWidth(1200, 800, paneWidth);
+
+		expect(right).toBe(0);
+		expect(left).toBe(PHOTO_PLACES.BESIDE_FORM.LEAST_LEFT);
+	});
+
+	it.each([
+		[1200, 800, 560],
+		[900, 1200, 420],
+		[675, 1200, 315],
+	])("stands a %i by %i photo in the middle of the room of a wide pane", (width, height, drawn) => {
+		for (const paneWidth of [1466, 1944]) {
+			const photo = edgesAndWidth(width, height, paneWidth);
+
+			expect(photo.width).toBe(drawn);
+			expect(photo.left - PHOTO_PLACES.BESIDE_FORM.LEAST_LEFT).toBe(photo.right);
+		}
 	});
 });

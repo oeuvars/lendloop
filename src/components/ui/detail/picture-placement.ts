@@ -8,10 +8,12 @@ import type { HeaderSpot, PicturePlaces, PictureSpot, PictureVariables } from ".
  */
 export class PicturePlacement {
 	private readonly heightPerWidth: number;
+	private readonly fileWidth: number;
 
-	/** Takes the size of the largest file, or anything else that has the picture's shape. */
+	/** Takes the size of the largest file. Beside a form, a wide pane grows a picture to half that width at most. */
 	constructor({ width, height }: { width: number; height: number }) {
 		this.heightPerWidth = height / width;
+		this.fileWidth = width;
 	}
 
 	/**
@@ -31,19 +33,23 @@ export class PicturePlacement {
 	}
 
 	/**
-	 * Beside a form, where it shrinks with the room the form leaves. Its left edge is the one of the picture
-	 * at full width, so what runs past the pane shrinks with it.
+	 * Beside a form. A pane wider than `FULL_SIZE_PANE` draws it larger and puts it in the middle between the
+	 * form and the right edge of the pane. A narrower pane draws it smaller by the room the form leaves. Its
+	 * left edge never comes nearer to the form than `least`. `inset` is how far the corner that `spot` is
+	 * measured from lies inside the pane.
 	 */
-	besideForm(spot: PictureSpot): PictureVariables {
-		const room = PICTURE.FULL_SIZE_PANE - spot.least;
-		const right = room - spot.width;
-		const factor = Number((spot.width / room).toFixed(3));
-		const width = this.widthIn(spot, PICTURE.LOWEST.BESIDE_FORM);
+	besideForm(spot: PictureSpot, { inset = PICTURE.WIDE_PANE_PADDING }: { inset?: number } = {}): PictureVariables {
+		const { FULL_SIZE_PANE, FORM_END, LOWEST, WIDE_PANE } = PICTURE;
+		const factor = Number((spot.width / (FULL_SIZE_PANE - spot.least)).toFixed(3));
+		const width = this.widthIn(spot, LOWEST.BESIDE_FORM);
+		const grownSpot = { ...spot, width: Math.min(this.fileWidth / 2, WIDE_PANE.WIDEST) };
+		const widest = Math.max(width, this.widthIn(grownSpot, LOWEST.BESIDE_FORM));
+		const grown = `${width}px + max(0px, 100cqi - ${FULL_SIZE_PANE}px) * ${WIDE_PANE.GROWTH}`;
 
 		return {
-			"--picture-left": `max(${spot.least}px, 100cqi - ${width + right}px)`,
+			"--picture-left": `max(${spot.least}px, 50cqi + ${FORM_END / 2 - inset}px - var(--picture-width) / 2)`,
 			"--picture-top": `${spot.top}px`,
-			"--picture-width": `min(${width}px, (100cqi - ${spot.least}px) * ${factor})`,
+			"--picture-width": `min(${widest}px, ${grown}, (100cqi - ${spot.least}px) * ${factor})`,
 		};
 	}
 

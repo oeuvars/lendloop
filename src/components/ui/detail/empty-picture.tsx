@@ -15,7 +15,8 @@ export function EmptyPicture() {
 			viewBox={`0 0 ${size} ${size}`}
 			aria-hidden="true"
 			focusable="false"
-			style={placement.besideForm(EMPTY_PICTURE.SPOT)}
+			// The circle stands in the pane's own column, so its spot is measured from the pane itself.
+			style={placement.besideForm(EMPTY_PICTURE.SPOT, { inset: 0 })}
 			className="pointer-events-none absolute top-(--picture-top) left-(--picture-left) h-auto w-(--picture-width) text-ink-muted pane-narrow:hidden"
 		>
 			<circle
