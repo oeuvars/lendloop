@@ -3,8 +3,10 @@ import { MAILPIT } from "../constants";
 import type { Email } from "../types";
 
 type SearchResult = {
-	messages: { To: { Address: string }[] | null; Subject: string }[];
+	messages: { ID: string; To: { Address: string }[] | null; Subject: string }[];
 };
+
+type CaughtMessage = { Text: string };
 
 /** The messages Mailpit caught. */
 export class Mailbox {
@@ -33,7 +35,24 @@ export class Mailbox {
 		}
 	}
 
-	private async count({ recipient, subject }: Email) {
+	/** The address that the text part of the message links to. */
+	async linkIn(email: Email) {
+		const [found] = await this.find(email);
+		if (!found) throw new Error(`No message "${email.subject}" to ${email.recipient}.`);
+		const response = await this.request.get(`${MAILPIT.MESSAGE_URL}${found.ID}`);
+		await expect(response).toBeOK();
+		const { Text: text }: CaughtMessage = await response.json();
+		const link = text.match(MAILPIT.LINK_PATTERN)?.[0];
+		if (!link) throw new Error(`No link in "${email.subject}" to ${email.recipient}.`);
+
+		return link;
+	}
+
+	private async count(email: Email) {
+		return (await this.find(email)).length;
+	}
+
+	private async find({ recipient, subject }: Email) {
 		const response = await this.request.get(MAILPIT.SEARCH_URL, { params: { query: `to:${recipient}` } });
 		await expect(response).toBeOK();
 		const { messages }: SearchResult = await response.json();
@@ -41,6 +60,6 @@ export class Mailbox {
 		// The search matches substrings, so compare both fields exactly.
 		return messages.filter(
 			(message) => message.Subject === subject && message.To?.some(({ Address }) => Address === recipient),
-		).length;
+		);
 	}
 }

@@ -25,6 +25,12 @@ export const MAILPIT = {
 	/** Endpoint that searches the caught messages. */
 	SEARCH_URL: "http://localhost:8025/api/v1/search",
 
+	/** Endpoint that gives one caught message, once the message's id is added. */
+	MESSAGE_URL: "http://localhost:8025/api/v1/message/",
+
+	/** Finds the address in the text part of an email, which holds one. */
+	LINK_PATTERN: /https?:\/\/\S+/,
+
 	/** Longest wait for one email (in milliseconds). The first delivery retry comes after 30 seconds. */
 	DELIVERY_TIMEOUT_MS: 60_000,
 } as const;

@@ -18,8 +18,11 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 	const mailbox = new Mailbox(request);
 	const lenderContext = await browser.newContext();
 	const borrowerContext = await browser.newContext();
+	const visitorContext = await browser.newContext();
 	const lender = new Neighbor(await lenderContext.newPage());
 	const borrower = new Neighbor(await borrowerContext.newPage());
+	// Never signs in.
+	const visitor = new Neighbor(await visitorContext.newPage());
 	const users = new Accounts({ suffix });
 	accounts = users;
 
@@ -31,6 +34,8 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 
 		return { lenderAddress, borrowerAddress };
 	});
+	const requestEmail = { recipient: lenderAddress, subject: EMAIL_SUBJECT.REQUESTED(tool.name) };
+	const approvalEmail = { recipient: borrowerAddress, subject: EMAIL_SUBJECT.APPROVED(tool.name) };
 
 	await test.step("the lender lists a tool", async () => {
 		await lender.list(tool);
@@ -38,7 +43,7 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 
 	await test.step("the borrower requests it and the lender is emailed", async () => {
 		await borrower.request(tool.name);
-		await mailbox.expectOne({ recipient: lenderAddress, subject: EMAIL_SUBJECT.REQUESTED(tool.name) });
+		await mailbox.expectOne(requestEmail);
 	});
 
 	await test.step("the borrower cannot see the lender's address before approval", async () => {
@@ -51,7 +56,7 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 	});
 
 	await test.step("the borrower is emailed and sees the lender's address", async () => {
-		await mailbox.expectOne({ recipient: borrowerAddress, subject: EMAIL_SUBJECT.APPROVED(tool.name) });
+		await mailbox.expectOne(approvalEmail);
 		await borrower.expectToSee(lenderAddress);
 	});
 
@@ -60,10 +65,23 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 		await mailbox.expectOne({ recipient: borrowerAddress, subject: EMAIL_SUBJECT.RETURNED(tool.name) });
 	});
 
+	await test.step("the links still open the loan once it is over", async () => {
+		await lender.follow(await mailbox.linkIn(requestEmail), { toolName: tool.name });
+		await borrower.follow(await mailbox.linkIn(approvalEmail), { toolName: tool.name });
+		await borrower.expectNotToSee(lenderAddress);
+	});
+
+	await test.step("a signed-out reader of a link is asked to sign in and keeps the way back", async () => {
+		const requestLink = await mailbox.linkIn(requestEmail);
+		const signInAddress = await visitor.followSignedOut(requestLink);
+		await lender.follow(signInAddress, { to: requestLink, toolName: tool.name });
+	});
+
 	await test.step("no email arrived twice", async () => {
 		await mailbox.expectNoDuplicates();
 	});
 
 	await lenderContext.close();
 	await borrowerContext.close();
+	await visitorContext.close();
 });

@@ -41,3 +41,11 @@ export const APP_NAMES = {
 	/** Closes an approved loan on the incoming page. */
 	MARK_RETURNED_BUTTON: "Mark returned",
 } as const;
+
+/**
+ * Query parameters of the sign-in page's address.
+ */
+export const SIGN_IN_QUERY = {
+	/** Where Clerk sends the person once they are signed in. */
+	RETURN_ADDRESS: "redirect_url",
+} as const;

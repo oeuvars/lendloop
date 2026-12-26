@@ -2,9 +2,9 @@ import { clerk } from "@clerk/testing/playwright";
 import { expect, type Page } from "@playwright/test";
 import { APP_ROUTES, PUBLIC_ROUTES } from "../../src/lib/routes/constants";
 import type { Tool } from "../types";
-import { APP_NAMES } from "./constants";
+import { APP_NAMES, SIGN_IN_QUERY } from "./constants";
 
-/** One signed-in person driving one page. */
+/** One person driving one page, signed in or not. */
 export class Neighbor {
 	private readonly page: Page;
 
@@ -57,6 +57,27 @@ export class Neighbor {
 	/** Acts on the loan that `approve` left open. */
 	async markReturned() {
 		await this.page.getByRole("button", { name: APP_NAMES.MARK_RETURNED_BUTTON }).click();
+	}
+
+	/**
+	 * Opens an address that leads to a loan and ends on the loan's page. `to` is the address of that page,
+	 * where it differs from the one opened, as after a sign-in.
+	 */
+	async follow(address: string, { to = address, toolName }: { to?: string; toolName: string }) {
+		await this.page.goto(address);
+		await expect(this.page).toHaveURL(to);
+		await this.expectOpened(toolName);
+	}
+
+	/** Opens a link without a session. Returns the address of the sign-in page, which keeps the link. */
+	async followSignedOut(link: string) {
+		await this.page.goto(link);
+		await expect(this.page).toHaveURL(
+			({ pathname, searchParams }) =>
+				pathname === PUBLIC_ROUTES.SIGN_IN && searchParams.get(SIGN_IN_QUERY.RETURN_ADDRESS) === link,
+		);
+
+		return this.page.url();
 	}
 
 	/** An email address the app shows is a link with the address as its text. */
