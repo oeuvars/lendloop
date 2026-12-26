@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.8 |
+| Status | Accepted, version 1.9 |
 | Date | 2026-12-26 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -22,8 +22,9 @@ In scope for version 1:
 - Two roles, `user` and `admin`, enforced inside Convex functions.
 - Two n8n workflows (request notification, daily overdue reminders), signed in both directions, idempotent, with retries and an error workflow.
 - Automation activity shown on each loan (the brief's bonus item).
+- One picture of the tool on a listing, chosen by its lender and stored in Cloudflare R2. The picture is optional, and so is the service that stores it.
 
-Out of scope for version 1: payments, deposits, chat, ratings, photos, multiple neighborhoods, native apps, SMS.
+Out of scope for version 1: payments, deposits, chat, ratings, more than one picture per listing, multiple neighborhoods, native apps, SMS.
 
 Sizing assumption: one neighborhood, up to 1,000 users, 5,000 listings, and a few hundred open loans. Section 19 lists what changes beyond that.
 
@@ -40,12 +41,17 @@ flowchart LR
     A[Dispatch action]
     S[Cron sweep]
     H["HTTP actions /automation/*"]
+    E[Erase action]
   end
   subgraph n8n
     W1[request-notification]
     W2[overdue-reminders]
     W3[deliver-notification]
     W4[error-handler]
+  end
+  subgraph Cloudflare
+    P[Photos Worker]
+    R[(Private R2 bucket)]
   end
   M[SMTP]
 
@@ -64,6 +70,11 @@ flowchart LR
   W3 --> M
   W4 -- "signed failure report" --> H
   H --> D
+  B -- "PUT two files with a ticket, GET" --> P
+  F -- "photo row, then schedule" --> E
+  S --> E
+  E -- "signed DELETE" --> P
+  P --> R
 ```
 
 | Component | Owns | Does not own |
@@ -73,12 +84,14 @@ flowchart LR
 | Convex | All data, all business rules, all access control, the notification queue, idempotency | Sending messages to people |
 | n8n | Message templates, the send, the daily schedule, run-level error reporting | Business state of any kind |
 | SMTP | Email transport | Everything else |
+| Photos Worker and R2 | Checking, cleaning, storing, serving and deleting the picture files | Who may store a picture, which listing shows it, when it is deleted |
 
 Trust boundaries:
 
 - Every Convex public function is callable by anyone who knows the deployment URL. The browser is untrusted, so the UI hides controls for convenience and Convex decides.
 - The n8n webhook URL and the Convex `/automation/*` endpoints are public URLs. Possession of the URL grants nothing, because each request must carry a valid HMAC signature.
 - n8n is semi-trusted. It can read overdue loans and write notification results, and nothing else.
+- The photos Worker is a public URL. It stores or deletes a picture only for a request that Convex signed for that one key and method. Reading needs the picture's address, which holds a random key. Convex gives addresses to signed-in people only.
 
 ## 3. Decisions
 
@@ -100,6 +113,8 @@ Trust boundaries:
 | D14 | The reminder schedule is state-based: a loan is due a reminder when it is overdue and no reminder was sent in the last two days. | A missed daily run is caught by the next run with no backfill logic. | Reminders on fixed day numbers, which are lost when a run is missed. |
 | D15 | The first admin is promoted by an internal Convex function run from the CLI. No client-callable function grants a role. | There is no privilege-escalation endpoint to attack. | An allowlist of admin emails in an environment variable. |
 | D16 | When the outcome of a send is unknown, the message is not sent again. The row becomes `unconfirmed` and shows in admin health and on the loan. | A duplicate reminder is the failure the brief names. The app already shows every state an email announces, so an unsent email costs less than a repeated one. | Sending again after a timeout, which removes the rare unsent email and allows duplicates. |
+| D17 | Pictures go from the browser to a Cloudflare Worker in front of a private R2 bucket. Convex signs a ticket for each upload, and a listing takes a picture only with a receipt the Worker signed. | The files never pass through Convex. The Worker reads each file, drops the camera's data, keeps to fixed sizes and never writes over a file. Convex checks the receipt inside the mutation, so a listing cannot show a file that was not checked. | Presigned S3 addresses, which put R2 keys into Convex and store whatever is sent. Convex file storage, where every upload and every view of a picture goes through the backend. |
+| D18 | The mutation that takes a picture off a listing marks its files for deletion in the same transaction. The delete is sent at once and again until the Worker confirms it. | A crash between the change and the delete cannot leave a file that nobody knows of. | Deleting from the browser, or comparing the bucket with the database every night. |
 
 ## 4. Identity and access control
 
@@ -141,6 +156,7 @@ Rules that apply to every handler:
 | Create a listing | no | yes | yes |
 | Edit a listing | no | own | own |
 | Remove a listing | no | own | any |
+| Store a picture | no | for a new listing and on own tools | for a new listing and on own tools |
 | Request to borrow | no | tools they do not own | tools they do not own |
 | Approve or decline a request | no | on own tools | on own tools |
 | Cancel a request | no | own requests | own requests |
@@ -150,6 +166,8 @@ Rules that apply to every handler:
 | View automation health | no | no | yes |
 
 Admin powers are exactly the three in the brief plus the read-only automation health view. Admin removal of a listing and Trusted Lender changes are written to `auditLog`.
+
+An admin cannot change another person's picture. Removing the listing removes it.
 
 ## 5. Data model
 
@@ -178,6 +196,7 @@ Convex has no unique constraints. Uniqueness (`users.tokenIdentifier`, `notifica
 | `isListed` | boolean | False after removal. Index `by_listed_and_category` for a filtered list, and `by_listed` so the unfiltered list is newest first. Loan views carry it on the loan's tool, so an opened loan can drop its link to the tool once the listing is removed. |
 | `removedBy` | `"owner"` or `"admin"`, optional | |
 | `removedAt` | number, optional | |
+| `photo` | `{ key, width, height }`, optional | The lender's picture. `key` names its two files and its row in `photos`, and the size is that of the large file in pixels. Answers carry `{ large, small, width, height }` with the two addresses, or null without a picture or without the service. |
 
 ### `loans`
 
@@ -210,6 +229,20 @@ One row per message that should reach one person. This table is the outbox, the 
 | `sentAt` | number, optional | |
 
 The table stores no message body and no address.
+
+### `photos`
+
+Every file in the bucket has a row here, written before its upload can start. A row goes only after a confirmed delete that no ticket can undo.
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | string | A random UUID. Index `by_key`. |
+| `ownerId` | id of `users` | Who asked for the ticket. |
+| `toolId` | id of `tools`, optional | The tool the ticket is for. Empty for a new listing until it takes the picture. |
+| `status` | `"reserved"`, `"attached"` or `"discarded"` | |
+| `ticketEndsAt` | number | When the upload ticket ends. |
+| `dueAt` | number, optional | When the sweep has to act: an hour after the reservation, then the time of the next delete. Empty while attached. Index `by_dueAt`. |
+| `attempts` | number | Deletes sent, which set the wait before the next one. |
 
 ### Supporting tables
 
@@ -270,8 +303,19 @@ A tool has gone out on a loan when the loan is approved and its start date has c
 
 | Who | When allowed | Effect |
 |---|---|---|
-| Owner | No approved, unreturned loan exists on the tool | `isListed` becomes false. Open requests are declined with notifications. |
-| Admin | Always | Same effect. An approved loan stays open so the tool is still tracked until it is returned. An `auditLog` row is written. |
+| Owner | No approved, unreturned loan exists on the tool | `isListed` becomes false. Open requests are declined with notifications. The listing's picture is deleted. |
+| Admin | Always | Same effect. An approved loan stays open so the tool is still tracked until it is returned, and it shows the render or the drawing in place of the picture. An `auditLog` row is written. |
+
+### Pictures of tools
+
+| Event | Effect |
+|---|---|
+| A lender saves a listing with a new picture | `photos.reserve` writes a `reserved` row and signs a ticket for one `PUT`, good for 300 seconds. |
+| The listing takes the picture | The receipt is verified and the row becomes `attached`. It has to be `reserved`, by the same person and for the same tool, so a picture is used once. |
+| The picture is replaced or removed, or its listing is removed | The row becomes `discarded` in the same transaction and the delete is scheduled at once. |
+| No listing takes it within an hour | The sweep discards it. |
+| The Worker confirms a delete | The row goes if the ticket ended more than 300 seconds ago. Until then the ticket could store the files again, so the row stays and a second delete follows. |
+| A delete fails or has no answer after 10 seconds | The sweep, which runs every 5 minutes, sends it again after 5 minutes, 15 minutes, an hour and then every hour. |
 
 ## 7. Convex function surface
 
@@ -285,7 +329,9 @@ Names follow the call site: `api.loans.approve`, `api.tools.list`.
 | `tools.list` | query | user | Listed tools with availability and, while a tool is out on time, the day it is due back. Optional category. Paginated. |
 | `tools.detail` | query | user | One tool, the lender's first name and Trusted Lender badge, the day it is due back, and booked ranges. |
 | `tools.mine` | query | user | Caller's listings, including removed ones. |
-| `tools.create`, `tools.edit`, `tools.remove` | mutation | user | Owner only for edit and remove. |
+| `tools.create`, `tools.edit`, `tools.remove` | mutation | user | Owner only for edit and remove. The argument `photo` is the Worker's receipt and sets the picture. In `tools.edit` null takes the picture away, and leaving it out keeps it. |
+| `photos.isAvailable` | query | user | Whether the photos service is set up. The listing form has no picture field without it. |
+| `photos.reserve` | mutation | user | A ticket to store one picture, for a new listing or for one of the caller's listed tools. 30 an hour for each person, 10 at once. |
 | `loans.request` | mutation | user | Rules in section 6. |
 | `loans.approve`, `loans.decline`, `loans.markReturned` | mutation | user | Lender only. |
 | `loans.cancel` | mutation | user | Borrower only. |
@@ -300,6 +346,8 @@ Names follow the call site: `api.loans.approve`, `api.tools.list`.
 | `admin.automationHealth` | query | admin | Counts by notification status, recent failures, heartbeats. |
 
 Four functions run from the CLI and are not reachable from a client. `users.promote` grants the admin role, `seed.fill` fills an empty deployment with demo data, `seed.standIn` puts a Clerk test account in a demo neighbor's place, and `seed.standDown` ends that.
+
+The deletes of pictures run through four internal functions: `photos.erase`, `photos.beginErase`, `photos.settleErase` and `photos.sweep`.
 
 Errors are thrown as `ConvexError` with a code from a closed set: `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_INPUT`, `INVALID_TRANSITION`, `DATES_UNAVAILABLE`, `LIMIT_REACHED`. The client maps each code to a message.
 
@@ -421,10 +469,14 @@ Unsigned, badly signed, or stale requests get `401` with an empty body. n8n itse
 |---|---|---|---|---|
 | Convex to n8n | `CONVEX_TO_N8N_SECRET` | The raw request body | `sentAt` inside the body | `X-LendLoop-Signature: v1=<hex>` |
 | n8n to Convex | `N8N_TO_CONVEX_SECRET` | `<timestamp>.<METHOD>.<path and query>.<raw body>` | `X-LendLoop-Timestamp`, Unix time in whole seconds as decimal digits | `X-LendLoop-Timestamp`, `X-LendLoop-Signature: v1=<hex>` |
+| Convex to the photos Worker (uploads through the browser, and deletes) | `PHOTOS_SECRET` | `<timestamp>.<METHOD>.<path>` | `X-LendLoop-Timestamp` | `X-LendLoop-Timestamp`, `X-LendLoop-Signature: v1=<hex>` |
+| Photos Worker to Convex, carried by the browser | `PHOTOS_SECRET` | `stored.<key>.<width>x<height>` | None. A receipt is good once, because the row leaves `reserved`. | None. It is the field `receipt` of the answer. |
 
-A request with no body signs an empty body, so the signed string of the overdue fetch is `<timestamp>.GET./automation/loans/overdue.` with the trailing dot. The algorithm is HMAC-SHA256. Both receivers reject a time more than 300 seconds from their own clock. A replay inside that window changes nothing, because every write is idempotent by key.
+A request from n8n with no body signs an empty body, so the signed string of the overdue fetch is `<timestamp>.GET./automation/loans/overdue.` with the trailing dot. The algorithm is HMAC-SHA256. Every receiver rejects a time more than 300 seconds from its own clock. A replay inside that window changes nothing, because every write is idempotent by key.
 
 Convex signs and verifies with Web Crypto, which its default runtime provides, and compares signatures in constant time.
+
+One secret serves both directions of a picture. A request text starts with digits and a receipt text with a word, so neither signature can pass for the other. Convex and the Worker sign with the same code, `shared/signer`.
 
 n8n signs and verifies with the Crypto node's Hmac action, which reads the secret from a Crypto credential. There is one credential per direction, plus a verify-only credential for the Convex to n8n secret being retired, which holds the current secret outside a rotation. No secret appears in a workflow, in exported JSON, or in the n8n environment. The Webhook node runs with its Raw Body option, which puts the exact request bytes in the binary property `data`, and the Crypto node signs that property. The dispatch signature covers the body alone because the Hmac action signs one file or one text value, and a header cannot be prepended to a file. An If node then compares the computed signature with the header. A plain string comparison is not constant time, so the workflow passes both values through the Hmac action once more and compares those two outputs, which gives an attacker nothing to measure.
 
@@ -528,7 +580,8 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - What a person types into a listing is kept while they look at another one, until it is saved or cancelled. A live update never replaces typed text.
 - Layouts are designed for a phone first. A page reflows down to 320 CSS pixels. The display sizes shrink with a window that is too narrow for them, and the name of an opened thing shrinks further until its longest word stands on one line. `src/lib/dates` joins the parts of one date with a no-break space, so a date never breaks across two lines. Status is always written as text and never conveyed by color alone. All controls work from the keyboard and have visible focus.
 - When an action or a link takes itself away, the focus goes to the opened pane, to what says the thing is gone, or to the row of the thing that shows next. In a wide window the opened pane also takes the focus when the address names something else and nothing on the screen holds it. A link into another section starts with nothing focused, as a page that loads does. A row that "Load more" adds takes the focus as the first of its page. A form that cannot be sent moves the focus to its first field with a problem. The way out of an empty category moves it to the opened pane, and in the list to the filter "All".
-- A tool whose name matches one of the five rendered tools shows its render, whatever the case of the name. The render stands at the top right of the opened pane, clear of all text, and a narrow pane shows the tool whole. Every other tool shows the drawing of its category in a list and its name in the largest type when opened. No picture is stored per tool.
+- A tool shows the picture its lender added. Without one it shows the render whose name it has, whatever the case of the name, and without that the drawing of its category in a list and its name in the largest type when opened. A picture that does not load counts as none. Pictures and renders stand at the top right of the opened pane, clear of all text, and a narrow pane shows the tool whole.
+- The form of a listing takes one picture, chosen or dropped. The browser turns it upright, makes it small and sends it when the listing is saved, with the progress at the field. A picture that cannot be opened or sent is explained there, nothing is saved and the typed text stays. A chosen picture is kept with the typed text while its lender looks at another listing.
 - UI stack: Tailwind CSS and the components of `src/components/ui/`, on Radix primitives where an element has behavior of its own (menu, dialog, select, switch), and Sonner for messages at the foot of the opened pane. What is inside a pane arranges itself by the width of the pane, through container queries. `/styleguide` shows every component in both themes and one whole sample section, in development only.
 - Signed-in pages have light and dark themes. The homepage and the sign-in page are light only.
 
@@ -547,6 +600,7 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | Logo | A carabiner with its gate open, alone or beside the name in Special Gothic Condensed One. The gate, the part that moves, is volt in both themes. The loop and the name take the color of the text around them, black on a light theme and light grey on a dark one. Every header has the logo, with the carabiner alone where the name does not fit. On a phone with something opened, the link back stands in its place. A page or a list with nothing to show has it as a picture. App icons, the browser icon and the emails have it on a black block, with a light loop. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind the tape measure, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
 | Imagery | Studio renders of five tools (cordless drill, torch, sheet sander, tape measure, socket set) designed as one family in the manner of Dieter Rams: off-white plastic, matte black grips and controls, plain metal, and one orange control on each. No tool carries a brand or copies a real product. They are made with Blender from `art/` and published as cutouts on a transparent ground. Soft light, no cast color. Each tool is shown whole and is never drawn larger than its file at a device pixel ratio of 2. On the homepage each tool casts a soft shadow down and to the right, away from the daylight. |
+| Photographs | A lender's picture stands on the sheet like a printed plate: whole, in its own proportions, with square corners, no shadow and a hairline in the color of the rules inside its edge. It stands 40px from the top and the right edge of the pane, at most 392 by 242, or 480 by 320 in a pane of 69rem or more. On a phone it follows the text and is at most 320 high. Beside a form it is level with the first label and at most 560 by 560. In a row its middle fills the 40px circle. It is never drawn larger than its file. |
 | Buttons | Primary: black pill with a white monospace uppercase label. Secondary: 1px outline. Destructive: the red of the signal as an outline, and as a fill in the dialog that confirms. The arrow glyph is for the public pages. Small buttons are 32px high with a 44px touch target. |
 | Days | A loan is a bar on a row of days: volt for a request that waits for an answer, on the lender's side as on the borrower's, and for the days being chosen in the request form, black for a loan that is out, red for the days it is late, flat grey for days booked by somebody unnamed, and a hatch where two requests overlap. An approved loan that has not started is an outline. A bar too short for about four letters of its label shows none. In a calendar, a day that cannot be chosen because it has passed or is too far ahead is fainter. The words beside the strip say the same. |
 | Motion | One orchestrated moment on the homepage. Controls in the app animate only in answer to an action. Reduced motion gets still images. |
@@ -580,6 +634,10 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | Clerk is down | New sign-ins fail and existing sessions end when their token expires. The public page keeps working. | Recovers with Clerk. |
 | Two approvals race for overlapping dates | One succeeds. The other gets `DATES_UNAVAILABLE`. | Serializable mutations. |
 | Clocks differ between Convex and n8n | None within 300 seconds. | Signature tolerance. |
+| The photos Worker or R2 is down | A listing with a newly chosen picture is not saved, and the form says that the picture was not sent. A picture that does not load gives way to the render or the drawing. Everything else works. | The lender saves again, or without the picture. |
+| A delete of a picture fails | The listing no longer shows the picture. Somebody who kept its address can still open it. | The sweep sends the delete until the Worker confirms it. |
+| A picture is sent and its listing is never saved | None. | The files are deleted after an hour. |
+| The photos service is not set up, or is turned off | The form has no picture field, and tools show renders and drawings. | Set `PHOTOS_URL` and `PHOTOS_SECRET`. Deletes that waited are sent then. |
 
 Design targets: a lending action is confirmed in under 300 ms at the 95th percentile, a notification is dispatched within 5 seconds of the commit when n8n is healthy, and reminders are out by 09:15 community time.
 
@@ -593,14 +651,18 @@ Design targets: a lending action is confirmed in under 300 ms at the 95th percen
 | n8n to Convex HTTP actions | `http://backend:3211` on the compose network | `https://<deployment>.convex.site` |
 | n8n to SMTP | `mailpit:1025` | Provider on port 587 with TLS |
 | Convex to Clerk keys | Outbound internet | Outbound internet |
+| Browser to the photos Worker | `PHOTOS_URL`, where pictures are turned on | `PHOTOS_URL` |
+| Convex to the photos Worker | Outbound internet | Outbound internet |
 
-The local profile needs no tunnel and no inbound port from the internet. Clerk is the one cloud dependency, and it is only called outbound. The application code is identical in both profiles and only environment variables differ.
+The local profile needs no tunnel and no inbound port from the internet. Clerk is the one cloud service the app needs, and it is only called outbound. Pictures of tools use Cloudflare when they are turned on, and that is outbound too. The application code is identical in both profiles and only environment variables differ.
 
 The compose file starts the Convex backend and dashboard from Convex's published self-hosting images, with the API on port 3210, HTTP actions on 3211, and the dashboard on 6791. `docker compose exec backend ./generate_admin_key.sh` prints the admin key, and the Convex CLI deploys to the backend through `CONVEX_SELF_HOSTED_URL` and `CONVEX_SELF_HOSTED_ADMIN_KEY`.
 
 Every image in the local profile is pinned by tag and digest. n8n is pinned to a 2.x release, the line this design is written against.
 
 In the hosted profile only the n8n `/webhook/*` path is public. The n8n editor and API sit behind access control and are never exposed.
+
+The photos Worker is deployed by hand from `workers/photos/`, with the route and, the first time, the secret given on the command line. The public host is in no tracked file. The README has the commands. A change of the signed texts or the limits in `shared/` needs a deploy of the Worker and of Convex.
 
 ## 12. Security and data minimization
 
@@ -611,11 +673,15 @@ In the hosted profile only the n8n `/webhook/*` path is public. The n8n editor a
 | Privilege escalation to admin | No client-callable function writes `role`. Promotion is an internal function run from the CLI. |
 | Forged or replayed automation traffic | HMAC per direction, timestamp window, idempotent writes. |
 | Secret leakage | Signing secrets live in Convex environment variables and n8n Crypto credentials, and nowhere in the n8n environment. `.env.example` is committed with every secret blank, and with values only for non-secret local defaults. CI scans workflow exports. |
-| Cross-site scripting | React escaping, no raw HTML injection, a content security policy and standard security headers from Next.js. `script-src` allows inline and https scripts, because Clerk's policy without a nonce requires it and a nonce would stop the homepage from being static. React escaping is the main defense. |
+| Cross-site scripting | React escaping, no raw HTML injection, a content security policy and standard security headers from Next.js. `script-src` allows inline and https scripts, because Clerk's policy without a nonce requires it and a nonce would stop the homepage from being static. React escaping is the main defense. `img-src` and `connect-src` name the origin of `PHOTOS_URL`. |
 | Spam listings or requests | Per-user caps from section 6 and a rate limit on create and request mutations through `@convex-dev/rate-limiter`. |
 | Personal data leaking through automation logs | n8n does not store execution data for successful runs. Failed runs are kept 14 days. Error reports carry a message and no payload. |
+| Storing files without leave, or too many | The Worker takes an upload only with a ticket Convex signed for one key, good for 300 seconds. Convex gives a person 30 an hour. The large file has at most 2 MB and 1200 pixels on an edge, the small one 200 KB and 256 pixels, and no file is written over. |
+| A file that is something other than a picture | The Worker finds the type from the bytes and takes JPEG and still WebP only. It serves them with that type, `nosniff` and a policy that lets the file load and run nothing. |
+| A picture that gives away where it was taken | The browser draws the picture anew, and the Worker keeps only the parts of a file that are needed to draw it, with its color profile. |
+| Finding a picture by guessing | Its address holds a random UUID, and Convex gives addresses to signed-in people only. |
 
-Personal data held: first name, last initial, email, and the Clerk subject. No phone number, address, or photo is collected.
+Personal data held: first name, last initial, email, the Clerk subject, and the pictures lenders add to their listings. No phone number or address is collected.
 
 Who sees what:
 
@@ -627,14 +693,18 @@ Who sees what:
 | Day a tool that is out is due back | no | yes | yes | yes |
 | Booked dates of a tool, without who borrows it | no | yes | yes | yes |
 | Email | no | no | yes | yes |
+| Picture of a tool | no | yes | yes | yes |
 
 A lender also sees the lending record of section 6, for their own loans only. Nobody but an admin sees what a borrower did with another lender.
+
+A picture's address works for anyone who has it until the picture is deleted. A browser may keep its own copy for a day.
 
 ## 13. Observability
 
 - Convex functions log structured JSON with the function name, actor id, and error code. They never log an email or a payload.
 - The `notifications`, `automationFailures`, and `automationHeartbeats` tables are the operational record of the automation, surfaced in the admin health view.
 - n8n keeps failed executions for 14 days for debugging.
+- The photos Worker logs one line for each upload, delete and refusal, with a word from a closed set and the status. It never logs an address or a key, and Cloudflare's own log of requests is off. Convex logs each delete with the id of its row and the outcome.
 
 ## 14. Code structure
 
@@ -653,10 +723,11 @@ lendloop/
 │   ├── tools.ts
 │   ├── loans.ts
 │   ├── admin.ts
+│   ├── photos.ts                # tickets for uploads, and the internal functions of the deletes
 │   ├── seed.ts                  # demo board and stand-ins, run from the CLI
 │   ├── automation.ts            # internal dispatch action and mutations
 │   ├── day.ts                   # internal mutation the day check runs
-│   ├── constants.ts             # policies of the backend alone: durations, dispatch, the signature
+│   ├── constants.ts             # policies of the backend alone: durations, dispatch, pictures
 │   ├── lib/
 │   │   ├── functions.ts         # the six wrappers
 │   │   ├── validators.ts        # the enums as validators
@@ -670,6 +741,11 @@ lendloop/
 │       ├── users/index.ts       # Users
 │       ├── audit/index.ts       # AuditLog
 │       ├── tools/index.ts       # Tools
+│       ├── photos/
+│       │   ├── index.ts         # Photos: who may store a picture, and which listing shows it
+│       │   ├── ledger.ts        # PhotoLedger: the rows and their status
+│       │   ├── service.ts       # PhotoService: signs requests to the Worker, verifies its receipts
+│       │   └── eraser.ts        # PhotoEraser: the action that sends a delete
 │       ├── loans/
 │       │   ├── index.ts         # Loans: the state machine, owns Calendar
 │       │   ├── calendar.ts      # overlap, availability, lateness, today in the community time zone
@@ -681,17 +757,18 @@ lendloop/
 │       ├── day/index.ts         # CommunityDay: the stored date, advanced with request expiry
 │       └── automation/
 │           ├── index.ts         # Automation: the database side, owns Outbox, Reminders, Monitor
-│           ├── gateway.ts       # Gateway: the action side (fetch and HTTP actions), owns Signer
+│           ├── gateway.ts       # Gateway: the action side (fetch and HTTP actions)
 │           ├── outbox.ts
-│           ├── signer.ts
 │           ├── reminders.ts
 │           ├── redact.ts        # takes addresses out of text from outside before it is stored
 │           ├── validators.ts
 │           ├── types.ts
 │           └── monitor.ts       # heartbeats and failure records
 ├── shared/
-│   ├── constants.ts             # limits and policies used by both convex/ and src/
-│   └── types.ts                 # enums and response types used by both
+│   ├── signer/                  # Signer: HMAC-SHA256, for n8n and for pictures
+│   ├── photo-messages/          # PhotoMessages: the texts Convex and the Worker sign
+│   ├── constants.ts             # limits and policies used by convex/, src/ and workers/
+│   └── types.ts                 # enums and response types used by them
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx             # public page
@@ -706,7 +783,9 @@ lendloop/
 │   │   ├── routes/              # AppPaths: every address
 │   │   ├── dates/               # LoanDates and DateWriter: every way a date is written
 │   │   ├── clock/               # Clock: the minute and the day in the community time zone
-│   │   ├── renders/             # ToolRenders: the picture of a tool by its name
+│   │   ├── renders/             # ToolRenders: the render of a tool by its name
+│   │   ├── photos/              # Photos: makes a chosen picture ready and sends it
+│   │   ├── tool-pictures/       # ToolPictures: a tool's photo, its render, or none
 │   │   ├── neighbors/           # NeighborNames: how a neighbor is named, and the words "Trusted Lender"
 │   │   ├── tool-facts/          # ToolFacts: the category and condition of a tool in words
 │   │   ├── loans/               # LoanBook: queues, phases, strips and sentences of loans
@@ -723,6 +802,8 @@ lendloop/
 ├── n8n/
 │   ├── workflows/               # exported JSON
 │   └── credentials/             # generated from .env, git-ignored
+├── workers/
+│   └── photos/                  # the Cloudflare Worker in front of the bucket of pictures
 ├── e2e/                         # the Playwright test of one loan from listing to return
 ├── scripts/                     # local setup, the n8n import, the webhook check, the secret scan
 ├── art/                         # Blender sources of the tool renders
@@ -739,11 +820,11 @@ Conventions:
 - Registered Convex functions are thin. Each one builds the `LendLoop` facade and calls one method on a domain service. Rules live in `convex/model`.
 - The six wrappers are built with `customQuery` and `customMutation` from `convex-helpers/server/customFunctions`.
 - A domain folder's `index.ts` defines its service class. Specialized classes stay private to their folder.
-- Every constant lives in a `constants.ts` as a key of an exported `as const` object with JSDoc: `LISTING_LIMITS`, `LOAN_POLICY`, `REMINDER_POLICY`, `DISPATCH_POLICY`, `SIGNATURE`, `COMMUNITY`.
+- Every constant lives in a `constants.ts` as a key of an exported `as const` object with JSDoc: `LISTING_LIMITS`, `LOAN_POLICY`, `REMINDER_POLICY`, `DISPATCH_POLICY`, `SIGNATURE`, `PHOTO`, `COMMUNITY`.
 - Types used outside their file live in the nearest `types.ts`.
 - Names are judged at the call site: `loans.approve(loanId)`, `calendar.overlaps({ range, with: other })`.
-- A library under `src/lib` prepares what a screen shows in the shapes the kit draws, so it may read the types of the kit's props, its constants and its arithmetic on calendar days. Of the libraries the kit reads `clock`, `dates`, `neighbors` and `renders` only. What it needs to know about a loan or a listing comes in as props. Which bars a loan has on a strip of days is a rule about loans: `loanBook.stripBars` in `src/lib/loans/` decides it, and `src/components/ui/day-strip/` only draws them.
-- The libraries stand in layers and no file leads back to itself through its imports. `clock`, `catalog`, `dates`, `neighbors` and `tool-facts` are at the bottom, `loans` reads them, and `tools` and `booking` read `loans`. `listing-report` reads `loans` and `tools`. `lender-roll` reads only `neighbors` and `tool-facts`.
+- A library under `src/lib` prepares what a screen shows in the shapes the kit draws, so it may read the types of the kit's props, its constants and its arithmetic on calendar days. Of the libraries the kit reads `clock`, `dates`, `neighbors`, `renders`, `tool-pictures` and `photos` only. What it needs to know about a loan or a listing comes in as props. Which bars a loan has on a strip of days is a rule about loans: `loanBook.stripBars` in `src/lib/loans/` decides it, and `src/components/ui/day-strip/` only draws them.
+- The libraries stand in layers and no file leads back to itself through its imports. `clock`, `catalog`, `dates`, `neighbors` and `tool-facts` are at the bottom, `loans` reads them, and `tools` and `booking` read `loans`. `listing-report` reads `loans` and `tools`. `lender-roll` reads only `neighbors` and `tool-facts`. `tool-pictures` reads `renders`, `photos` reads `errors`, and `tools` reads `photos` too.
 - Words that two sections show have one home: the removal of a listing in `REMOVAL_DISPLAY` of `src/lib/tools/constants.ts` and the question before it in `tools.removalQuestionFor`, the facts of a tool in `src/lib/tool-facts`, the name of a lender with the badge in `src/lib/neighbors`, what a borrower reads about a request that waits or a cancellation in `loanBook.waitingWords` and `loanBook.cancellationWords`, the invitations to borrow and to list in `BORROWING_OFFER` and `LISTING_OFFER`, and what a pane says about a failure or a thing that is not found in `src/components/shell/constants.ts`.
 
 ## 15. Environment variables
@@ -766,8 +847,10 @@ Conventions:
 | `N8N_ENCRYPTION_KEY_FILE` | n8n | Path to the file holding the key that encrypts stored credentials |
 | `CONVEX_SELF_HOSTED_URL`, `CONVEX_SELF_HOSTED_ADMIN_KEY` | Convex CLI, local profile | Point the CLI at the self-hosted backend |
 | `GENERIC_TIMEZONE` | n8n | Community time zone for the schedule. Must equal `COMMUNITY.TIME_ZONE`. |
+| `PHOTOS_URL` | Convex and Next.js. Optional. | Address of the photos Worker, ending in `/photos`. Next.js adds its origin to the content policy. |
+| `PHOTOS_SECRET` | Convex, and the Worker as a secret. Optional. | Signs tickets, deletes and receipts. It and `PHOTOS_URL` both have a value or are both blank. |
 
-The SMTP connection is an n8n credential. Locally it points at Mailpit and holds no secret. For local setup `.env` holds the two signing secrets, and a setup script copies them into Convex with `npx convex env set` and into the generated n8n credentials file. Section 8 lists the remaining n8n settings.
+The SMTP connection is an n8n credential. Locally it points at Mailpit and holds no secret. For local setup `.env` holds the signing secrets, and a setup script copies them into Convex with `npx convex env set` and into the generated n8n credentials file. Section 8 lists the remaining n8n settings.
 
 ## 16. Testing and CI
 
@@ -778,6 +861,7 @@ The SMTP connection is an n8n credential. Locally it points at Mailpit and holds
 | HTTP actions | Each endpoint signed and unsigned, and repeated calls for idempotency. |
 | End to end (Playwright) | List a tool, request it from a second account, approve, mark returned, with the three emails in Mailpit and the lender's address shown to the borrower only while the loan is approved. The links in the emails open the loan, for a signed-out reader after signing in with an email code. |
 | Workflows | A script posts signed and unsigned events to the n8n webhook and asserts the responses. |
+| Pictures | Tickets and every refusal, the tool mutations with and without a picture, a receipt with another key or size, a row from reservation to its last delete with failures between, the Worker's checks of signature, length, size and type, the removal of the camera's data, the order of pictures, and the size of the plate. |
 
 CI on every push and pull request runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally. The Playwright spec is outside that job, because it needs Clerk keys and the whole Compose stack. It has a workflow of its own, which also builds the app. A push to a branch whose name begins with `e2e/` starts it, or a person by hand once the file is on the default branch.
 
@@ -815,6 +899,8 @@ CI on every push and pull request runs typecheck, lint, the Vitest suite in a si
 - Scheduled Convex exports as backups, with a restore drill.
 - Separate staging and production environments for all three services, with deploys from CI.
 - Availability moved to a maintained index once listings pass the sizing assumption in section 1, and a time zone per community if LendLoop serves more than one neighborhood.
+- The paid plan of Workers, or a shared cache that is purged with every delete, once pictures are read more than 100,000 times a day.
+- A way for neighbors to report a picture, and for an admin to take away a picture and keep the listing.
 
 ## 20. Verification
 
@@ -840,6 +926,8 @@ Checked against vendor documentation and source on 2026-12-24:
 | The n8n Send Email node cannot set custom headers. | docs.n8n.io Send Email node |
 | n8n reads a setting from a file when `_FILE` is appended to the variable name. | docs.n8n.io configuration methods |
 | Resend accepts an `Idempotency-Key` header, keeps keys for 24 hours, and does not send again for a repeated key with the same payload. | resend.com idempotency keys |
+| R2 stores an object only when its key is free if `put` gets `onlyIf` with `If-None-Match: *`. | Seen on the deployed Worker on 2026-12-26: 409 for the second upload |
+| Safari draws a canvas as PNG when it is asked for WebP, so the app asks for JPEG there. | Seen in WebKit on 2026-12-26 |
 
 Two points can only be settled by running the software. Each has a defined outcome either way, and the first build step checks both.
 
