@@ -1,4 +1,3 @@
-import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,6 +8,7 @@ import { ThemeScope } from "@/components/ui/theme-scope";
 import { RenderPicture } from "@/components/ui/tool/render-picture";
 import { toolRenders } from "@/lib/renders";
 import { PUBLIC_ROUTES } from "@/lib/routes/constants";
+import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -61,7 +61,7 @@ export default function SignInPage() {
 			<main className="grow bg-surface-raised px-6 pt-6 pb-8 lg:p-10">
 				<div className="relative z-1 w-full sm:max-w-85">
 					<Suspense fallback={placeholder}>
-						<SignIn withSignUp fallback={placeholder} />
+						<SignInForm placeholder={placeholder} />
 					</Suspense>
 				</div>
 			</main>
