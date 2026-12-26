@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.6 |
-| Date | 2026-12-25 |
+| Status | Accepted, version 1.7 |
+| Date | 2026-12-26 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
 | Verified | Integration facts checked against vendor documentation on 2026-12-24, listed in section 20 |
@@ -18,7 +18,7 @@ In scope for version 1:
 
 - A public page with the name, a tagline, a read-only list of tools (name, category, and whether each is on loan), and a sign-in button.
 - Signed-in listing management, borrow requests, approve and decline, and marking a loan returned.
-- Views for all tools with availability and a category filter, My listings, My requests, and Incoming requests.
+- Views for what waits for the person (Home), all tools with availability and a category filter, My listings, My requests, and Incoming requests.
 - Two roles, `user` and `admin`, enforced inside Convex functions.
 - Two n8n workflows (request notification, daily overdue reminders), signed in both directions, idempotent, with retries and an error workflow.
 - Automation activity shown on each loan (the brief's bonus item).
@@ -96,7 +96,7 @@ Trust boundaries:
 | D10 | The local profile runs self-hosted Convex, n8n, and Mailpit in one Docker Compose file. | Convex and n8n must reach each other in both directions. On one compose network that needs no tunnel. | Convex Cloud with a local n8n behind a tunnel, which breaks often. |
 | D11 | Only the lender marks a loan returned. | The lender is the one who knows the tool is back. A borrower could otherwise silence reminders. | Either party can mark it returned. |
 | D12 | Listings are soft-deleted. | Loan history keeps a valid reference to the tool. | Hard delete with cascading loan deletion. |
-| D13 | Email addresses are stored in Convex and shown only to the other party of an approved loan. | Notifications do not depend on a Clerk API call at send time. Neighbors need one contact channel to arrange pickup. | Fetching the address from Clerk on every send. |
+| D13 | Email addresses are stored in Convex. The other party of an approved loan sees them, and so does an admin. | Notifications do not depend on a Clerk API call at send time. Neighbors need one contact channel to arrange pickup. | Fetching the address from Clerk on every send. |
 | D14 | The reminder schedule is state-based: a loan is due a reminder when it is overdue and no reminder was sent in the last two days. | A missed daily run is caught by the next run with no backfill logic. | Reminders on fixed day numbers, which are lost when a run is missed. |
 | D15 | The first admin is promoted by an internal Convex function run from the CLI. No client-callable function grants a role. | There is no privilege-escalation endpoint to attack. | An allowlist of admin emails in an environment variable. |
 | D16 | When the outcome of a send is unknown, the message is not sent again. The row becomes `unconfirmed` and shows in admin health and on the loan. | A duplicate reminder is the failure the brief names. The app already shows every state an email announces, so an unsent email costs less than a repeated one. | Sending again after a timeout, which removes the rare unsent email and allows duplicates. |
@@ -162,7 +162,7 @@ Convex has no unique constraints. Uniqueness (`users.tokenIdentifier`, `notifica
 | `tokenIdentifier` | string | From the Clerk JWT. Index `by_token`. The demo seed writes `demo-seed\|<name>`. While a test account stands in for a demo neighbor, the neighbor's row holds the account's token and the account's own row is parked under `demo-seed\|<name>\|<its token>`. No issuer can produce either form. |
 | `firstName` | string | Shown to other signed-in users. |
 | `lastInitial` | string | Shown to other signed-in users. |
-| `email` | string | Used for notifications. Shown only to the other party of an approved loan. |
+| `email` | string | Used for notifications. Shown to the other party of an approved loan and to admins. |
 | `role` | `"user"` or `"admin"` | Defaults to `"user"`. |
 | `isTrustedLender` | boolean | Set by an admin. |
 
@@ -175,7 +175,7 @@ Convex has no unique constraints. Uniqueness (`users.tokenIdentifier`, `notifica
 | `category` | enum | `power-tools`, `hand-tools`, `garden`, `kitchen`, `camping`, `cleaning`, `automotive`, `other`. |
 | `condition` | enum | `new`, `good`, `fair`, `worn`. |
 | `description` | string | Up to 280 characters. |
-| `isListed` | boolean | False after removal. Index `by_listed_and_category` for a filtered list, and `by_listed` so the unfiltered list is newest first. Loan views carry it on the loan's tool, so a row can drop its link once the listing is removed. |
+| `isListed` | boolean | False after removal. Index `by_listed_and_category` for a filtered list, and `by_listed` so the unfiltered list is newest first. Loan views carry it on the loan's tool, so an opened loan can drop its link to the tool once the listing is removed. |
 | `removedBy` | `"owner"` or `"admin"`, optional | |
 | `removedAt` | number, optional | |
 
@@ -489,7 +489,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 
 | Route | Access | Content |
 |---|---|---|
-| `/` | Public | Name, tagline "Borrow what you need. Lend what you don't.", available tools as name and category, the button "Sign in to lend or borrow". |
+| `/` | Public | Name, tagline "Borrow what you need. Lend what you don't.", every listed tool with its category and whether it is on loan, the button "Sign in to lend or borrow". |
 | `/sign-in` | Public | Clerk sign-in and sign-up. Leads to `/home`, or to the page that sent the visitor here. |
 | `/home`, `/home/[loanId]` | Signed in | What waits for the person: late loans, requests to answer, loans coming up, and requests a neighbor has not answered yet. A row opens what the same loan opens on Incoming or My requests. Several requests for one tool share a row. |
 | `/tools`, `/tools/[toolId]` | Signed in | All listed tools with availability, and one of them with its lender's first name, Trusted Lender badge and a calendar, five weeks at a time, that shows its booked days and the reader's own loans on it. A borrower chooses days there and sends the request. While the request waits, the same pane shows it with a button that cancels it. The category filter is `?category=` on both. A tool that is gone gets a message and the empty loop of the logo. |
@@ -508,7 +508,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 
 - The public page is a server component that preloads `catalog.listed` with `preloadQuery` from `convex/nextjs`, so the list is in the first HTML response and the page works before JavaScript loads. It then stays live through a Convex subscription.
 - App routes are client components on Convex subscriptions. A new incoming request appears on the lender's screen with no refresh, and the nav shows a count of pending incoming requests.
-- `clerkMiddleware()` in `src/proxy.ts` redirects signed-out visitors away from app routes. That is a convenience. Convex is the security boundary.
+- `clerkMiddleware()` in `src/proxy.ts` redirects signed-out visitors away from app routes. That is a convenience. Convex is the security boundary. The proxy and `ClerkProvider` name `/sign-in` as the sign-in page, so no environment variable has to. Sign-up is a step of the same page.
 - Signed-in pages stand in one frame of three panes: the sidebar, a list, and the one thing opened. All three show from 64rem of width. The sidebar is 13.5rem wide and the list 25rem. The list narrows first, so the opened pane never has less than 30rem. Under 64rem the sidebar is a bar with a full-screen menu, and one pane shows at a time. Admin loans and Admin automation use one wide pane in place of the list and the opened thing.
 - The opened thing is a nested route, so it has an address and survives a reload. A section's `layout.tsx` holds the list, and its pages are the opened pane. With nothing opened, a wide window shows the first row of the list as opened, in place and without a redirect. A phone shows the list, and with something opened only that thing, with a link back that names the list. An action can hand over to another thing than the opened one, for example the approval of the second of two requests. That thing then shows at once, its address takes the place of the first one in the history, and the pane starts at its top. A loan that is closed while its address is open stays in the pane.
 - The tab of the browser names the opened thing. The name comes from the data, because the metadata of a route is static.
@@ -527,7 +527,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - Each opened loan lists its messages from `notifications`, newest first, for example "2 days ago" beside "Reminder sent". "Approval notice could not be delivered" is written in the red of the signal. "Approval notice not confirmed" is not, because it may have arrived.
 - What a person types into a listing is kept while they look at another one, until it is saved or cancelled. A live update never replaces typed text.
 - Layouts are designed for a phone first. A page reflows down to 320 CSS pixels. The display sizes shrink with a window that is too narrow for them, and the name of an opened thing shrinks further until its longest word stands on one line. `src/lib/dates` joins the parts of one date with a no-break space, so a date never breaks across two lines. Status is always written as text and never conveyed by color alone. All controls work from the keyboard and have visible focus.
-- When an action or a link takes itself away, the focus goes to the opened pane, to what says the thing is gone, or to the row of the thing that shows next. In a wide window the opened pane also takes the focus when the address names something else and nothing on the screen holds it. A row that "Load more" adds takes the focus as the first of its page.
+- When an action or a link takes itself away, the focus goes to the opened pane, to what says the thing is gone, or to the row of the thing that shows next. In a wide window the opened pane also takes the focus when the address names something else and nothing on the screen holds it. A link into another section starts with nothing focused, as a page that loads does. A row that "Load more" adds takes the focus as the first of its page. A form that cannot be sent moves the focus to its first field with a problem. The way out of an empty category moves it to the opened pane, and in the list to the filter "All".
 - A tool whose name matches one of the five rendered tools shows its render, whatever the case of the name. The render stands at the top right of the opened pane, clear of all text, and a narrow pane shows the tool whole. Every other tool shows the drawing of its category in a list and its name in the largest type when opened. No picture is stored per tool.
 - UI stack: Tailwind CSS and the components of `src/components/ui/`, on Radix primitives where an element has behavior of its own (menu, dialog, select, switch), and Sonner for messages at the foot of the opened pane. What is inside a pane arranges itself by the width of the pane, through container queries. `/styleguide` shows every component in both themes and one whole sample section, in development only.
 - Signed-in pages have light and dark themes. The homepage and the sign-in page are light only.
@@ -544,7 +544,7 @@ LendLoop looks like the product sheet of a precision instrument. Tools are shown
 | Signal | One red (`#b3121d` on light, `#ff7a70` on dark) for errors, overdue loans and destructive actions, always with text that carries the meaning. |
 | Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
 | Data type | One monospace face, uppercase, small, for the links of the sidebar, button labels, specifications, statuses, short dates, counts and identifiers. Names of facts, form labels and hints are small sans in the grey ink. Body copy stays in the sans at small sizes. |
-| Logo | A carabiner with its gate open, alone or beside the name in Special Gothic Condensed One. The gate, the part that moves, is volt in both themes. The loop and the name take the color of the text around them, black on a light theme and light grey on a dark one. Every header has the logo, with the carabiner alone where the name does not fit. A page or a list with nothing to show has it as a picture. App icons, the browser icon and the emails have it on a black block, with a light loop. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
+| Logo | A carabiner with its gate open, alone or beside the name in Special Gothic Condensed One. The gate, the part that moves, is volt in both themes. The loop and the name take the color of the text around them, black on a light theme and light grey on a dark one. Every header has the logo, with the carabiner alone where the name does not fit. On a phone with something opened, the link back stands in its place. A page or a list with nothing to show has it as a picture. App icons, the browser icon and the emails have it on a black block, with a light loop. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind the tape measure, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
 | Imagery | Studio renders of five tools (cordless drill, torch, sheet sander, tape measure, socket set) designed as one family in the manner of Dieter Rams: off-white plastic, matte black grips and controls, plain metal, and one orange control on each. No tool carries a brand or copies a real product. They are made with Blender from `art/` and published as cutouts on a transparent ground. Soft light, no cast color. Each tool is shown whole and is never drawn larger than its file at a device pixel ratio of 2. On the homepage each tool casts a soft shadow down and to the right, away from the daylight. |
 | Buttons | Primary: black pill with a white monospace uppercase label. Secondary: 1px outline. Destructive: the red of the signal as an outline, and as a fill in the dialog that confirms. The arrow glyph is for the public pages. Small buttons are 32px high with a 44px touch target. |
@@ -621,10 +621,11 @@ Who sees what:
 
 | Data | Anonymous | Any signed-in user | Other party of an approved loan | Admin |
 |---|---|---|---|---|
-| Tool name and category | yes | yes | yes | yes |
+| Tool name, category, and whether it is on loan | yes | yes | yes | yes |
 | Tool condition and description | no | yes | yes | yes |
 | Lender first name, last initial, Trusted badge | no | yes | yes | yes |
 | Day a tool that is out is due back | no | yes | yes | yes |
+| Booked dates of a tool, without who borrows it | no | yes | yes | yes |
 | Email | no | no | yes | yes |
 
 A lender also sees the lending record of section 6, for their own loans only. Nobody but an admin sees what a borrower did with another lender.
@@ -655,13 +656,19 @@ lendloop/
 │   ├── seed.ts                  # demo board and stand-ins, run from the CLI
 │   ├── automation.ts            # internal dispatch action and mutations
 │   ├── day.ts                   # internal mutation the day check runs
+│   ├── constants.ts             # policies of the backend alone: durations, dispatch, the signature
 │   ├── lib/
 │   │   ├── functions.ts         # the six wrappers
+│   │   ├── validators.ts        # the enums as validators
+│   │   ├── limiter.ts           # rate limits on create and request
+│   │   ├── log.ts               # one JSON line about a call, with no free text
 │   │   └── errors.ts
+│   ├── testing/                 # World: a fresh deployment with a frozen clock, for the tests
 │   └── model/
 │       ├── index.ts             # LendLoop: root facade, built per call from ctx and actor
 │       ├── types.ts             # cross-domain contracts
 │       ├── users/index.ts       # Users
+│       ├── audit/index.ts       # AuditLog
 │       ├── tools/index.ts       # Tools
 │       ├── loans/
 │       │   ├── index.ts         # Loans: the state machine, owns Calendar
@@ -678,6 +685,9 @@ lendloop/
 │           ├── outbox.ts
 │           ├── signer.ts
 │           ├── reminders.ts
+│           ├── redact.ts        # takes addresses out of text from outside before it is stored
+│           ├── validators.ts
+│           ├── types.ts
 │           └── monitor.ts       # heartbeats and failure records
 ├── shared/
 │   ├── constants.ts             # limits and policies used by both convex/ and src/
@@ -701,12 +711,23 @@ lendloop/
 │   │   ├── tool-facts/          # ToolFacts: the category and condition of a tool in words
 │   │   ├── loans/               # LoanBook: queues, phases, strips and sentences of loans
 │   │   ├── booking/             # Booking: the days of a tool's calendar and what stands in the way of a request
-│   │   ├── tools/               # Tools: queues of tools and listings, drafts and their checks
+│   │   ├── tools/               # Tools: queues of listings, drafts and their checks, the question before a removal
+│   │   ├── catalog/             # Catalog: the public side of the board, read on the server
+│   │   ├── enrollment/          # Enrollment: one `users.ensure` call per session
+│   │   ├── errors/              # ErrorMessages: a thrown value in the words shown to a person
+│   │   ├── theme/               # ThemePreference: the stored theme, shared between tabs
+│   │   ├── security/            # the response headers `next.config.ts` sets
 │   │   └── …                    # listing-report, lender-roll and automation-health for Admin
+│   ├── pages/500.tsx            # the page for a server that fails before it renders
 │   └── proxy.ts                 # clerkMiddleware
 ├── n8n/
 │   ├── workflows/               # exported JSON
 │   └── credentials/             # generated from .env, git-ignored
+├── e2e/                         # the Playwright test of one loan from listing to return
+├── scripts/                     # local setup, the n8n import, the webhook check, the secret scan
+├── art/                         # Blender sources of the tool renders
+├── brand/                       # masters of the logo
+├── public/                      # the published renders and logo files
 ├── docker-compose.yml           # backend, dashboard, n8n, n8n-init, mailpit
 ├── .env.example
 ├── SYSTEM_DESIGN.md
@@ -722,8 +743,8 @@ Conventions:
 - Types used outside their file live in the nearest `types.ts`.
 - Names are judged at the call site: `loans.approve(loanId)`, `calendar.overlaps({ range, with: other })`.
 - A library under `src/lib` prepares what a screen shows in the shapes the kit draws, so it may read the types of the kit's props, its constants and its arithmetic on calendar days. Of the libraries the kit reads `clock`, `dates`, `neighbors` and `renders` only. What it needs to know about a loan or a listing comes in as props. Which bars a loan has on a strip of days is a rule about loans: `loanBook.stripBars` in `src/lib/loans/` decides it, and `src/components/ui/day-strip/` only draws them.
-- The libraries stand in layers and no file leads back to itself through its imports. `clock`, `dates`, `neighbors` and `tool-facts` are at the bottom, `loans` reads them, `tools` and `booking` read `loans`, and `listing-report` and `lender-roll` read all of those.
-- Words that two sections show have one home: the removal of a listing in `REMOVAL_DISPLAY` of `src/lib/tools/constants.ts`, the facts of a tool in `src/lib/tool-facts`, and the name of a lender with the badge in `src/lib/neighbors`.
+- The libraries stand in layers and no file leads back to itself through its imports. `clock`, `catalog`, `dates`, `neighbors` and `tool-facts` are at the bottom, `loans` reads them, and `tools` and `booking` read `loans`. `listing-report` reads `loans` and `tools`. `lender-roll` reads only `neighbors` and `tool-facts`.
+- Words that two sections show have one home: the removal of a listing in `REMOVAL_DISPLAY` of `src/lib/tools/constants.ts` and the question before it in `tools.removalQuestionFor`, the facts of a tool in `src/lib/tool-facts`, the name of a lender with the badge in `src/lib/neighbors`, what a borrower reads about a request that waits or a cancellation in `loanBook.waitingWords` and `loanBook.cancellationWords`, the invitations to borrow and to list in `BORROWING_OFFER` and `LISTING_OFFER`, and what a pane says about a failure or a thing that is not found in `src/components/shell/constants.ts`.
 
 ## 15. Environment variables
 
