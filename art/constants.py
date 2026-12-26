@@ -18,6 +18,12 @@ class RenderSettings:
 	default_view: str = "standard"
 	#: Quality used when the command line does not pick one.
 	default_quality: str = "draft"
+	#: What --device accepts: the graphics chip or the processor.
+	devices: tuple[str, ...] = ("graphics", "processor")
+	#: Device Cycles renders on when the command line does not pick one.
+	default_device: str = "graphics"
+	#: Processor cores a processor render leaves to the rest of the Mac.
+	free_cores: int = 2
 
 
 #: Settings that do not change between shots.
@@ -87,6 +93,31 @@ STILL_LONG_EDGES = MappingProxyType(
 		"tape-measure": (1700, 800),
 		# The socket set, the widest of the five.
 		"socket-set": (2200, 1100),
+		# The ladders.
+		"stepladder": (1600, 800),
+		"extension-ladder": (1600, 800),
+		"roof-ladder": (1600, 800),
+		# The garden, the car and the camp.
+		"wheelbarrow": (1600, 800),
+		"watering-can": (1600, 800),
+		"car-ramps": (1600, 800),
+		"trolley-jack": (1600, 800),
+		"tent": (1600, 800),
+		"cool-box": (1600, 800),
+		# The preserving pan, which is drawn less wide.
+		"preserving-pan": (1400, 700),
+		# The saws and the machines of the garden and the house. The washer is drawn less wide.
+		"jigsaw": (1600, 800),
+		"circular-saw": (1600, 800),
+		"hedge-trimmer": (1600, 800),
+		"pressure-washer": (1456, 728),
+		"carpet-cleaner": (1600, 800),
+		# The kitchen, the camp stove and the hand tools.
+		"stand-mixer": (1600, 800),
+		"pasta-machine": (1600, 800),
+		"camp-stove": (1600, 800),
+		"claw-hammer": (1600, 800),
+		"hand-plane": (1600, 800),
 	}
 )
 

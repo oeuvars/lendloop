@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from materials.types import Finish
+
 
 @dataclass(frozen=True)
 class Panel:
@@ -36,3 +38,17 @@ class Panel:
 	diffuse: bool = True
 	#: Shows in reflections and through glass.
 	glossy: bool = True
+	#: Finishes of the parts it lights. Empty lights every part.
+	finishes: tuple[Finish, ...] = ()
+	#: Turn about the line to the framing target, counterclockwise as seen from there (degrees).
+	tilt_deg: float = 0.0
+
+
+@dataclass(frozen=True)
+class RigPreset:
+	"""One set of lights and how far a shot may move away from it."""
+
+	#: The softboxes and flags.
+	panels: tuple[Panel, ...]
+	#: Gains and links that a shot may add, counted together. None for no limit.
+	max_adjustments: int | None = None

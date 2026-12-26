@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import bpy  # noqa: I001  (must load before addon_utils)
 import addon_utils
 
@@ -12,15 +14,21 @@ from .constants import GRADE, PATHS
 
 
 class Engine:
-	"""Configures Cycles for the GPU and writes compositor free PNG files."""
+	"""Configures Cycles for the GPU or the processor and writes compositor free PNG files."""
 
-	def start(self) -> str:
+	def start(self, device: str = RENDER.default_device) -> str:
 		"""Empties the file, enables Cycles and returns the device in use."""
 		bpy.ops.wm.read_factory_settings(use_empty=True)
 		if "cycles" not in bpy.context.preferences.addons:
 			addon_utils.enable("cycles", default_set=True)
 		scene = bpy.context.scene
 		scene.render.engine = "CYCLES"
+		if device == "processor":
+			threads = max(os.cpu_count() - RENDER.free_cores, 1)
+			scene.cycles.device = "CPU"
+			scene.render.threads_mode = "FIXED"
+			scene.render.threads = threads
+			return f"processor, {threads} threads"
 
 		preferences = bpy.context.preferences.addons["cycles"].preferences
 		try:

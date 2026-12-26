@@ -51,6 +51,8 @@ class Shot:
 	panel_gains: tuple[tuple[str, float], ...] = ()
 	#: Softboxes that light only the parts whose names start with one of the given words, by name.
 	panel_links: tuple[tuple[str, tuple[str, ...]], ...] = ()
+	#: Name of the set of lights in RIGS of the studio.
+	rig: str = "standard"
 
 
 @dataclass(frozen=True)

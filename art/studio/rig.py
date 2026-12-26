@@ -6,11 +6,11 @@ from dataclasses import replace
 from math import cos, radians, sin
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 from node_graph import NodeGraph
 
-from .constants import PANELS, WORLD
+from .constants import RIGS, WORLD
 from .types import Panel
 
 
@@ -21,23 +21,37 @@ class Rig:
 		self,
 		target: Vector,
 		*,
+		preset: str,
 		azimuth_deg: float,
 		gains: tuple[tuple[str, float], ...],
 		links: tuple[tuple[str, tuple[str, ...]], ...],
 		parts: list[bpy.types.Object],
 	) -> None:
+		if preset not in RIGS:
+			raise ValueError(f"No rig named {preset}")
+		rig = RIGS[preset]
+		adjusted = len(gains) + len(links)
+		if rig.max_adjustments is not None and adjusted > rig.max_adjustments:
+			raise ValueError(
+				f"A shot on the {preset} rig may adjust {rig.max_adjustments} values with gains and links, "
+				f"not {adjusted}"
+			)
 		factors = dict(gains)
-		unknown = factors.keys() - {panel.name for panel in PANELS}
+		unknown = factors.keys() - {panel.name for panel in rig.panels}
 		if unknown:
-			raise ValueError(f"No panel named {', '.join(sorted(unknown))}")
+			raise ValueError(f"No panel named {', '.join(sorted(unknown))} in the {preset} rig")
 		self._world()
-		for panel in PANELS:
+		for panel in rig.panels:
 			if panel.on_request and panel.name not in factors:
 				continue
 			radiance = panel.radiance * factors.get(panel.name, 1.0)
 			softbox = self._panel(replace(panel, radiance=radiance), target, azimuth_deg)
 			if panel.name in dict(links):
 				self._link(softbox, [part for part in parts if part.name.startswith(dict(links)[panel.name])])
+			elif panel.finishes:
+				names = {finish.value for finish in panel.finishes}
+				# An empty list of receivers lights every part, so a panel with nothing to light gets only itself.
+				self._link(softbox, [part for part in parts if part.get("finish") in names] or [softbox])
 
 	def _link(self, softbox: bpy.types.Object, parts: list[bpy.types.Object]) -> None:
 		"""Leaves a softbox lighting only the given parts."""
@@ -57,7 +71,10 @@ class Rig:
 		mesh.materials.append(self._emitter(panel))
 		softbox = bpy.data.objects.new(panel.name, mesh)
 		softbox.location = target + outward * panel.distance
-		softbox.rotation_euler = (-outward).to_track_quat("Z", "Y").to_euler()
+		facing = (-outward).to_track_quat("Z", "Y")
+		if panel.tilt_deg:
+			facing = facing @ Quaternion((0.0, 0.0, 1.0), radians(panel.tilt_deg))
+		softbox.rotation_euler = facing.to_euler()
 		softbox.visible_camera = False
 		softbox.visible_shadow = False
 		softbox.visible_diffuse = panel.diffuse

@@ -38,7 +38,7 @@ class Renderer:
 			return
 
 		studio = Studio(quality=QUALITIES[arguments.quality], view=VIEWS[arguments.view])
-		device = studio.start()
+		device = studio.start(arguments.device)
 		print(f"device: {device}", flush=True)
 		geometry = Geometry(Materials(clay=shot.clay), font_path=arguments.font)
 		model(geometry).build()
@@ -86,6 +86,9 @@ class Renderer:
 		parser.add_argument("--frames", help="Turntable frame range as start:stop, stop excluded")
 		parser.add_argument("--view", default=RENDER.default_view, choices=list(VIEWS), help="View transform")
 		parser.add_argument("--font", help="Font file for the markings instead of Blender's built in font")
+		parser.add_argument(
+			"--device", default=RENDER.default_device, choices=RENDER.devices, help="What Cycles renders on"
+		)
 		return parser
 
 

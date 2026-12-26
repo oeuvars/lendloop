@@ -12,6 +12,12 @@ outside the repository.
    python art/render.py --tool sander --shot hero --quality final --output RENDERS
    python art/render.py --tool tape-measure --shot hero --quality final --output RENDERS
    python art/render.py --tool socket-set --shot hero --quality final --output RENDERS
+   The other tools are rendered on the processor, where every run gives the same picture.
+   TOOL is each of stepladder, extension-ladder, roof-ladder, wheelbarrow, watering-can,
+   car-ramps, trolley-jack, tent, cool-box, preserving-pan, jigsaw, circular-saw,
+   hedge-trimmer, pressure-washer, carpet-cleaner, stand-mixer, pasta-machine, camp-stove,
+   claw-hammer and hand-plane.
+   python art/render.py --tool TOOL --shot hero --quality final --device processor --output RENDERS
 3. Render the turn of the drill. --frames start:stop renders it in batches.
    python art/render.py --tool drill --shot turntable --quality final --output RENDERS
 4. Write the web files into public/renders.

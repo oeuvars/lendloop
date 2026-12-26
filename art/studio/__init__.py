@@ -11,6 +11,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+from constants import RENDER
 from shared_types import Quality, Shot
 
 from .engine import Engine
@@ -34,8 +35,8 @@ class Studio:
 		self._root: bpy.types.Object | None = None
 		self._pivot = Vector((0.0, 0.0, 0.0))
 
-	def start(self) -> str:
-		return self._engine.start()
+	def start(self, device: str = RENDER.default_device) -> str:
+		return self._engine.start(device)
 
 	def stage(self, shot: Shot, *, root: bpy.types.Object, parts: list[bpy.types.Object]) -> None:
 		self._shot = shot
@@ -47,6 +48,7 @@ class Studio:
 		rig_azimuth = shot.azimuth_deg if shot.rig_azimuth_deg is None else shot.rig_azimuth_deg
 		self._rig.light(
 			target,
+			preset=shot.rig,
 			azimuth_deg=rig_azimuth,
 			gains=shot.panel_gains,
 			links=shot.panel_links,

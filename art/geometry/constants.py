@@ -181,3 +181,95 @@ class PerforationSettings:
 
 #: Resolution of the holes of a perforated sheet.
 PERFORATION = PerforationSettings()
+
+
+@dataclass(frozen=True)
+class FieldSettings:
+	"""Distances to outlines."""
+
+	#: Handicap of a run that is met past its end, so that a tie at a joint goes to the arc (cm).
+	joint_slack: float = 1e-9
+
+
+#: Distances to outlines.
+FIELD = FieldSettings()
+
+
+@dataclass(frozen=True)
+class SolidSettings:
+	"""Meshing of solids that are given as signed distances. Lengths are in cm."""
+
+	#: Share of a cell the grid starts off its bounds, so that no node lies on a flat face.
+	offset: float = 0.37
+	#: Cells of empty space round the bounds.
+	padding: int = 2
+	#: Steps that move a vertex onto the surface.
+	steps: int = 8
+	#: Step of the central differences as a share of a cell.
+	probe: float = 0.02
+	#: Least squared gradient length, or step length, that is divided by.
+	flattest: float = 1e-12
+	#: Sheets of nodes sampled at once.
+	slab: int = 24
+	#: Distance within which a vertex lies in the plane of a flat face.
+	flat_slack: float = 1e-4
+
+
+#: Meshing of solids.
+SOLID = SolidSettings()
+
+
+@dataclass(frozen=True)
+class SurfaceNetCell:
+	"""The corners of a grid cell of surface nets."""
+
+	#: Offsets of the eight corners, in cells.
+	corners: tuple[tuple[int, int, int], ...] = tuple((x, y, z) for x in (0, 1) for y in (0, 1) for z in (0, 1))
+
+	@property
+	def edges(self) -> tuple[tuple[int, int], ...]:
+		"""The pairs of corners that an edge joins."""
+		return tuple(
+			(first, second)
+			for first, one in enumerate(self.corners)
+			for second, other in enumerate(self.corners)
+			if first < second and sum(a != b for a, b in zip(one, other)) == 1
+		)
+
+
+#: The corners of a grid cell.
+SURFACE_NET = SurfaceNetCell()
+
+
+@dataclass(frozen=True)
+class SweepSettings:
+	"""Sampling of lines and of the sections swept along them. Lengths are in cm."""
+
+	#: Segments around a swept section.
+	segments: int = 48
+	#: Points of one span of a spline that its length is measured on.
+	samples: int = 600
+	#: Step along a line over which the change of a radius is measured.
+	probe: float = 1e-3
+
+
+#: Sampling of swept shapes.
+SWEEP = SweepSettings()
+
+
+@dataclass(frozen=True)
+class SkinSettings:
+	"""How seats and prints find the flank of a solid. Lengths are in cm."""
+
+	#: Halvings of the search for the flank.
+	halvings: int = 30
+	#: Steps that move an upright print until it stands.
+	settlings: int = 6
+	#: Step of the central differences.
+	probe: float = 0.002
+	#: Height of a print over the skin.
+	lift: float = 0.006
+
+
+#: Seats and prints on a flank.
+SKIN = SkinSettings()

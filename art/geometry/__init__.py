@@ -7,17 +7,22 @@ import bpy
 from materials import Materials
 from materials.types import Falloff, Finish
 
+from .bends import Bends
 from .engravings import Engravings
+from .fields import Fields
 from .helix import Helix
 from .lathe import Lathes
 from .lettering import Lettering
+from .lofts import Lofts
 from .paths import Paths
 from .perforations import Perforations
 from .sheets import Sheets
 from .slicing import Slicer
 from .slab import Slabs
+from .solids import Solids
 from .sliders import Sliders
 from .surface import Surface
+from .sweeps import Sweeps
 
 
 class Geometry:
@@ -31,6 +36,7 @@ class Geometry:
 		self.materials = materials
 		self.paths = Paths()
 		self.slabs = Slabs()
+		self.lofts = Lofts()
 		self.sliders = Sliders(self.paths, self.slabs)
 		self.lathes = Lathes()
 		self.slicer = Slicer()
@@ -39,6 +45,10 @@ class Geometry:
 		self.lettering = Lettering(self.sheets, font_path)
 		self.engravings = Engravings(self.sheets, self.lettering)
 		self.helix = Helix()
+		self.fields = Fields()
+		self.solids = Solids()
+		self.sweeps = Sweeps()
+		self.bends = Bends()
 		self.objects: list[bpy.types.Object] = []
 		self.root = bpy.data.objects.new("model", None)
 		bpy.context.scene.collection.objects.link(self.root)
@@ -49,5 +59,6 @@ class Geometry:
 		part = bpy.data.objects.new(name, mesh)
 		bpy.context.scene.collection.objects.link(part)
 		part.parent = self.root
+		part["finish"] = finish.value
 		self.objects.append(part)
 		return part

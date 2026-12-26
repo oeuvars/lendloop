@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from bisect import bisect_right
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import accumulate
@@ -10,6 +11,7 @@ from math import cos, hypot, pi, sin
 from typing import NamedTuple
 
 import bpy  # noqa: F401  (must load before mathutils)
+import numpy as np
 from mathutils import Vector
 
 from .constants import TESSELLATION
@@ -191,3 +193,111 @@ class Pocket:
 	depth: float
 	#: Radius of the rounded lip (cm).
 	lip: float
+
+
+@dataclass(frozen=True)
+class Section:
+	"""One closed outline of a loft, laid on the u and v axes of its frame."""
+
+	frame: Frame
+	#: The outline in the frame's u and v, with its outward normals.
+	outline: list[PathPoint]
+
+
+#: A distance or distances, which broadcast against each other.
+Distance = float | np.ndarray
+
+#: A signed distance over (u, v), negative inside.
+PlanarField = Callable[[np.ndarray, np.ndarray], np.ndarray]
+
+#: A signed distance over (x, y, z), negative inside.
+Field = Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray]
+
+#: Opposite corners of a box round a solid.
+Bounds = tuple[tuple[float, float, float], tuple[float, float, float]]
+
+
+class Run(NamedTuple):
+	"""A straight run of an outline, between two of its fillets."""
+
+	#: Where the run starts, as (u, v).
+	start: tuple[float, float]
+	#: Where it ends.
+	end: tuple[float, float]
+	#: 1 where the inside of the outline lies to the left of the run, -1 where it lies to the right.
+	inward: float
+
+
+class Arc(NamedTuple):
+	"""A fillet of an outline."""
+
+	#: Middle of the circle, as (u, v).
+	center: tuple[float, float]
+	#: Radius of the circle.
+	radius: float
+	#: From the middle to where the arc starts.
+	first: tuple[float, float]
+	#: From the middle to where it ends.
+	last: tuple[float, float]
+	#: 1 where the arc turns toward increasing angle, -1 the other way.
+	turn: float
+	#: Whether the outline bulges out here. The inside of the circle is then the inside of the outline.
+	convex: bool
+
+
+class Station(NamedTuple):
+	"""A point of a line through space."""
+
+	point: Vector
+	#: Unit direction of travel.
+	heading: Vector
+	#: Length of the line up to here.
+	reach: float
+
+
+@dataclass(frozen=True)
+class Half:
+	"""A meshed solid on one side of a plane, open along it."""
+
+	surface: Surface
+	#: Vertex indices round each open edge.
+	rims: list[list[int]]
+	#: The axis the plane lies across, 0 for x, 1 for y and 2 for z.
+	axis: int
+	#: -1 for the half below the plane and 1 for the half above it.
+	side: float
+
+
+@dataclass(frozen=True)
+class Parted:
+	"""The two halves of a moulding and the floor of the part line between them."""
+
+	near: Surface
+	far: Surface
+	core: Surface
+
+
+@dataclass(frozen=True)
+class SeamLip:
+	"""The shape of a seam along any line and how that line is found. Lengths are cm of the model."""
+
+	#: Width of the seam.
+	gap: float
+	#: Radius with which the skin rolls into it.
+	edge: float
+	#: Depth of its walls.
+	depth: float
+	#: Segments of the roll.
+	segments: int = 3
+	#: Steps that move a point of the line onto the surface and the line.
+	steps: int = 4
+	#: Step of the central differences.
+	probe: float = 0.0015
+	#: Longest move of one step.
+	reach: float = 0.05
+	#: Distance from the line under which a vertex counts as on it.
+	snap: float = 1e-5
+	#: Distance from the level of the holes under which a whole rim counts as that of a hole.
+	on_rim: float = 0.004
+	#: Least squared length that is divided by.
+	flattest: float = 1e-12

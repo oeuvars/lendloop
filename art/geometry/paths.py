@@ -123,6 +123,21 @@ class Paths:
 				)
 		return result
 
+	def crowned(self, outline: list[PathPoint], *, half: float, face: float, rise: float) -> list[PathPoint]:
+		"""A closed path swelled in y, so that a flat face catches light as a line beside a band.
+
+		The face at y = face stands out by rise at x = 0 and by nothing at x = plus and minus half, and every
+		other y grows in the same ratio, so y = 0 stays where it is. The normals are exact. The outline needs
+		points along its faces to carry the curve, which densified gives it.
+		"""
+		points = []
+		for point in outline:
+			stretch = 1 + rise * (1 - (point.x / half) ** 2) / face
+			slope = -2 * rise * point.x * point.y / (half**2 * face)
+			normal = self._unit(point.nx - slope / stretch * point.ny, point.ny / stretch)
+			points.append(PathPoint(point.x, point.y * stretch, *normal))
+		return points
+
 	def box(
 		self,
 		center: tuple[float, float],
