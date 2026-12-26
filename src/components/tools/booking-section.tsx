@@ -112,8 +112,8 @@ export function BookingSection({
 			toast.message(`Request sent. ${lender} has been asked.`);
 		} catch (error) {
 			const reason = errorMessages.describeToBorrower(error);
-			// False for a page the person left and for a section that is gone.
-			if (section?.checkVisibility()) setRefusal(reason);
+			// A page the person left has no rectangles, and neither has a section that is gone.
+			if (section?.getClientRects().length) setRefusal(reason);
 			else toast.error(`The request for ${tool.name} was not sent. ${reason}`);
 		}
 		setIsPending(false);

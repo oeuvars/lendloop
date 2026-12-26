@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useRef, useState, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
 import { DESK_LAYOUT } from "@/components/shell/constants";
 import { Button } from "@/components/ui/button";
 import { ButtonRow } from "@/components/ui/detail/button-row";
@@ -70,10 +71,15 @@ export function ListingForm<Result>({
 
 	async function save(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
-		setHasTriedToSave(true);
-		if (isSending || !listing) return;
-
 		const form = event.currentTarget;
+		// The errors are drawn at once, so that the wrong fields are marked before the focus looks for one.
+		flushSync(() => setHasTriedToSave(true));
+		if (isSending) return;
+		if (!listing) {
+			form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+			return;
+		}
+
 		const sent = draft;
 		setRefusal(null);
 		drafts.startSending(draftKey);
@@ -84,13 +90,13 @@ export function ListingForm<Result>({
 			startTransition(() => {
 				drafts.stopSending(draftKey, { sent });
 				setHasTriedToSave(false);
-				// False for a page the person left and for a form that is gone.
-				if (form.checkVisibility()) onSent?.(result);
+				// A page the person left has no rectangles, and neither has a form that is gone.
+				if (form.getClientRects().length) onSent?.(result);
 			});
 		} catch (error) {
 			drafts.stopSending(draftKey);
 			const reason = errorMessages.describe(error);
-			if (form.checkVisibility()) setRefusal(reason);
+			if (form.getClientRects().length) setRefusal(reason);
 			else toast.error(`${saved.name || listing.name} was not saved. ${reason}`);
 		}
 	}

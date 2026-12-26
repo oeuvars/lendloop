@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePaneFocus } from "@/components/shell/use-pane-focus";
 import { Button } from "@/components/ui/button";
 import { Heading, Subheading } from "@/components/ui/heading";
 import { Notice } from "@/components/ui/notice";
@@ -17,6 +20,15 @@ export function NothingListed({
 	hasHeadingAbove?: boolean;
 }) {
 	const Title = hasHeadingAbove ? Subheading : Heading;
+	const { focusOpenedPane, focusListLink } = usePaneFocus();
+
+	// The notice leaves with the category, and the focus would fall to the document with it.
+	function keepFocus() {
+		// Over the list of a phone the chip "All" takes the focus, because the list has it above the notice.
+		// Everywhere else the opened pane takes it.
+		if (hasHeadingAbove) focusListLink({ to: paths.tools() });
+		else focusOpenedPane();
+	}
 
 	return (
 		<Notice
@@ -29,7 +41,7 @@ export function NothingListed({
 			action={
 				<Button asChild variant="secondary" size="small">
 					{category ? (
-						<Link href={paths.tools()} scroll={false}>
+						<Link href={paths.tools()} scroll={false} onNavigate={keepFocus}>
 							See all tools
 						</Link>
 					) : (
