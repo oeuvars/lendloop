@@ -17,46 +17,51 @@ export class Neighbor {
 		await this.page.goto(PUBLIC_ROUTES.HOME);
 		await clerk.signIn({ page: this.page, emailAddress });
 		await this.page.goto(APP_ROUTES.TOOLS);
-		await expect(this.page.getByRole("heading", { name: APP_NAMES.TOOLS_HEADING, level: 1 })).toBeVisible();
+		await expect(this.page.getByRole("button", { name: APP_NAMES.ACCOUNT_BUTTON })).toBeVisible();
 	}
 
 	async list({ name, description }: Tool) {
 		await this.page.goto(APP_ROUTES.LISTINGS);
-		await this.page.getByRole("button", { name: APP_NAMES.OPEN_LISTING_FORM_BUTTON }).click();
+		await this.page.getByRole("link", { name: APP_NAMES.NEW_LISTING_LINK, exact: true }).click();
+		// Until the address changes, the person's first listing is open with the same fields.
+		await this.page.waitForURL(APP_ROUTES.LISTING_NEW);
 		await this.page.getByRole("textbox", { name: APP_NAMES.NAME_FIELD }).fill(name);
 		await this.choose({ field: APP_NAMES.CATEGORY_FIELD, option: APP_NAMES.CATEGORY_OPTION });
 		await this.choose({ field: APP_NAMES.CONDITION_FIELD, option: APP_NAMES.CONDITION_OPTION });
 		await this.page.getByRole("textbox", { name: APP_NAMES.DESCRIPTION_FIELD }).fill(description);
 		await this.page.getByRole("button", { name: APP_NAMES.SAVE_LISTING_BUTTON, exact: true }).click();
-		await expect(this.row(name)).toBeVisible();
+		await this.expectOpened(name);
 	}
 
 	/** Asks for the first free day. */
 	async request(toolName: string) {
 		await this.page.goto(APP_ROUTES.TOOLS);
-		await this.page.getByRole("link", { name: toolName }).click();
-		await this.page.getByRole("grid").first().getByRole("button", { disabled: false }).first().click();
+		// The row is pressed before a day is chosen, because opening it drops a day chosen before.
+		await this.openRow(toolName);
+		await this.page.getByRole("grid").getByRole("button", { disabled: false }).first().click();
 		await this.page.getByRole("button", { name: APP_NAMES.SEND_REQUEST_BUTTON }).click();
-		await expect(this.page.getByText(APP_NAMES.REQUEST_SENT_NOTICE)).toBeVisible();
+		await expect(this.page.getByRole("heading", { name: APP_NAMES.REQUEST_SENT_HEADING })).toBeVisible();
 	}
 
 	async openRequest(toolName: string) {
 		await this.page.goto(APP_ROUTES.REQUESTS);
-		await expect(this.row(toolName)).toBeVisible();
+		await this.openRow(toolName);
 	}
 
 	async approve(toolName: string) {
 		await this.page.goto(APP_ROUTES.INCOMING);
-		await this.row(toolName).getByRole("button", { name: APP_NAMES.APPROVE_BUTTON }).click();
+		await this.openRow(toolName);
+		await this.page.getByRole("button", { name: APP_NAMES.APPROVE_BUTTON }).click();
 	}
 
-	/** Acts on the incoming page that `approve` left open. */
-	async markReturned(toolName: string) {
-		await this.row(toolName).getByRole("button", { name: APP_NAMES.MARK_RETURNED_BUTTON }).click();
+	/** Acts on the loan that `approve` left open. */
+	async markReturned() {
+		await this.page.getByRole("button", { name: APP_NAMES.MARK_RETURNED_BUTTON }).click();
 	}
 
-	async expectToSee(text: string) {
-		await expect(this.page.getByText(text).first()).toBeVisible();
+	/** An email address the app shows is a link with the address as its text. */
+	async expectToSee(emailAddress: string) {
+		await expect(this.page.getByRole("link", { name: emailAddress, exact: true })).toBeVisible();
 	}
 
 	/** Reads the whole document, so a link target or hidden node counts as seen. */
@@ -64,9 +69,15 @@ export class Neighbor {
 		expect(await this.page.content()).not.toContain(text);
 	}
 
-	/** Scoped to the main region so a toast that names the tool does not match. */
-	private row(toolName: string) {
-		return this.page.getByRole("main").getByRole("listitem").filter({ hasText: toolName });
+	/** Looks only in the list items of `main`, because a loan's facts link to the tool by name too. */
+	private async openRow(toolName: string) {
+		await this.page.getByRole("main").getByRole("listitem").getByRole("link", { name: toolName }).click();
+		await this.expectOpened(toolName);
+	}
+
+	/** The name of the tool is the `h1` only once the address names what is opened. */
+	private async expectOpened(toolName: string) {
+		await expect(this.page.getByRole("heading", { name: toolName, level: 1 })).toBeVisible();
 	}
 
 	private async choose({ field, option }: { field: string; option: string }) {

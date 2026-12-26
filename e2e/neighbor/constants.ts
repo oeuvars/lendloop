@@ -1,12 +1,12 @@
 /**
- * Accessible names and texts the test drives the app by.
+ * Accessible names the test finds the app's controls and headings by.
  */
 export const APP_NAMES = {
-	/** Heading of the tools page, shown once the person's account is ready. */
-	TOOLS_HEADING: "Tools",
+	/** Opens the account menu at the foot of the sidebar. It shows once the person's account exists. */
+	ACCOUNT_BUTTON: /^Account of /,
 
-	/** Opens the new listing form on the listings page. */
-	OPEN_LISTING_FORM_BUTTON: "List a tool",
+	/** Leads from over the list of My listings to the form of a new listing. */
+	NEW_LISTING_LINK: "List a tool",
 
 	/** Label of the tool name input. */
 	NAME_FIELD: "Tool name",
@@ -29,15 +29,15 @@ export const APP_NAMES = {
 	/** Submits the new listing. */
 	SAVE_LISTING_BUTTON: "List tool",
 
-	/** Submits a borrow request from a tool's page. */
+	/** Asks for the chosen days of an opened tool. */
 	SEND_REQUEST_BUTTON: "Request to borrow",
 
-	/** Replaces the request form once Convex has the request. */
-	REQUEST_SENT_NOTICE: "You have asked to borrow this",
+	/** Heads the booking section of a tool once the person's request waits for an answer. */
+	REQUEST_SENT_HEADING: /^You asked for /,
 
-	/** Approves a request on the incoming page. */
-	APPROVE_BUTTON: "Approve",
+	/** Approves a request on the incoming page. The borrower's first name ends it. */
+	APPROVE_BUTTON: /^Approve /,
 
-	/** Closes a loan on the incoming page. */
+	/** Closes an approved loan on the incoming page. */
 	MARK_RETURNED_BUTTON: "Mark returned",
 } as const;

@@ -56,7 +56,7 @@ test("a tool is listed, requested, approved and returned", async ({ browser, req
 	});
 
 	await test.step("the lender marks it returned and the borrower is emailed", async () => {
-		await lender.markReturned(tool.name);
+		await lender.markReturned();
 		await mailbox.expectOne({ recipient: borrowerAddress, subject: EMAIL_SUBJECT.RETURNED(tool.name) });
 	});
 
