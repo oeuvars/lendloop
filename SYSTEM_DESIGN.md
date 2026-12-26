@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.7 |
+| Status | Accepted, version 1.8 |
 | Date | 2026-12-26 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -398,11 +398,11 @@ Convex to n8n, `POST {N8N_LOAN_EVENTS_WEBHOOK_URL}`:
   "recipient": { "firstName": "Asha", "email": "asha@example.com" },
   "tool": { "name": "Cordless drill" },
   "loan": { "startDate": "2027-01-04", "endDate": "2027-01-06" },
-  "link": "https://lendloop.example/requests"
+  "link": "https://lendloop.example/requests/k57a2h9x"
 }
 ```
 
-Those are all the fields. The payload has no user ids, no Clerk ids, no description, and nothing about the other party beyond what the message text needs. `sentAt` is the time of this dispatch attempt and is what the receiver checks for freshness. Reminder items returned by the overdue endpoint have the same shape plus `loan.daysOverdue`, so one delivery sub-workflow handles both.
+Those are all the fields. The payload has no user ids, no Clerk ids, no description, and nothing about the other party beyond what the message text needs. `sentAt` is the time of this dispatch attempt and is what the receiver checks for freshness. Reminder items returned by the overdue endpoint have the same shape plus `loan.daysOverdue`, so one delivery sub-workflow handles both. `link` opens the loan the message is about, at `/incoming/<loan id>` for its lender and at `/requests/<loan id>` for its borrower.
 
 n8n to Convex, on the Convex site URL:
 
@@ -440,7 +440,7 @@ All four are exported to `n8n/workflows/` with `n8n export:workflow`, which writ
 |---|---|
 | `request-notification` | Webhook (POST, Raw Body, response sent by a Respond to Webhook node). Verify the signature and `sentAt`. Respond `401` and stop, or respond `202`. Start `deliver-notification` without waiting for it. |
 | `overdue-reminders` | Schedule trigger, daily at 09:00 community time. Signed GET of overdue loans, 3 tries. One item per loan. Start `deliver-notification` for each item without waiting, so one loan cannot hold up another. |
-| `deliver-notification` | Signed claim carrying the execution id. Stop when not claimed. Render the template for the kind, under the logo, which the app serves as a PNG. Send the email once, with no node retry. Classify the outcome. Report the result, retrying every 2 minutes for up to 1 hour. |
+| `deliver-notification` | Signed claim carrying the execution id. Stop when not claimed. Render the template for the kind, under the logo, which the app serves as a PNG. The button of the email names what its link opens: the request while nothing is booked, the loan after that. Send the email once, with no node retry. Classify the outcome. Report the result, retrying every 2 minutes for up to 1 hour. |
 | `error-handler` | Error Trigger. Signed failure report to Convex with the execution id, the last node executed, and whether the run had reached the send step. Email to the ops address. Set as the error workflow of the other three. |
 
 The send step reports one of three outcomes:
@@ -466,7 +466,7 @@ n8n settings the design depends on:
 | `EXECUTIONS_DATA_PRUNE`, `EXECUTIONS_DATA_MAX_AGE` | `true`, `336` | Stored runs are deleted after 14 days. |
 | `NODE_FUNCTION_ALLOW_BUILTIN` | unset | No workflow needs a Code node to import a module. |
 
-The `n8n-init` compose service runs `n8n import:credentials --input=<file>`, `n8n import:workflow --separate --input=<folder>`, and `n8n publish:workflow --id=<id>` for each workflow, because imported workflows start inactive. A setup script generates the credentials file from `.env`. The file is git-ignored.
+The `n8n-init` compose service runs `n8n import:credentials --input=<file>`, `n8n import:workflow --separate --input=<folder>`, and `n8n publish:workflow --id=<id>` for each workflow, because imported workflows start inactive. A setup script generates the credentials file from `.env`. The file is git-ignored. n8n runs the workflows from its own database, so a changed file in `n8n/workflows/` takes effect when `n8n-init` runs again: stop n8n, then start it with `docker compose up -d n8n`.
 
 ### Retries and visibility
 
@@ -508,7 +508,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 
 - The public page is a server component that preloads `catalog.listed` with `preloadQuery` from `convex/nextjs`, so the list is in the first HTML response and the page works before JavaScript loads. It then stays live through a Convex subscription.
 - App routes are client components on Convex subscriptions. A new incoming request appears on the lender's screen with no refresh, and the nav shows a count of pending incoming requests.
-- `clerkMiddleware()` in `src/proxy.ts` redirects signed-out visitors away from app routes. That is a convenience. Convex is the security boundary. The proxy and `ClerkProvider` name `/sign-in` as the sign-in page, so no environment variable has to. Sign-up is a step of the same page.
+- `clerkMiddleware()` in `src/proxy.ts` redirects signed-out visitors from app routes to the sign-in page, which brings them back to the address they asked for. That is a convenience. Convex is the security boundary. The proxy and `ClerkProvider` name `/sign-in` as the sign-in page, so no environment variable has to. Sign-up is a step of the same page. Clerk's form renders in the browser only, because Clerk adds an element once it has loaded that the server's HTML cannot have.
 - Signed-in pages stand in one frame of three panes: the sidebar, a list, and the one thing opened. All three show from 64rem of width. The sidebar is 13.5rem wide and the list 25rem. The list narrows first, so the opened pane never has less than 30rem. Under 64rem the sidebar is a bar with a full-screen menu, and one pane shows at a time. Admin loans and Admin automation use one wide pane in place of the list and the opened thing.
 - The opened thing is a nested route, so it has an address and survives a reload. A section's `layout.tsx` holds the list, and its pages are the opened pane. With nothing opened, a wide window shows the first row of the list as opened, in place and without a redirect. A phone shows the list, and with something opened only that thing, with a link back that names the list. An action can hand over to another thing than the opened one, for example the approval of the second of two requests. That thing then shows at once, its address takes the place of the first one in the history, and the pane starts at its top. A loan that is closed while its address is open stays in the pane.
 - The tab of the browser names the opened thing. The name comes from the data, because the metadata of a route is static.
@@ -776,10 +776,10 @@ The SMTP connection is an n8n credential. Locally it points at Mailpit and holds
 | Domain rules (`convex-test` with Vitest) | Every row of the authorization matrix for each role, every loan transition including the illegal ones, date overlap cases, the approval race, reminder policy, a claim refused in every state that is not claimable, late results, the move to `unconfirmed` after 15 minutes, and failure reports from before and after the send step. |
 | Signatures | Valid, tampered body, wrong secret, stale timestamp, previous secret during rotation. |
 | HTTP actions | Each endpoint signed and unsigned, and repeated calls for idempotency. |
-| End to end (Playwright) | List a tool, request it from a second account, approve, see the email in Mailpit, mark returned. |
+| End to end (Playwright) | List a tool, request it from a second account, approve, mark returned, with the three emails in Mailpit and the lender's address shown to the borrower only while the loan is approved. The links in the emails open the loan, for a signed-out reader after signing in with an email code. |
 | Workflows | A script posts signed and unsigned events to the n8n webhook and asserts the responses. |
 
-CI on every push and pull request runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally. The Playwright spec is outside that job, because it needs Clerk keys and the whole Compose stack. It runs from a manually started workflow once a claimed Clerk instance exists.
+CI on every push and pull request runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally. The Playwright spec is outside that job, because it needs Clerk keys and the whole Compose stack. It has a workflow of its own, which also builds the app. A push to a branch whose name begins with `e2e/` starts it, or a person by hand once the file is on the default branch.
 
 ## 17. Build order
 
