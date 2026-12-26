@@ -22,19 +22,6 @@ export interface StatusDisplay {
 /** How a specification list arranges a term and its value. */
 export type SpecificationLayout = "inline" | "line";
 
-/** One destination in the signed-in navigation. */
-export interface NavigationLink {
-	href: string;
-	label: string;
-	/** Set to override the match against the current pathname. */
-	isCurrent?: boolean;
-	/** A count shown beside the label, with the sentence a screen reader hears. */
-	badge?: {
-		count: number;
-		label: string;
-	};
-}
-
 /** One black bar of a barcode, measured in narrow-element units. */
 export interface BarcodeBar {
 	offset: number;
@@ -50,7 +37,6 @@ export interface Barcode {
 /** What a `Field` hands to the control inside it. */
 export interface FieldContextValue {
 	controlId: string;
-	labelId: string;
 	/** Ids of the hint and error, when there are any. */
 	describedBy: string | undefined;
 	isInvalid: boolean;

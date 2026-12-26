@@ -1,7 +1,11 @@
 import { TITLE_LETTERS } from "./constants";
 
-const widthOf = (letter: string) =>
-	TITLE_LETTERS.CLASSES.find(({ letters }) => letters.includes(letter))?.width ?? TITLE_LETTERS.OTHER_WIDTH;
+/** The width of one letter, in em. */
+function widthOf(letter: string) {
+	return (
+		TITLE_LETTERS.CLASSES.find(({ letters }) => letters.includes(letter))?.width ?? TITLE_LETTERS.OTHER_WIDTH
+	);
+}
 
 /**
  * How wide the longest word of a title is at most, in em of its size. A line can end after a hyphen that no

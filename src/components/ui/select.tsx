@@ -14,10 +14,6 @@ export function Select(props: ComponentProps<typeof SelectPrimitive.Root>) {
 	return <SelectPrimitive.Root {...props} />;
 }
 
-export function SelectGroup(props: ComponentProps<typeof SelectPrimitive.Group>) {
-	return <SelectPrimitive.Group data-slot="select-group" {...props} />;
-}
-
 export function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>) {
 	return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
@@ -78,16 +74,6 @@ export function SelectContent({
 				</SelectPrimitive.ScrollDownButton>
 			</SelectPrimitive.Content>
 		</SelectPrimitive.Portal>
-	);
-}
-
-export function SelectLabel({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) {
-	return (
-		<SelectPrimitive.Label
-			data-slot="select-label"
-			className={classNames("px-3 pt-3 pb-1 text-data-small text-ink-muted", className)}
-			{...props}
-		/>
 	);
 }
 

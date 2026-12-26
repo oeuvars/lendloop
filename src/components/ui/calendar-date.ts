@@ -14,7 +14,7 @@ export function parseCalendarDate(value: string) {
 }
 
 /** The `YYYY-MM-DD` form of a date's local day. */
-export function formatCalendarDate(date: Date) {
+function formatCalendarDate(date: Date) {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${date.getFullYear()}-${month}-${day}`;
@@ -32,9 +32,4 @@ export function countCalendarDays({ startDate, endDate }: DateRange) {
 	const span = parseCalendarDate(endDate).getTime() - parseCalendarDate(startDate).getTime();
 	// Rounded, because a day that changes the clocks is not 24 hours long.
 	return Math.round(span / CALENDAR.DAY_MS) + 1;
-}
-
-/** A date in words, for example "3 July 2026". */
-export function describeCalendarDate(value: string) {
-	return new Intl.DateTimeFormat(CALENDAR.LOCALE, CALENDAR.SPOKEN_DATE).format(parseCalendarDate(value));
 }

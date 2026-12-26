@@ -239,39 +239,11 @@ export const SELECT = {
 } as const;
 
 /**
- * The date range calendar.
+ * Numbers for counting days on a calendar.
  */
 export const CALENDAR = {
-	/** Accessible name of a calendar that sits outside a field. */
-	NAME: "Choose dates",
-	/** Locale of the dates spoken in the selection sentence. */
-	LOCALE: "en-GB",
-	/** Shape of a spoken date, for example "3 July 2026". */
-	SPOKEN_DATE: { day: "numeric", month: "long", year: "numeric" },
 	/** Length of a day (in milliseconds). */
 	DAY_MS: 24 * 60 * 60 * 1000,
-	/** First column of the grid, where 0 is Sunday. Monday keeps a weekend together. */
-	WEEK_STARTS_ON: 1,
-	/** Media query from which two months show side by side. Matches the `md` breakpoint. */
-	TWO_MONTHS_QUERY: "(min-width: 48rem)",
-	/** Accessible name of the legend. */
-	LEGEND_NAME: "Key",
-	/** Legend word for selected days. */
-	SELECTED: "Selected",
-	/** Legend word for booked days. */
-	BOOKED: "Booked",
-	/** Legend word for the current day. */
-	TODAY: "Today",
-	/** Added to the accessible name of a booked day. */
-	BOOKED_SUFFIX: "booked",
-	/** Sentence for an empty selection. */
-	NONE_SELECTED: "No dates selected.",
-	/** Follows a selection of one day. */
-	DAY_ONE: "day",
-	/** Follows a selection of several days. */
-	DAY_MANY: "days",
-	/** Says how to grow a one-day selection. The longest range and `DAY_MANY` follow it. */
-	EXTEND: "Choose a later day to extend, up to",
 } as const;
 
 /**

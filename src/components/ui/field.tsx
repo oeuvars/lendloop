@@ -49,9 +49,9 @@ export function useFieldControl({
 }
 
 /**
- * A label, hint, and error around one control. `TextField`, `Textarea`, `SelectTrigger`,
- * `DateRangeCalendar`, and `Switch` wire themselves to it. `id` becomes the control's id.
- * Write `error` as a sentence without a prefix, because the field adds one.
+ * A label, hint, and error around one control. `TextField`, `Textarea`, `SelectTrigger`, and
+ * `Switch` wire themselves to it. `id` becomes the control's id. Write `error` as a sentence
+ * without a prefix, because the field adds one.
  *
  * It is a grid of two columns, and the element around the control draws no box, so that a `Textarea`
  * can set its count on the line of the error: the error at the left, the count at the right.
@@ -77,7 +77,6 @@ export function Field({
 }) {
 	const generatedId = useId();
 	const controlId = id ?? generatedId;
-	const labelId = `${controlId}-label`;
 	const hintId = `${controlId}-hint`;
 	const errorId = `${controlId}-error`;
 	const hasHint = Boolean(hint) || isOptional;
@@ -94,7 +93,7 @@ export function Field({
 			{...props}
 		>
 			<div data-slot="field-head" className="col-span-2 mb-1.5 flex flex-wrap gap-x-3 text-small">
-				<label data-slot="field-label" id={labelId} htmlFor={controlId}>
+				<label data-slot="field-label" htmlFor={controlId}>
 					{label}
 				</label>
 				{hasHint && (
@@ -105,7 +104,7 @@ export function Field({
 				)}
 			</div>
 			<div data-slot="field-control" className="contents *:col-span-2">
-				<FieldContext value={{ controlId, labelId, describedBy, isInvalid: Boolean(error) }}>
+				<FieldContext value={{ controlId, describedBy, isInvalid: Boolean(error) }}>
 					{children}
 				</FieldContext>
 			</div>
