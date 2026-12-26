@@ -1,8 +1,12 @@
 name: End to end
 
-# Started by hand, because it needs the keys of a claimed Clerk development instance.
+# A push to an `e2e/` branch starts it. GitHub offers the start by hand only while this file is on the
+# default branch. It needs three Clerk keys as repository secrets, so it is no part of `ci.yml`.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "e2e/**"
 
 permissions:
   contents: read
@@ -81,6 +85,16 @@ jobs:
 
       - name: Run the Playwright test
         run: pnpm exec playwright test
+
+      # A screenshot of each page and the accessible names on it. An earlier failure leaves no folder.
+      - name: Keep the screenshots of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright
+          path: node_modules/.cache/playwright
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Show the container logs
         if: failure()

@@ -271,7 +271,7 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 `.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
 
-`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. It starts only by hand and needs three repository secrets from a claimed Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. This workflow has never been run. GitHub can start it by hand once the file is on the default branch.
+`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack. A push to a branch whose name begins with `e2e/` starts it, and GitHub can start it by hand once the file is on the default branch. It needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users and deletes them when it ends. A failed run keeps its screenshots for seven days.
 
 | Command | What it does |
 |---|---|
@@ -297,9 +297,8 @@ LendLoop stores a first name, a last initial, an email address and the Clerk use
 
 The setup above was followed once from step 1 to step 6, with empty volumes, in a checkout that already had its packages installed. One loan went from listing to return between two accounts, with all three emails in Mailpit. The following was not checked:
 
-- The end-to-end workflow and its Playwright test have never run.
 - The Clerk steps for claiming an instance or creating a new one were not run. The setup used the unclaimed instance with its JWT template.
-- The containers were run with Colima on an Apple silicon Mac. Linux and Docker Desktop were not tried.
+- The containers were run with Colima on an Apple silicon Mac, and on Ubuntu in the end-to-end workflow. Docker Desktop was not tried.
 - Email was sent to Mailpit only, never through a real provider.
 - The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
 - The pages were opened in Chromium only. Safari and Firefox, a screen reader and a real phone were not tried.
