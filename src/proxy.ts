@@ -1,5 +1,5 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { APP_ROUTES } from "@/lib/routes/constants";
+import { APP_ROUTES, PUBLIC_ROUTES } from "@/lib/routes/constants";
 import { CONTENT_SECURITY_POLICY } from "@/lib/security/constants";
 
 /** The browser reaches Convex over HTTP and over a WebSocket on the same host. */
@@ -23,6 +23,7 @@ export default clerkMiddleware(
 		if (isAppRoute(request.nextUrl.pathname)) await auth.protect();
 	},
 	{
+		signInUrl: PUBLIC_ROUTES.SIGN_IN,
 		// Not strict: a prerendered page cannot carry a nonce.
 		contentSecurityPolicy: {
 			directives: {

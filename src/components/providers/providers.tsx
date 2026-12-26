@@ -9,6 +9,8 @@ export function Providers({ children }: { children: ReactNode }) {
 		<ClerkProvider
 			appearance={CLERK_APPEARANCE}
 			localization={CLERK_LOCALIZATION}
+			// Sign-up is a step of the same page, and Clerk finds it from this address.
+			signInUrl={PUBLIC_ROUTES.SIGN_IN}
 			signInFallbackRedirectUrl={APP_ROUTES.HOME}
 			signUpFallbackRedirectUrl={APP_ROUTES.HOME}
 			afterSignOutUrl={PUBLIC_ROUTES.HOME}
