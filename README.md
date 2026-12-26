@@ -204,6 +204,17 @@ node scripts/secret-scan/index.ts
 
 If you delete the n8n volume, delete the Convex volume too. n8n starts its execution ids again at 1, and Convex uses those ids to match a report to its claim.
 
+### Load a changed workflow
+
+n8n runs the workflows from its own database, so a changed file in `n8n/workflows/` has no effect until it is imported.
+
+```bash
+docker compose stop n8n
+docker compose up -d n8n
+```
+
+The second command runs the `n8n-init` container again, which imports and publishes the workflows, and then starts n8n. Stop n8n first, so that only the import writes to its database. Convex tries the events of that time again.
+
 ## Environment variables
 
 `.env.example` lists every variable, with defaults for the ones that are not secret.
