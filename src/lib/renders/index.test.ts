@@ -20,6 +20,16 @@ describe("ToolRenders", () => {
 		["Car ramps", "car-ramps"],
 		["Two-person tent", "tent"],
 		["Watering can", "watering-can"],
+		["Jigsaw", "jigsaw"],
+		["Circular saw", "circular-saw"],
+		["Hedge trimmer", "hedge-trimmer"],
+		["Pressure washer", "pressure-washer"],
+		["Carpet cleaner", "carpet-cleaner"],
+		["Stand mixer", "stand-mixer"],
+		["Pasta machine", "pasta-machine"],
+		["Camp stove", "camp-stove"],
+		["Claw hammer", "claw-hammer"],
+		["Hand plane", "hand-plane"],
 		["  cordless DRILL ", "drill"],
 	])("finds %j", (name, id) => {
 		expect(renders.find(name)?.id).toBe(id);

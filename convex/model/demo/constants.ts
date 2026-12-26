@@ -120,7 +120,7 @@ export const DEMO_TOOLS = {
 			name: "Circular saw",
 			category: "power-tools",
 			condition: "good",
-			description: "165 mm blade. Comes with a rip fence.",
+			description: "18 V saw with a 165 mm blade. Comes with a battery and a rip fence.",
 		},
 		{
 			owner: "Archer",

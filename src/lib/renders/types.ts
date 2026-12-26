@@ -14,7 +14,17 @@ export type ToolRenderId =
 	| "roof-ladder"
 	| "car-ramps"
 	| "tent"
-	| "watering-can";
+	| "watering-can"
+	| "jigsaw"
+	| "circular-saw"
+	| "hedge-trimmer"
+	| "pressure-washer"
+	| "carpet-cleaner"
+	| "stand-mixer"
+	| "pasta-machine"
+	| "camp-stove"
+	| "claw-hammer"
+	| "hand-plane";
 
 /** A studio picture of a tool at prepared widths. `width` and `height` are those of the largest file. */
 export interface ToolRender {
