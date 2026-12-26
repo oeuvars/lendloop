@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.9 |
+| Status | Accepted, version 1.10 |
 | Date | 2026-12-26 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -587,16 +587,16 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 
 ### Visual language
 
-LendLoop looks like the product sheet of a precision instrument. Tools are shown the way a camera maker shows a camera: studio renders on cool grey, a grotesque headline, and specifications set in monospace.
+LendLoop looks like the product sheet of a precision instrument. Tools are shown the way a camera maker shows a camera: studio renders on cool grey, a plain technical headline, and specifications set in monospace.
 
 | Element | Rule |
 |---|---|
 | Ground | Cool grey that shifts slowly from light (`#e6e8eb`) to deeper (`#c9ced5`). No pure white page. Dark theme for signed-in views: near-black ground with the same accent. On signed-in pages the ground lies under the sidebar and the list. The opened thing stands on a raised surface (`#fafbfc`, dark `#25292e`), and the opened row of the list has the same fill, so the two read as one sheet. |
-| Ink | Black for text and rules. One mid grey for secondary text. |
+| Ink | Black for text and rules. One mid grey for secondary text, `#4d5158` on light and `#aab0b9` on dark. |
 | Accent | Volt, a yellow-green (`#dffd0a`). It appears only as a solid block behind black text: a count, a price-tag style label, a highlighted word, and a request that waits for an answer, as its status in a row and as its days on a strip. The selected filter is black. The logo is the one other place for it. It is never a text color and never a gradient. |
 | Signal | One red (`#b3121d` on light, `#ff7a70` on dark) for errors, overdue loans and destructive actions, always with text that carries the meaning. |
-| Display type | One neo-grotesque sans, weight 400 to 500, tight tracking, large sizes. Headlines break into short lines. |
-| Data type | One monospace face, uppercase, small, for the links of the sidebar, button labels, specifications, statuses, short dates, counts and identifiers. Names of facts, form labels and hints are small sans in the grey ink. Body copy stays in the sans at small sizes. |
+| Display type | Supreme at weight 450, a technical sans whose round letters have straight sides. It draws the headlines and all other text. Tight tracking, large sizes. Headlines break into short lines. Its file is in `src/app/fonts/supreme/` with its licence, which forbids passing it on, so the repository stays private while the file is in it. |
+| Data type | One monospace face, uppercase, at 13px and 12px, for the links of the sidebar, button labels, specifications, statuses, short dates, counts and identifiers. It is Cartograph CF Light for a person who has it installed and Spline Sans Mono for everybody else. Capitals are equally tall and a label is equally wide in both, so a page has one layout. No file of Cartograph CF is served, because its maker licenses web use by domain. Names of facts, form labels and hints are small sans in the grey ink. Body copy stays in the sans at small sizes. |
 | Logo | A carabiner with its gate open, alone or beside the name in Special Gothic Condensed One. The gate, the part that moves, is volt in both themes. The loop and the name take the color of the text around them, black on a light theme and light grey on a dark one. Every header has the logo, with the carabiner alone where the name does not fit. On a phone with something opened, the link back stands in its place. A page or a list with nothing to show has it as a picture. App icons, the browser icon and the emails have it on a black block, with a light loop. `src/components/ui/logo.tsx` draws it and `brand/instrument/` holds the masters. |
 | Marks | Plus-shaped registration marks at section corners, 1px rules beside specification lists, a thin circle outline behind the tape measure, a label block with a barcode. Each one marks structure and none is scattered for decoration. |
 | Imagery | Studio renders of five tools (cordless drill, torch, sheet sander, tape measure, socket set) designed as one family in the manner of Dieter Rams: off-white plastic, matte black grips and controls, plain metal, and one orange control on each. No tool carries a brand or copies a real product. They are made with Blender from `art/` and published as cutouts on a transparent ground. Soft light, no cast color. Each tool is shown whole and is never drawn larger than its file at a device pixel ratio of 2. On the homepage each tool casts a soft shadow down and to the right, away from the daylight. |
@@ -901,6 +901,7 @@ CI on every push and pull request runs typecheck, lint, the Vitest suite in a si
 - Availability moved to a maintained index once listings pass the sizing assumption in section 1, and a time zone per community if LendLoop serves more than one neighborhood.
 - The paid plan of Workers, or a shared cache that is purged with every delete, once pictures are read more than 100,000 times a day.
 - A way for neighbors to report a picture, and for an admin to take away a picture and keep the listing.
+- The maker's web licence for Cartograph CF, so that every visitor sees the label face. Its file is then one more `src` entry of the `@font-face` rule in `src/app/globals.css`.
 
 ## 20. Verification
 
