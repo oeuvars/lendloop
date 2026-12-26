@@ -21,7 +21,7 @@ export const ACCOUNT_GATE = {
  * The signed-in navigation.
  */
 export const APP_NAVIGATION = {
-	/** Link that jumps past the top bar. */
+	/** Link that jumps past the sidebar, or past the bar of a phone. */
 	SKIP_LABEL: "Skip to content",
 
 	/** What needs the person now. */
@@ -120,14 +120,22 @@ export const ACCOUNT_PENDING = {
 } as const;
 
 /**
- * Titles of the notice a pane shows when what it holds fails.
+ * Titles of the notice that stands where a pane or a page failed.
  */
 export const PANE_FAILURE = {
-	/** The opened thing, or a page that has one pane. */
+	/** The opened thing, a page that has one pane, or the whole page when nothing else can be shown. */
 	PAGE_TITLE: "This page could not load",
 
 	/** The list beside the opened thing. */
 	LIST_TITLE: "This list could not load",
+} as const;
+
+/**
+ * What the opened pane says when the address names nothing the person can open.
+ */
+export const OPENED_NOT_FOUND = {
+	/** Follows a title that says what was not found. */
+	REASON: "It may belong to someone else, or the link may be wrong.",
 } as const;
 
 /**

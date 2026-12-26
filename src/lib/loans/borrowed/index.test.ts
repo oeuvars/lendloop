@@ -37,6 +37,34 @@ describe("BorrowedLoans", () => {
 		});
 	});
 
+	it("words a waiting request from its days and its lender alone", () => {
+		const request = {
+			startDate: "2027-01-10",
+			endDate: "2027-01-12",
+			lender: { firstName: "Ada", lastInitial: "N" },
+		};
+
+		expect(borrowed.waitingWords(request, { dates })).toEqual({
+			title: "You asked for 10 to 12\u00a0January.",
+			subtitle: "Ada N. has not answered yet.",
+		});
+	});
+
+	it.each([
+		{
+			status: "requested",
+			done: "Request cancelled. Ada N. gets an email.",
+			failed: "The request was not cancelled.",
+		},
+		{
+			status: "approved",
+			done: "Loan cancelled. Ada N. gets an email.",
+			failed: "The loan was not cancelled.",
+		},
+	] as const)("words the cancellation at status $status", ({ status, done, failed }) => {
+		expect(borrowed.cancellationWords(makeBorrowedLoan("one", { status }))).toEqual({ done, failed });
+	});
+
 	it("says when to pick a booked tool up", () => {
 		expect(summaryOf({ status: "approved" })).toMatchObject({
 			title: "Pick it up from Ada on Sunday.",

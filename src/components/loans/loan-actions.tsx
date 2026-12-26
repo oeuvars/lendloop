@@ -106,13 +106,10 @@ export function LoanActions({
 	}
 
 	function cancel(loan: BorrowedLoan) {
-		const isApproved = loan.status === "approved";
-
 		focusOpenedPane();
 		void reportOutcome({
 			change: cancelLoan({ loanId: loan.loanId }),
-			done: `${isApproved ? "Loan" : "Request"} cancelled. ${neighborNames.describe(loan.lender)} gets an email.`,
-			failed: `The ${isApproved ? "loan" : "request"} was not cancelled.`,
+			...loanBook.cancellationWords(loan),
 		});
 	}
 

@@ -2,7 +2,7 @@ import type { DateWriter } from "@/lib/dates/writer";
 import { neighborNames } from "@/lib/neighbors";
 import { toolFacts } from "@/lib/tool-facts";
 import { REMINDER_POLICY } from "../../../../shared/constants";
-import type { BorrowedLoan } from "../../../../shared/types";
+import type { BorrowedLoan, DateRange, Neighbor } from "../../../../shared/types";
 import { BORROWER_BARS, BORROWER_ENDINGS } from "../constants";
 import type { DayPhrases } from "../day-phrases";
 import type { LoanPhases } from "../phases";
@@ -37,6 +37,24 @@ export class BorrowedLoans {
 		};
 	}
 
+	/** What the borrower reads while a request waits for the lender. */
+	waitingWords(request: DateRange & { lender: Neighbor }, { dates }: { dates: DateWriter }) {
+		return {
+			title: `You asked for ${dates.long(request)}.`,
+			subtitle: `${neighborNames.describe(request.lender)} has not answered yet.`,
+		};
+	}
+
+	/** What the borrower is told once a cancellation went through, and when it did not. */
+	cancellationWords({ status, lender }: Pick<BorrowedLoan, "status"> & { lender: Neighbor }) {
+		const isApproved = status === "approved";
+
+		return {
+			done: `${isApproved ? "Loan" : "Request"} cancelled. ${neighborNames.describe(lender)} gets an email.`,
+			failed: `The ${isApproved ? "loan" : "request"} was not cancelled.`,
+		};
+	}
+
 	private describeStanding(
 		loan: BorrowedLoan,
 		{ dates }: { dates: DateWriter },
@@ -47,11 +65,7 @@ export class BorrowedLoans {
 
 		switch (this.phases.phaseOf(loan, { today: dates.today })) {
 			case "requested":
-				return {
-					title: `You asked for ${dates.long(loan)}.`,
-					subtitle: `${name} has not answered yet.`,
-					note: null,
-				};
+				return { ...this.waitingWords(loan, { dates }), note: null };
 			case "booked":
 				return {
 					title: `Pick it up from ${firstName} ${this.phrases.on(loan.startDate, { dates })}.`,
@@ -106,7 +120,7 @@ export class BorrowedLoans {
 
 		switch (this.phases.phaseOf(loan, { today: dates.today })) {
 			case "requested":
-				return { label: BORROWER_BARS.REQUESTED, sentence: `You asked for ${days}.` };
+				return { label: BORROWER_BARS.REQUESTED, sentence: this.waitingWords(loan, { dates }).title };
 			case "booked":
 				return { label: BORROWER_BARS.APPROVED, sentence: `You have it booked for ${days}.` };
 			case "late": {

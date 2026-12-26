@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/toast";
 import { booking } from "@/lib/booking";
 import { REQUEST_DATES } from "@/lib/booking/constants";
 import { errorMessages } from "@/lib/errors";
+import { loanBook } from "@/lib/loans";
 import { neighborNames } from "@/lib/neighbors";
 import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
@@ -126,8 +127,7 @@ export function BookingSection({
 		setTurnedPage(page);
 		void reportOutcome({
 			change: cancel({ loanId }),
-			done: `Request cancelled. ${lender} gets an email.`,
-			failed: "The request was not cancelled.",
+			...loanBook.cancellationWords({ status: "requested", lender: tool.lender }),
 		});
 	}
 
@@ -155,11 +155,14 @@ export function BookingSection({
 		}
 
 		switch (blocker.kind) {
-			case "already-requested":
-				return {
-					title: `You asked for ${dates.long(blocker.dates)}.`,
-					note: `${lender} has not answered yet.`,
-				};
+			case "already-requested": {
+				const { title, subtitle } = loanBook.waitingWords(
+					{ ...blocker.dates, lender: tool.lender },
+					{ dates },
+				);
+
+				return { title, note: subtitle };
+			}
 			case "own-tool":
 				return { title: "Booked days", note: "Neighbors can ask for any day that is free." };
 			case "too-many-requests":

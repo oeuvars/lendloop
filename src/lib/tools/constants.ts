@@ -29,6 +29,14 @@ export const LISTING_GROUPS = {
 } as const;
 
 /**
+ * What a person who has listed nothing is told.
+ */
+export const LISTING_OFFER = {
+	/** What listing a tool leads to. The words before it speak of tools, so it says "one". */
+	INVITATION: "List one and your neighbors can ask to borrow it.",
+} as const;
+
+/**
  * Words about the removal of a listing.
  */
 export const REMOVAL_DISPLAY = {

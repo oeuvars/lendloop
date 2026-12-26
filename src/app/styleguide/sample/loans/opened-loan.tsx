@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OPENED_NOT_FOUND } from "@/components/shell/constants";
 import { useDates } from "@/components/shell/use-dates";
 import { useOpenedId } from "@/components/shell/use-opened-id";
 import { Button } from "@/components/ui/button";
@@ -107,7 +108,7 @@ export function OpenedLoan() {
 		return (
 			<EmptyPane loop="large">
 				<DetailHeader title="Loan not found">
-					<p>It may belong to someone else, or the link may be wrong.</p>
+					<p>{OPENED_NOT_FOUND.REASON}</p>
 					<ButtonRow className="mt-6">
 						<Button asChild>
 							<Link href={SAMPLE_ROUTES.LOANS}>See all loans</Link>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OPENED_NOT_FOUND } from "@/components/shell/constants";
 import { OpenedTitle } from "@/components/shell/opened-title";
 import { Button } from "@/components/ui/button";
 import { ButtonRow } from "@/components/ui/detail/button-row";
@@ -12,7 +13,7 @@ export function ListingNotFound({ openedId }: { openedId: string }) {
 		<EmptyPane loop="large">
 			<OpenedTitle id={openedId}>Listing not found</OpenedTitle>
 			<DetailHeader title="Listing not found">
-				<p>It may belong to someone else, or the link may be wrong.</p>
+				<p>{OPENED_NOT_FOUND.REASON}</p>
 				<ButtonRow className="mt-6">
 					<Button asChild>
 						<Link href={APP_ROUTES.LISTINGS} scroll={false}>

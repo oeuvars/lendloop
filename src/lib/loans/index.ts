@@ -1,6 +1,13 @@
 import type { LoanDisplayStatus } from "@/components/ui/types";
 import type { DateWriter } from "@/lib/dates/writer";
-import type { BorrowedLoan, IncomingLoan, Loan, LoanActivity } from "../../../shared/types";
+import type {
+	BorrowedLoan,
+	DateRange,
+	IncomingLoan,
+	Loan,
+	LoanActivity,
+	Neighbor,
+} from "../../../shared/types";
 import { BorrowedLoans } from "./borrowed";
 import { DayPhrases } from "./day-phrases";
 import { LoanHistory } from "./history";
@@ -63,6 +70,16 @@ export class LoanBook {
 
 	borrowedLoan(opened: { loan: BorrowedLoan; dates: DateWriter }) {
 		return this.borrowed.summary(opened);
+	}
+
+	/** What the borrower reads while a request waits for the lender. */
+	waitingWords(request: DateRange & { lender: Neighbor }, { dates }: { dates: DateWriter }) {
+		return this.borrowed.waitingWords(request, { dates });
+	}
+
+	/** What the borrower is told once a cancellation went through, and when it did not. */
+	cancellationWords(loan: Pick<BorrowedLoan, "status"> & { lender: Neighbor }) {
+		return this.borrowed.cancellationWords(loan);
 	}
 
 	/** The request to answer once this one is declined, or null. */

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Heading, Subheading } from "@/components/ui/heading";
 import { Notice } from "@/components/ui/notice";
+import { BORROWING_OFFER } from "@/lib/loans/constants";
 import { APP_ROUTES } from "@/lib/routes/constants";
 
 /** The person has not asked for a tool yet. */
@@ -23,7 +24,7 @@ export function NoRequests({
 				</Button>
 			}
 		>
-			Find a tool and ask for the days you need it.
+			{BORROWING_OFFER.INVITATION}
 		</Notice>
 	);
 }

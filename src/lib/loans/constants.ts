@@ -37,7 +37,7 @@ export const QUEUE_GROUPS = {
 	/** Loans past their end date. */
 	LATE: { title: "Late" },
 
-	/** Requests that wait for this person's answer. */
+	/** Requests that wait for this person's answer. Incoming shows the note too, while nobody has asked. */
 	TO_ANSWER: {
 		title: "To answer",
 		note: "When a neighbor asks to borrow one of your tools, you answer here.",
@@ -57,6 +57,14 @@ export const QUEUE_GROUPS = {
 
 	/** Returned, declined, cancelled and expired loans. */
 	CLOSED: { title: "Closed" },
+} as const;
+
+/**
+ * What a person who has borrowed nothing is told.
+ */
+export const BORROWING_OFFER = {
+	/** How a loan starts. A button that leads to the tools stands under it. */
+	INVITATION: "Find a tool and ask for the days you need it.",
 } as const;
 
 /**

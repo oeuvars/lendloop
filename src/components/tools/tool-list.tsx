@@ -43,7 +43,7 @@ function CategoryList({ category }: { category?: ToolCategory }) {
 	if (status === "Exhausted" && results.length === 0) {
 		return (
 			<EmptyQueue>
-				<NothingListed category={category} hasHeadingAbove />
+				<NothingListed category={category} isInList />
 			</EmptyQueue>
 		);
 	}

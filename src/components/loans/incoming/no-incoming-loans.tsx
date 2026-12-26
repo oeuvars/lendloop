@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Heading, Subheading } from "@/components/ui/heading";
 import { Notice } from "@/components/ui/notice";
+import { QUEUE_GROUPS } from "@/lib/loans/constants";
 import { APP_ROUTES } from "@/lib/routes/constants";
 
 /** Nobody has asked for a tool yet. */
@@ -23,7 +24,7 @@ export function NoIncomingLoans({
 				</Button>
 			}
 		>
-			When a neighbor asks to borrow one of your tools, you answer here.
+			{QUEUE_GROUPS.TO_ANSWER.note}
 		</Notice>
 	);
 }
