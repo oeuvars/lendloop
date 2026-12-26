@@ -17,7 +17,7 @@ export function ToolColumns() {
 
 	return (
 		<>
-			<p className="mt-6 max-w-[40ch] text-small text-ink-muted">
+			<p className="mt-6 max-w-[42ch] text-small text-ink-muted">
 				{groups.length > 0 ? "Sign in to see who lends each tool and the dates it is free." : emptySentence}
 			</p>
 			<div className="mt-12 xl:grid xl:grid-cols-7 xl:gap-x-6">

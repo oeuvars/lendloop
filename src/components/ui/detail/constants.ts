@@ -23,26 +23,26 @@ export const DETAIL_SKELETON = {
 
 /**
  * How wide the letters of a title are at most, in em of its size. Each class has the width of its widest
- * letter, rounded up. The numbers belong to the font of the titles with its letter spacing of -0.045em, and
+ * letter, rounded up. The numbers belong to the font of the titles with its letter spacing of -0.035em, and
  * another font or spacing needs new ones.
  */
 export const TITLE_LETTERS = {
 	/** Classes of letters of one width, from the narrowest to the widest. */
 	CLASSES: [
 		// The narrowest letters and signs.
-		{ letters: "ijlI.,'’", width: 0.21 },
+		{ letters: "ijlI.,'’", width: 0.24 },
 		// Letters and signs a little wider than those.
-		{ letters: "frtJ1-/", width: 0.35 },
-		// The other small letters, without m and w.
-		{ letters: "abcdeghknopqsuvxyz", width: 0.55 },
-		// Both cases of m.
-		{ letters: "mM", width: 0.84 },
-		// The widest letter.
-		{ letters: "W", width: 0.95 },
+		{ letters: "frt1", width: 0.34 },
+		// The other small letters, without m and w, and two signs.
+		{ letters: "abcdeghknopqsuvxyz-/", width: 0.54 },
+		// The small m and w.
+		{ letters: "mw", width: 0.83 },
+		// The widest letters.
+		{ letters: "MW", width: 0.93 },
 	],
 
-	/** The width of everything else: w, the other capitals, the other digits and any other sign. */
-	OTHER_WIDTH: 0.73,
+	/** The width of everything else: the other capitals, the other digits and any other sign. */
+	OTHER_WIDTH: 0.66,
 } as const;
 
 /**

@@ -12,7 +12,7 @@ export function QueueSkeleton({ label }: { label: string }) {
 				<div
 					key={row}
 					aria-hidden="true"
-					className="grid h-17 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-6"
+					className="grid h-17 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-6 max-[22.5rem]:gap-x-2 max-[22.5rem]:pr-5"
 				>
 					<span className="size-10 rounded-full bg-(--lift,var(--surface-raised)) opacity-70" />
 					<div className="grid gap-2.25">

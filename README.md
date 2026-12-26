@@ -371,3 +371,7 @@ The setup above was followed once from step 1 to step 6, with empty volumes, in 
 - The photos Worker was deployed on a route of a domain. A `workers.dev` address was not tried.
 - The pages were opened in Chromium only. Safari and Firefox, a screen reader and a real phone were not tried.
 - Signing in was tried with an email address and a password, and with an email code in the end-to-end workflow. A password reset, a second factor and sign-in through Google were not.
+
+## Fonts
+
+Supreme, the typeface of the interface, is in `src/app/fonts/supreme/` as [Fontshare](https://www.fontshare.com/fonts/supreme) ships it, with its licence beside it. The licence forbids passing the file on, so this repository must not be made public while the file is in it.

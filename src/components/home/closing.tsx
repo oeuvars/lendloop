@@ -20,7 +20,8 @@ export function Closing() {
 					Ask for a tool <br />
 					or list your own
 				</h2>
-				<p className="mt-6 max-w-[40ch] text-small">
+				{/* On a phone it takes 8px of the page's right padding, or its words need a third line. */}
+				<p className="mt-6 max-w-[42ch] text-small max-md:-mr-2">
 					To borrow, pick your dates and send the owner a request. To lend, list a tool and approve or decline each request for it.
 				</p>
 			</div>

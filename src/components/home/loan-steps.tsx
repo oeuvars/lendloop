@@ -20,7 +20,7 @@ export function LoanSteps() {
 					{/* Behind the heading's text, so the block does not cover the descender above it. */}
 					<VoltLabel className="relative -z-10">comes back</VoltLabel>
 				</h2>
-				<ol className="mt-10 max-w-[40ch]">
+				<ol className="mt-10 max-w-[42ch]">
 					<li className="border-t py-4">
 						<h3 className="text-data">Request</h3>
 						<p className="mt-1 text-small">
@@ -29,7 +29,8 @@ export function LoanSteps() {
 					</li>
 					<li className="border-t py-4">
 						<h3 className="text-data">Approve</h3>
-						<p className="mt-1 text-small">
+						{/* Its column can be a few pixels short of two lines, which the space beside it gives. */}
+						<p className="mt-1 text-small max-lg:-mr-1">
 							You approve or decline it. Once approved, each of you sees the other&rsquo;s email to arrange pickup.
 						</p>
 					</li>
@@ -38,7 +39,7 @@ export function LoanSteps() {
 						<p className="mt-1 text-small">You mark the tool returned when it is back.</p>
 					</li>
 				</ol>
-				<p className="mt-6 max-w-[40ch] text-small text-ink-muted">
+				<p className="mt-6 max-w-[42ch] text-small text-ink-muted">
 					If a tool is late, the borrower gets an email reminder, then another every {REMINDER_POLICY.INTERVAL_DAYS} days
 					until you mark it returned, {REMINDER_POLICY.MAX_REMINDERS} at most.
 				</p>

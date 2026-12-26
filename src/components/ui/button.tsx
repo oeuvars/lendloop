@@ -19,9 +19,9 @@ export const buttonVariants = cva(
 				quiet: "text-ink underline decoration-1 underline-offset-4 pointer-coarse:min-w-11",
 			},
 			size: {
-				medium: "min-h-11 py-2 text-data leading-[1.3]",
+				medium: "min-h-11 py-2 text-data leading-[1.2]",
 				// 32px to look at, 44px to touch.
-				small: "min-h-8 py-1 text-data-small leading-[1.3] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px]",
+				small: "min-h-8 py-1 text-data-small leading-[1.2] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px]",
 			},
 		},
 		compoundVariants: [

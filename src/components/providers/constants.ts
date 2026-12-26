@@ -18,7 +18,7 @@ export const CLERK_SIGN_IN = {
 	LINK: "relative text-small font-normal text-ink underline decoration-1 underline-offset-4 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3",
 
 	/** The words in an outlined pill, set like the kit's buttons. */
-	PILL_TEXT: "text-data font-normal leading-[1.3]",
+	PILL_TEXT: "text-data leading-[1.2]",
 
 	/** What went wrong, under a field or a code. */
 	ERROR: "text-small text-signal",
@@ -93,6 +93,14 @@ export const CLERK_APPEARANCE = {
 		/** Codes. */
 		fontFamilyMono: "var(--font-mono)",
 
+		/** The page has one weight for its text and Clerk has four, so all four of Clerk's take the page's. */
+		fontWeight: {
+			normal: "var(--font-weight-normal)",
+			medium: "var(--font-weight-normal)",
+			semibold: "var(--font-weight-normal)",
+			bold: "var(--font-weight-normal)",
+		},
+
 		/** Base corner radius. */
 		borderRadius: "var(--radius-panel)",
 	},
@@ -116,7 +124,7 @@ export const CLERK_APPEARANCE = {
 			"flex items-center justify-center rounded-full border border-ink bg-surface font-mono text-data text-ink before:content-(--initial)",
 
 		/** Primary action, the kit's black pill. */
-		formButtonPrimary: "min-h-11 rounded-full px-6 font-mono text-data leading-[1.3] shadow-none hover:opacity-85",
+		formButtonPrimary: "min-h-11 rounded-full px-6 font-mono text-data leading-[1.2] shadow-none hover:opacity-85",
 
 		/** Provider button with a text label. */
 		socialButtonsBlockButton:
@@ -238,7 +246,7 @@ export const CLERK_APPEARANCE = {
 			backLink: `self-start ${CLERK_SIGN_IN.LINK}`,
 
 			/** Primary button, as wide as its word. */
-			formButtonPrimary: "mt-1 w-auto self-start font-normal lg:mt-0",
+			formButtonPrimary: "mt-1 w-auto self-start lg:mt-0",
 
 			/** Arrow after the word of the primary button. */
 			buttonArrowIcon: "hidden",

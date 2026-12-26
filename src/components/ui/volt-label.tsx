@@ -42,7 +42,7 @@ export function VoltLabel({
 		<Component data-slot="volt-label" className={classNames(voltLabelVariants({ size }), className)} {...props}>
 			<Slot.Slottable>{children}</Slot.Slottable>
 			{unit && (
-				<span data-slot="volt-label-unit" className="align-[1em] text-[0.42em] leading-none tracking-normal">
+				<span data-slot="volt-label-unit" className="align-[1em] text-[0.42em] leading-none tracking-normal [word-spacing:-0.04em]">
 					{" "}
 					{unit}
 				</span>

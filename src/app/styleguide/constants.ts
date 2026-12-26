@@ -146,7 +146,7 @@ export const PALETTE = {
 		{ token: "surface", role: "Fields, dialogs, menus, calendar", light: "#f0f2f4", dark: "#1a1d21" },
 		{ token: "surface-raised", role: "Highlighted item and hover", light: "#fafbfc", dark: "#25292e" },
 		{ token: "ink", role: "Text and strong rules", light: "#000000", dark: "#eceef1" },
-		{ token: "ink-muted", role: "Secondary text", light: "#4d5158", dark: "#9ea4ad" },
+		{ token: "ink-muted", role: "Secondary text", light: "#4d5158", dark: "#aab0b9" },
 		{ token: "rule", role: "Dividers between rows", light: "rgb(0 0 0 / 0.18)", dark: "rgb(255 255 255 / 0.16)" },
 		{ token: "volt", role: "Block behind text", light: "#dffd0a", dark: "#dffd0a" },
 		{ token: "on-volt", role: "Text on volt", light: "#000000", dark: "#000000", on: "volt" },
@@ -197,8 +197,8 @@ export const TYPE_SCALE = {
 		{ className: "text-heading", size: "1.25rem", copy: "You have no requests" },
 		{ className: "text-body", size: "1rem", copy: "Pick your dates and the lender approves or declines." },
 		{ className: "text-small", size: "0.875rem", copy: "Asha K. has not answered yet." },
-		{ className: "text-data", size: "0.75rem", copy: "12 Jan to 14 Jan" },
-		{ className: "text-data-small", size: "0.6875rem", copy: "Trusted Lender" },
+		{ className: "text-data", size: "0.8125rem", copy: "12 Jan to 14 Jan" },
+		{ className: "text-data-small", size: "0.75rem", copy: "Trusted Lender" },
 	],
 } as const;
 

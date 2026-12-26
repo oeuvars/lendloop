@@ -12,9 +12,9 @@ export function PaletteSection() {
 		<Section section={SECTIONS.PALETTE}>
 			<Specimen title="Color tokens">
 				{(theme) => (
-					<ul className="grid gap-x-6 sm:grid-cols-2">
+					<ul className="grid gap-x-3 sm:grid-cols-2">
 						{PALETTE.TOKENS.map(({ token, role, on, ...values }: PaletteToken) => (
-							<li key={token} className="flex gap-3 border-b py-3">
+							<li key={token} className="flex gap-2 border-b py-3">
 								<span
 									aria-hidden="true"
 									className="size-10 shrink-0 border border-ink/40"

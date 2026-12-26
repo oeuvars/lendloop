@@ -45,7 +45,7 @@ export function ToolHeader({
 						{specifications && <Specifications items={specifications} />}
 						{description && (
 							// Starts under the fourth of seven days, inset like their numbers.
-							<p className="wrap-break-word whitespace-pre-line not-first:mt-3 pane-wide:col-start-2 pane-wide:pl-2 pane-wide:not-first:mt-0">
+							<p className="wrap-break-word whitespace-pre-line not-first:mt-3 pane-wide:col-start-2 pane-wide:pl-2 pane-wide:not-first:mt-0 pane-narrow:-mr-2.5">
 								{description}
 							</p>
 						)}
@@ -83,7 +83,7 @@ export function ToolHeader({
 			>
 				{description && (
 					// In a wide pane it is no wider than the form under it, which keeps it clear of the picture.
-					<p className="wrap-break-word whitespace-pre-line pane-wide:max-w-85">{description}</p>
+					<p className="wrap-break-word whitespace-pre-line pane-wide:max-w-85 pane-narrow:-mr-2.5">{description}</p>
 				)}
 			</DetailHeader>
 		);
@@ -144,8 +144,9 @@ export function ToolHeader({
 			}
 		>
 			{description && (
-				// In a wide pane it stands beside the picture, so it is narrow enough to stay clear of it.
-				<p className="wrap-break-word whitespace-pre-line pane-wide:max-w-72 pane-wide:text-small">
+				// In a wide pane it stands beside the picture, so it is narrow enough to stay clear of it. In a narrow
+				// one it takes 10px of the right padding, so that a line of a phone holds fifty letters.
+				<p className="wrap-break-word whitespace-pre-line pane-wide:max-w-72 pane-wide:text-small pane-narrow:-mr-2.5">
 					{description}
 				</p>
 			)}

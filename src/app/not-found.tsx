@@ -14,7 +14,8 @@ export default function NotFound() {
 		<div className="flex min-h-dvh flex-col">
 			<LogoBar href={PUBLIC_ROUTES.HOME} />
 			<main className="flex grow flex-col justify-between gap-x-8 gap-y-12 overflow-clip px-4 pt-10 md:flex-row md:px-8 md:pt-14">
-				<div className="flex flex-col items-start">
+				{/* Keeps the width of its words beside the drawing, which gives way instead. */}
+				<div className="flex flex-col items-start md:shrink-0">
 					<p className="text-display-2">
 						<VoltLabel unit="not found" className="whitespace-nowrap">
 							404
@@ -24,7 +25,7 @@ export default function NotFound() {
 						This page <br />
 						is not here
 					</h1>
-					<p className="mt-6 max-w-[40ch] text-small">
+					<p className="mt-6 max-w-[42ch] text-small">
 						The address may have a typo, or the page was taken down.
 					</p>
 					<Button asChild hasArrow className="mt-8 md:mb-12">
