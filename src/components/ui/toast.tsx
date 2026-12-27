@@ -19,8 +19,8 @@ export function Toaster(props: ToasterProps) {
 		"flex w-(--width) items-center gap-2 rounded-panel border border-ink bg-surface-raised px-3 py-3 font-sans text-small text-ink",
 		// The type selector outranks the plain colors above.
 		"data-[type=error]:border-signal data-[type=error]:text-signal",
-		"motion-safe:duration-150! motion-safe:*:duration-150! motion-reduce:transition-none!",
-		"data-[mounted=false]:[--y:translateY(0.5rem)]! data-[front=true]:data-[removed=true]:data-[swipe-out=false]:[--y:translateY(0.5rem)]!",
+		"motion-safe:duration-200! motion-safe:ease-(--ease-ui)! motion-safe:*:duration-200! motion-reduce:transition-[opacity]! motion-reduce:duration-150! motion-reduce:ease-out!",
+		"motion-safe:data-[mounted=false]:[--y:translateY(0.5rem)]! motion-safe:data-[front=true]:data-[removed=true]:data-[swipe-out=false]:[--y:translateY(0.5rem)]! motion-reduce:[--y:translateY(0)]!",
 		"data-[expanded=false]:data-[front=false]:*:opacity-0",
 		"focus-visible:outline-2! focus-visible:outline-solid! focus-visible:outline-ink!",
 	);

@@ -81,12 +81,12 @@ export function ConfirmDialog({
 				<AlertDialog.Overlay
 					// A press on it would otherwise take the focus from where it stands and leave it on the page.
 					onMouseDown={(event) => event.preventDefault()}
-					className="fixed inset-0 z-40 bg-scrim [--motion-shift:0px] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-linger_400ms_ease-in_forwards] motion-reduce:data-[state=closed]:animate-[ui-linger_400ms_step-start_forwards]"
+					className="fixed inset-0 z-40 bg-scrim [--motion-shift:0px] data-[state=closed]:animate-[ui-linger_400ms_ease-out_forwards] motion-safe:data-[state=open]:animate-[ui-enter_180ms_var(--ease-ui)_both] motion-reduce:data-[state=open]:animate-[ui-fade-in_150ms_ease-out_both]"
 				/>
 				<AlertDialog.Content
 					data-slot="confirm-dialog"
 					className={classNames(
-						"fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-3rem)] w-[min(28rem,100vw-3rem)] overflow-y-auto rounded-panel border border-ink bg-surface-raised p-8 text-left wrap-break-word text-ink [--motion-shift:0.5rem] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-exit_120ms_ease-in_forwards] data-[state=closed]:pointer-events-none",
+						"fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-3rem)] w-[min(28rem,100vw-3rem)] origin-center overflow-y-auto overscroll-contain rounded-panel border border-ink bg-surface-raised p-8 text-left wrap-break-word text-ink data-[state=closed]:pointer-events-none motion-safe:data-[state=open]:animate-[ui-modal-enter_200ms_var(--ease-ui)_both] motion-safe:data-[state=closed]:animate-[ui-modal-exit_140ms_ease-out_forwards] motion-reduce:data-[state=open]:animate-[ui-fade-in_150ms_ease-out_both] motion-reduce:data-[state=closed]:animate-[ui-fade-out_120ms_ease-out_forwards]",
 						className,
 					)}
 				>

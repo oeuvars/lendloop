@@ -59,7 +59,7 @@ export function QueueItem({
 				scroll={false}
 				aria-current={isOpened ? "true" : undefined}
 				className={classNames(
-					"flex h-17 items-center gap-3 px-6 text-body text-ink -outline-offset-2 list-narrow:pr-4",
+					"flex h-17 items-center gap-3 px-6 text-body text-ink -outline-offset-2 transition-[background-color,border-color] duration-100 ease-out list-narrow:pr-4",
 					line
 						? // A narrow list sets the status beside the name, so that the second line has the whole width.
 							"list-narrow:grid list-narrow:grid-cols-[auto_minmax(0,1fr)_auto] list-narrow:content-center list-narrow:items-baseline list-narrow:gap-x-1.5 list-narrow:gap-y-0 list-narrow:*:first:row-span-2 list-narrow:*:first:self-center"

@@ -74,12 +74,12 @@ export function FreeToolResults({ range, dates }: { range: DateRange; dates: Dat
 						<li key={tool.toolId} className="min-w-0 scroll-mt-72">
 							<Link
 								href={paths.tool(tool.toolId, { range })}
-								className="group flex h-full flex-col justify-between gap-3 rounded-panel border border-transparent bg-surface p-3.5 hover:border-volt focus-visible:border-volt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink @min-[40rem]:p-4"
+								className="group flex h-full flex-col justify-between gap-3 rounded-panel border border-transparent bg-surface p-3.5 transition-[border-color,scale] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:border-volt focus-visible:border-volt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:active:scale-[0.985] motion-reduce:transition-[border-color] @min-[40rem]:p-4"
 							>
 								<WholeToolPicture
 									tool={tool}
 									sizes={EMPTY_REQUESTS.PICTURE_SIZES}
-									className="h-24 w-full @min-[40rem]:h-32"
+									className="h-24 w-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-ui) motion-safe:group-hover:-translate-y-0.5 @min-[40rem]:h-32"
 								/>
 								<span className="flex items-end justify-between gap-2">
 									<span className="grid min-w-0 gap-1">
@@ -92,7 +92,7 @@ export function FreeToolResults({ range, dates }: { range: DateRange; dates: Dat
 									</span>
 									<span
 										aria-hidden="true"
-										className="shrink-0 rounded-full bg-volt px-3 py-1 text-data-small text-on-volt opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 max-lg:hidden motion-reduce:transition-none"
+										className="shrink-0 rounded-full bg-volt px-3 py-1 text-data-small text-on-volt opacity-0 transition-[opacity,translate] duration-150 ease-(--ease-ui) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:hidden motion-safe:translate-y-1 motion-reduce:transition-opacity"
 									>
 										Ask
 									</span>

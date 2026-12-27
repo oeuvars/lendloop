@@ -25,7 +25,7 @@ export function RaisedPane({
 			// focus to a change of address.
 			tabIndex={-1}
 			className={classNames(
-				"@container/pane flex min-w-0 grow flex-col bg-surface-raised [--lift:var(--ground)] focus-visible:outline-none lg:overflow-y-auto",
+				"@container/pane flex min-w-0 grow flex-col bg-surface-raised [--lift:var(--ground)] focus-visible:outline-none lg:overflow-y-auto lg:overscroll-contain",
 				className,
 			)}
 			{...props}

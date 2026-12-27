@@ -35,7 +35,7 @@ export function CategoryTiles({
 							href={paths.newListing({ category })}
 							aria-label={`List a tool in ${CATEGORY_DISPLAY.NAMES[category]}`}
 							className={classNames(
-								"group flex flex-col justify-between rounded-panel bg-surface",
+								"group flex flex-col justify-between rounded-panel bg-surface transition-[border-color,scale] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] motion-safe:active:scale-[0.985] motion-reduce:transition-[border-color]",
 								isLarge
 									? "h-full min-h-56 gap-3 border border-transparent p-4 hover:border-volt focus-visible:border-volt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink @min-[40rem]:min-h-72 @min-[40rem]:p-5"
 									: "h-39.5 gap-2 p-3.5",
@@ -45,7 +45,7 @@ export function CategoryTiles({
 								render={toolRenders.ofCategory(category)}
 								sizes={isLarge ? CATEGORY_TILES.LARGE_PICTURE_SIZES : CATEGORY_TILES.PICTURE_SIZES}
 								className={classNames(
-									"w-full object-contain select-none",
+									"w-full object-contain select-none motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-ui) motion-safe:group-hover:-translate-y-0.5",
 									isLarge ? "h-28 @min-[40rem]:h-44 @min-[96rem]:h-56" : "h-23",
 								)}
 							/>
@@ -61,7 +61,7 @@ export function CategoryTiles({
 									</span>
 									<span
 										aria-hidden="true"
-										className="shrink-0 rounded-full bg-volt px-3 py-1 text-data-small text-on-volt opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 max-lg:hidden motion-reduce:transition-none"
+										className="shrink-0 rounded-full bg-volt px-3 py-1 text-data-small text-on-volt opacity-0 transition-[opacity,translate] duration-150 ease-(--ease-ui) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:hidden motion-safe:translate-y-1 motion-reduce:transition-opacity"
 									>
 										List one
 									</span>

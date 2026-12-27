@@ -71,7 +71,7 @@ function PaneColumns({
 					aria-labelledby={titleId}
 					tabIndex={-1}
 					className={classNames(
-						"relative grow [--lift:var(--surface-raised)] focus-visible:outline-none lg:w-list lg:shrink-0 lg:grow-0 lg:overflow-y-auto lg:border-l",
+						"relative grow [--lift:var(--surface-raised)] focus-visible:outline-none lg:w-list lg:shrink-0 lg:grow-0 lg:overflow-y-auto lg:overscroll-contain lg:border-l",
 						isEmptyList ? "hidden" : classNames(isOpened && "hidden", "lg:block"),
 					)}
 				>

@@ -124,13 +124,21 @@ export function LoanLine({
 						{latest?.sentence ?? LOAN_TABLE.NO_MESSAGES}
 					</p>
 					{earlier.length > 0 && (
-						<ul id={earlierId} hidden={!isExpanded}>
-							{earlier.map(({ id, sentence, isFailed }) => (
-								<li key={id} className={classNames(isFailed && "text-signal")}>
-									{sentence}
-								</li>
-							))}
-						</ul>
+						<div
+							aria-hidden={!isExpanded}
+							className={classNames(
+								"grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-(--ease-ui) motion-reduce:transition-[opacity,visibility] motion-reduce:duration-150",
+								isExpanded ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0",
+							)}
+						>
+							<ul id={earlierId} className="overflow-hidden">
+								{earlier.map(({ id, sentence, isFailed }) => (
+									<li key={id} className={classNames(isFailed && "text-signal")}>
+										{sentence}
+									</li>
+								))}
+							</ul>
+						</div>
 					)}
 				</div>
 				{/* Its place is kept without a button, so that the words of every line wrap alike. */}
@@ -144,9 +152,14 @@ export function LoanLine({
 							aria-controls={earlierId}
 							onClick={() => setIsExpanded(!isExpanded)}
 							// 16px to look at, 44px to touch.
-							className="relative mt-0.75 flex size-4 cursor-pointer items-center justify-center text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5"
+							className="relative mt-0.75 flex size-4 cursor-pointer items-center justify-center text-ink transition-[scale,opacity] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-75 motion-safe:active:scale-[0.96] motion-reduce:transition-opacity pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5"
 						>
-							<ChevronDownGlyph className={classNames(isExpanded && "rotate-180")} />
+							<ChevronDownGlyph
+								className={classNames(
+									"motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-ui)",
+									isExpanded && "rotate-180",
+								)}
+							/>
 						</button>
 					)}
 				</span>

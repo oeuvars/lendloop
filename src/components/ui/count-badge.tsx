@@ -24,7 +24,7 @@ export function CountBadge({
 			size="data"
 			data-slot="count-badge"
 			className={classNames(
-				"ml-0 text-center tabular-nums",
+				"ml-0 text-center tabular-nums motion-safe:animate-[ui-badge-in_180ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_150ms_ease-out_both]",
 				size === "large" ? "min-w-8 px-2 text-heading" : "min-w-4.5 px-1.25 py-0",
 				className,
 			)}

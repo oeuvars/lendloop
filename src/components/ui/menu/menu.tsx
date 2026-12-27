@@ -29,7 +29,7 @@ export function MenuContent({
 				data-slot="menu-content"
 				sideOffset={sideOffset}
 				className={classNames(
-					"z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-y-auto rounded-panel border border-ink bg-surface-raised py-1 text-ink motion-safe:data-[state=open]:animate-[ui-enter_140ms_ease-out]",
+					"z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-panel border border-ink bg-surface-raised py-1 text-ink data-[state=closed]:pointer-events-none data-[side=bottom]:[--motion-shift-y:-0.25rem] data-[side=left]:[--motion-shift-x:0.25rem] data-[side=left]:[--motion-shift-y:0px] data-[side=right]:[--motion-shift-x:-0.25rem] data-[side=right]:[--motion-shift-y:0px] data-[side=top]:[--motion-shift-y:0.25rem] motion-safe:data-[state=open]:animate-[ui-popover-enter_180ms_var(--ease-ui)_both] motion-safe:data-[state=closed]:animate-[ui-popover-exit_120ms_ease-out_forwards] motion-reduce:data-[state=open]:animate-[ui-fade-in_140ms_ease-out_both] motion-reduce:data-[state=closed]:animate-[ui-fade-out_100ms_ease-out_forwards]",
 					className,
 				)}
 				{...props}

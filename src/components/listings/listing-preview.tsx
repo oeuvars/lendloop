@@ -27,12 +27,12 @@ function ChecklistRow({
 				<span
 					aria-hidden="true"
 					className={classNames(
-						"size-2 shrink-0 rounded-full border",
-						isDone ? "border-ink bg-ink" : "border-ink-muted bg-transparent",
+						"size-2 shrink-0 rounded-full border transition-[background-color,border-color,scale] duration-150 ease-(--ease-ui) motion-reduce:transition-[background-color,border-color]",
+						isDone ? "border-ink bg-ink motion-safe:scale-100" : "border-ink-muted bg-transparent motion-safe:scale-90",
 					)}
 				/>
 				<span className="sr-only">{isDone ? "Done: " : "Missing: "}</span>
-				<span className={isDone ? "text-ink" : "text-ink-muted"}>{label}</span>
+				<span className={classNames("transition-[color] duration-150 ease-(--ease-ui)", isDone ? "text-ink" : "text-ink-muted")}>{label}</span>
 			</span>
 			<span className="text-right text-data-small text-ink-muted">{note}</span>
 		</li>

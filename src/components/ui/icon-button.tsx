@@ -34,7 +34,7 @@ export function IconButton({
 			aria-label={label}
 			className={classNames(
 				// 32px to look at, 44px to touch.
-				"relative inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border transition-[scale,opacity,background-color,border-color] duration-100 ease-out hover:opacity-85 focus-visible:outline-offset-2 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30 motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70 pointer-coarse:after:absolute pointer-coarse:after:-inset-[7px]",
+				"relative inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border transition-[scale,opacity,background-color,border-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-85 focus-visible:outline-offset-2 motion-safe:not-disabled:not-aria-disabled:active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30 motion-reduce:transition-[opacity,background-color,border-color] motion-reduce:active:opacity-70 pointer-coarse:after:absolute pointer-coarse:after:-inset-[7px]",
 				isFilled
 					? "border-button bg-button text-on-button hover:border-button-hover hover:bg-button-hover hover:opacity-100"
 					: "border-current text-ink",

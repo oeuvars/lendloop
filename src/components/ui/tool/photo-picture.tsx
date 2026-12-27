@@ -32,7 +32,7 @@ export function PhotoPicture({
 			height={height}
 			// A picture that takes the place of another must not leave a frame of ground between them.
 			decoding="sync"
-			className={classNames("bg-rule/55 outline-1 -outline-offset-1 outline-rule select-none", className)}
+			className={classNames("bg-rule/55 outline-1 -outline-offset-1 outline-(--image-outline) select-none", className)}
 			{...props}
 		/>
 	);

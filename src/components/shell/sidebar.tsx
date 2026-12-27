@@ -19,7 +19,7 @@ export function Sidebar({ links, account }: { links: NavigationLink[]; account?:
 	return (
 		<header
 			data-slot="sidebar"
-			className="hidden w-sidebar shrink-0 flex-col overflow-y-auto pt-5 pr-6 pb-6 pl-8 lg:flex"
+			className="hidden w-sidebar shrink-0 flex-col overflow-y-auto overscroll-contain pt-5 pr-6 pb-6 pl-8 lg:flex"
 		>
 			<Link
 				href={links[0]?.href ?? PUBLIC_ROUTES.HOME}

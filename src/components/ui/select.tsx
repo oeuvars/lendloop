@@ -27,7 +27,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
 			data-slot="select-trigger"
 			className={classNames(
 				controlVariants(),
-				"flex cursor-pointer items-center justify-between gap-1 text-left max-[22.5rem]:gap-0.5 max-[22.5rem]:pr-2 data-placeholder:text-ink-muted *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
+				"group/select flex cursor-pointer items-center justify-between gap-1 text-left max-[22.5rem]:gap-0.5 max-[22.5rem]:pr-2 data-placeholder:text-ink-muted *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
 				className,
 			)}
 			{...props}
@@ -35,7 +35,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
 		>
 			{children}
 			<SelectPrimitive.Icon asChild>
-				<ChevronDownGlyph />
+				<ChevronDownGlyph className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-(--ease-ui) group-data-[state=open]/select:rotate-180" />
 			</SelectPrimitive.Icon>
 		</SelectPrimitive.Trigger>
 	);
@@ -59,7 +59,7 @@ export function SelectContent({
 				position={position}
 				sideOffset={sideOffset}
 				className={classNames(
-					"relative z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] overflow-hidden rounded-panel border border-ink bg-surface-raised py-1 text-ink motion-safe:data-[state=open]:animate-[ui-enter_140ms_ease-out]",
+					"relative z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] origin-(--radix-select-content-transform-origin) overflow-hidden rounded-panel border border-ink bg-surface-raised py-1 text-ink data-[state=closed]:pointer-events-none data-[side=bottom]:[--motion-shift-y:-0.25rem] data-[side=left]:[--motion-shift-x:0.25rem] data-[side=left]:[--motion-shift-y:0px] data-[side=right]:[--motion-shift-x:-0.25rem] data-[side=right]:[--motion-shift-y:0px] data-[side=top]:[--motion-shift-y:0.25rem] motion-safe:data-[state=open]:animate-[ui-popover-enter_180ms_var(--ease-ui)_both] motion-safe:data-[state=closed]:animate-[ui-popover-exit_120ms_ease-out_forwards] motion-reduce:data-[state=open]:animate-[ui-fade-in_140ms_ease-out_both] motion-reduce:data-[state=closed]:animate-[ui-fade-out_100ms_ease-out_forwards]",
 					position === "popper" && "w-(--radix-select-trigger-width)",
 					className,
 				)}
@@ -68,7 +68,7 @@ export function SelectContent({
 				<SelectPrimitive.ScrollUpButton className={scrollButtonClasses}>
 					<ChevronDownGlyph className="rotate-180" />
 				</SelectPrimitive.ScrollUpButton>
-				<SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
+				<SelectPrimitive.Viewport className="overscroll-contain">{children}</SelectPrimitive.Viewport>
 				<SelectPrimitive.ScrollDownButton className={scrollButtonClasses}>
 					<ChevronDownGlyph />
 				</SelectPrimitive.ScrollDownButton>

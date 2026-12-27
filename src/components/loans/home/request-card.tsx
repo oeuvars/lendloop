@@ -48,7 +48,7 @@ export function RequestCard({ card, spansRow }: { card: ToolRequests; spansRow: 
 				<Subheading
 					id={nameId}
 					className={classNames(
-						"text-balance wrap-anywhere text-title",
+						"text-balance wrap-anywhere text-title transition-colors duration-200 ease-(--ease-ui)",
 						// A long name takes the column, at a smaller size. In any other the longest word fits the column
 						// beside the picture, down to 1.25rem, and on a narrow card down to 1rem.
 						isLongName
@@ -79,7 +79,7 @@ export function RequestCard({ card, spansRow }: { card: ToolRequests; spansRow: 
 				tool={tool}
 				sizes={spansRow ? HOME_PICTURE_SIZES.SPANNING_CARD : HOME_PICTURE_SIZES.CARD}
 				className={classNames(
-					"pointer-events-none absolute top-5 right-5.5 h-35 w-(--picture-width) items-start justify-items-end @min-[40rem]/pane:h-49",
+					"pointer-events-none absolute top-5 right-5.5 h-35 w-(--picture-width) items-start justify-items-end transition-opacity duration-200 ease-(--ease-ui) @min-[40rem]/pane:h-49",
 					"@min-[44rem]/card:top-6 @min-[44rem]/card:right-10 @min-[44rem]/card:bottom-6 @min-[44rem]/card:h-auto @min-[44rem]/card:w-[calc(50cqi-2.5rem)] @min-[44rem]/card:items-center",
 					isAnswered && "opacity-45",
 				)}
@@ -92,8 +92,10 @@ export function RequestCard({ card, spansRow }: { card: ToolRequests; spansRow: 
 				{/* Hidden and not removed after an answer, so that nothing else in the card moves. */}
 				<div
 					className={classNames(
-						"mt-4.5 flex flex-wrap gap-2.5 @max-[23rem]/card:*:min-w-0 @max-[23rem]/card:*:grow @max-[23rem]/card:*:px-5 @max-[23rem]/card:*:wrap-anywhere",
-						isAnswered && "invisible",
+						"mt-4.5 flex flex-wrap gap-2.5 transition-[opacity,translate,visibility] duration-150 ease-out @max-[23rem]/card:*:min-w-0 @max-[23rem]/card:*:grow @max-[23rem]/card:*:px-5 @max-[23rem]/card:*:wrap-anywhere motion-reduce:transition-[opacity,visibility]",
+						isAnswered
+							? "invisible pointer-events-none opacity-0 motion-safe:translate-y-1"
+							: "opacity-100 motion-safe:translate-y-0",
 					)}
 				>
 					{waitingCount > 1 ? (

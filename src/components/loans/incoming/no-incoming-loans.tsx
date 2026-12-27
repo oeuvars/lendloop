@@ -24,15 +24,15 @@ const phrases = new DayPhrases();
 function CheckItem({ isDone, label }: { isDone: boolean; label: string }) {
 	return (
 		<li className="flex items-center gap-2.5 text-body">
-			<span
-				aria-hidden="true"
-				className={classNames(
-					"size-2 shrink-0 rounded-full border",
-					isDone ? "border-ink bg-ink" : "border-ink-muted bg-transparent",
-				)}
-			/>
-			<span className="sr-only">{isDone ? "Done: " : "Missing: "}</span>
-			<span className={isDone ? "text-ink" : "text-ink-muted"}>{label}</span>
+				<span
+					aria-hidden="true"
+					className={classNames(
+						"size-2 shrink-0 rounded-full border transition-[background-color,border-color,scale] duration-150 ease-(--ease-ui) motion-reduce:transition-[background-color,border-color]",
+						isDone ? "border-ink bg-ink motion-safe:scale-100" : "border-ink-muted bg-transparent motion-safe:scale-90",
+					)}
+				/>
+				<span className="sr-only">{isDone ? "Done: " : "Missing: "}</span>
+				<span className={classNames("transition-[color] duration-150 ease-(--ease-ui)", isDone ? "text-ink" : "text-ink-muted")}>{label}</span>
 		</li>
 	);
 }
@@ -136,7 +136,7 @@ export function NoIncomingLoans({
 
 	return (
 		<div data-slot="no-incoming-loans" className="@container flex flex-col">
-			<div className="flex flex-wrap items-start justify-between gap-4">
+			<div className="flex flex-wrap items-start justify-between gap-4 motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both]">
 				<div className="min-w-0">
 					<Heading className="text-display-2 [--display-2:min(3.5rem,11cqi)]">
 						{EMPTY_INCOMING.TITLE}
@@ -151,12 +151,14 @@ export function NoIncomingLoans({
 					<Link href={APP_ROUTES.LISTING_NEW}>List a tool</Link>
 				</Button>
 			</div>
-			<ul className="mt-8 border-b">
+			<ul className="mt-8 border-b motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_100ms_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both]">
 				{listed.map((listing) => (
 					<ListingReadinessRow key={listing.toolId} listing={listing} />
 				))}
 			</ul>
-			<p className="mt-6 text-small text-ink-muted">{EMPTY_INCOMING.FOOTNOTE}</p>
+			<p className="mt-6 text-small text-ink-muted motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_200ms_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both]">
+				{EMPTY_INCOMING.FOOTNOTE}
+			</p>
 		</div>
 	);
 }

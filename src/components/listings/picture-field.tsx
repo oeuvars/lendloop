@@ -78,7 +78,7 @@ function PictureControl({
 			data-slot="picture-choose"
 			className={classNames(
 				buttonVariants({ variant: "secondary", size: "small" }),
-				"group-has-[input:disabled]/picture:opacity-40 group-has-[input:focus-visible]/picture:outline-2 group-has-[input:focus-visible]/picture:outline-offset-3 group-has-[input:focus-visible]/picture:outline-ink group-has-[input:hover:enabled]/picture:opacity-85",
+				"group-has-[input:disabled]/picture:opacity-40 group-has-[input:focus-visible]/picture:outline-2 group-has-[input:focus-visible]/picture:outline-offset-3 group-has-[input:focus-visible]/picture:outline-ink group-has-[input:hover:enabled]/picture:opacity-85 motion-safe:group-has-[input:active:enabled]/picture:scale-[0.96]",
 			)}
 		>
 			{label}
@@ -122,7 +122,10 @@ function PictureControl({
 							aria-valuenow={percentSent}
 							className="-mt-1 h-0.5 w-40 max-w-full bg-rule"
 						>
-							<div className="h-full bg-ink motion-safe:transition-[width]" style={{ width: `${percentSent}%` }} />
+							<div
+								className="h-full w-full origin-left bg-ink motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-linear"
+								style={{ transform: `scaleX(${percentSent / 100})` }}
+							/>
 						</div>
 					)}
 					{photo ? (

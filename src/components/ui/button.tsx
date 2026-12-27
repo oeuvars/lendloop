@@ -7,7 +7,7 @@ import { ArrowUpRightGlyph } from "./glyphs";
 /** The button's classes, for elements that have to look like a button without being one. */
 export const buttonVariants = cva(
 	// The transparent border keeps every variant the same size as the outlined ones.
-	"relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity,background-color] duration-100 ease-out hover:opacity-85 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
+	"group/button relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-85 disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-[opacity,background-color] motion-reduce:active:opacity-70",
 	{
 		variants: {
 			variant: {
@@ -46,7 +46,8 @@ export const buttonVariants = cva(
 
 /**
  * A pill button. `isPending` dims and pulses it without changing its size, and drops its
- * press handler while keeping focus on it. With `asChild`, the child element is the button.
+ * press handler while keeping focus on it. Pass `isStatic` where press scale would distract.
+ * With `asChild`, the child element is the button.
  */
 export function Button({
 	className,
@@ -55,6 +56,7 @@ export function Button({
 	asChild = false,
 	hasArrow = false,
 	isPending = false,
+	isStatic = false,
 	children,
 	...props
 }: ComponentProps<"button"> &
@@ -62,13 +64,23 @@ export function Button({
 		asChild?: boolean;
 		hasArrow?: boolean;
 		isPending?: boolean;
+		isStatic?: boolean;
 	}) {
 	const Component = asChild ? Slot.Root : "button";
+	const isPill = variant !== "quiet";
 
 	return (
 		<Component
 			data-slot="button"
-			className={classNames(buttonVariants({ variant, size }), className)}
+			className={classNames(
+				buttonVariants({ variant, size }),
+				!isStatic && "motion-safe:not-disabled:not-aria-disabled:active:scale-[0.96]",
+				// Optical balance: 2px less padding on the trailing icon side of a pill.
+				hasArrow &&
+					isPill &&
+					(size === "small" ? "pe-3.5" : "pe-5.5 max-[22.5rem]:pe-4.5"),
+				className,
+			)}
 			{...props}
 			{...(isPending && {
 				"aria-busy": true,
@@ -79,7 +91,14 @@ export function Button({
 			})}
 		>
 			<Slot.Slottable>{children}</Slot.Slottable>
-			{hasArrow && <ArrowUpRightGlyph className={size === "small" ? "size-3" : "size-3.5"} />}
+			{hasArrow && (
+				<ArrowUpRightGlyph
+					className={classNames(
+						size === "small" ? "size-3" : "size-3.5",
+						"motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-(--ease-ui) motion-safe:group-hover/button:translate-x-[1.5px] motion-safe:group-hover/button:-translate-y-[1.5px]",
+					)}
+				/>
+			)}
 		</Component>
 	);
 }

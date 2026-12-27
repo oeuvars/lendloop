@@ -84,7 +84,7 @@ export function PhoneBar({
 						<Dialog.Trigger
 							aria-label={NAVIGATION.OPEN_MENU_NAME}
 							onClick={() => setIsMenuRaised(isRaised)}
-							className="-mr-3 flex size-11 cursor-pointer items-center justify-center"
+							className="-mr-3 flex size-11 cursor-pointer items-center justify-center transition-[scale,opacity] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-75 motion-safe:active:scale-[0.96] motion-reduce:transition-opacity"
 						>
 							<svg
 								viewBox="0 0 20 20"

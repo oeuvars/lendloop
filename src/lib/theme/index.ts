@@ -1,6 +1,25 @@
 import type { ThemeName } from "@/components/ui/types";
 import { THEME_PREFERENCE } from "./constants";
 
+/**
+ * Disables every CSS transition across a theme flip, flushes styles so the new colors commit
+ * immediately, then restores transitions after the paint.
+ */
+export function suppressThemeTransitions() {
+	if (typeof document === "undefined" || !document.head || !document.body) return;
+
+	const style = document.createElement("style");
+	style.append(document.createTextNode("*,*::before,*::after{transition:none !important}"));
+	document.head.append(style);
+
+	void document.body.offsetHeight;
+
+	requestAnimationFrame(() => {
+		void document.body.offsetHeight;
+		requestAnimationFrame(() => style.remove());
+	});
+}
+
 /** The stored theme choice, shared between tabs. */
 export class ThemePreference {
 	private readonly listeners = new Set<() => void>();
@@ -48,6 +67,8 @@ export class ThemePreference {
 	fallback = (): ThemeName => THEME_PREFERENCE.DEFAULT;
 
 	choose(choice: ThemeName) {
+		suppressThemeTransitions();
+
 		try {
 			this.storage().setItem(THEME_PREFERENCE.STORAGE_KEY, choice);
 			this.unsaved = null;

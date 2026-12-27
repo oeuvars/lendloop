@@ -33,11 +33,11 @@ export function PhoneMenu({
 	return (
 		<Dialog.Portal container={portal}>
 			{/* Holds the page under the menu still. */}
-			<Dialog.Overlay className="fixed inset-0 z-40" />
+			<Dialog.Overlay className="fixed inset-0 z-40 data-[state=closed]:pointer-events-none" />
 			<Dialog.Content
 				data-slot="phone-menu"
 				aria-describedby={undefined}
-				className="@container/pane fixed inset-0 z-50 flex flex-col overflow-y-auto bg-linear-to-b from-ground to-ground-deep text-ink"
+				className="@container/pane fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-linear-to-b from-ground to-ground-deep text-ink data-[state=closed]:pointer-events-none motion-safe:data-[state=open]:animate-[ui-drawer-enter_240ms_var(--ease-drawer)_both] motion-safe:data-[state=closed]:animate-[ui-drawer-exit_150ms_ease-out_forwards] motion-reduce:data-[state=open]:animate-[ui-fade-in_150ms_ease-out_both] motion-reduce:data-[state=closed]:animate-[ui-fade-out_120ms_ease-out_forwards]"
 			>
 				<Dialog.Title className="sr-only">{NAVIGATION.MENU_TITLE}</Dialog.Title>
 				<div className={classNames("flex shrink-0 grow flex-col px-6", isRaised && "pane-wide:px-10")}>
@@ -45,7 +45,7 @@ export function PhoneMenu({
 						<Logo aria-hidden="true" />
 						<Dialog.Close
 							aria-label={NAVIGATION.CLOSE_MENU_NAME}
-							className="-mr-3 flex size-11 cursor-pointer items-center justify-center"
+							className="-mr-3 flex size-11 cursor-pointer items-center justify-center transition-[scale,opacity] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-75 motion-safe:active:scale-[0.96] motion-reduce:transition-opacity"
 						>
 							<svg
 								viewBox="0 0 20 20"
@@ -64,11 +64,15 @@ export function PhoneMenu({
 					<MainNavigation className="mt-8">
 						{(address) => (
 							<ul className="grid justify-items-start gap-2">
-								{links.map((link) => {
+								{links.map((link, index) => {
 									const { isCurrent } = matchLink(link, address);
 
 									return (
-										<li key={link.href}>
+										<li
+											key={link.href}
+											style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
+											className="motion-safe:animate-[ui-menu-item-in_220ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_150ms_ease-out_both]"
+										>
 											<Link
 												href={link.href}
 												onClick={onFollow}

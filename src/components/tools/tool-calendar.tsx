@@ -135,7 +135,7 @@ export function ToolCalendar({
 									// Keeps a focused day clear of the bar at the foot of a phone.
 									"pane-narrow:scroll-mb-28",
 									canChoose(date)
-										? "cursor-pointer hover:bg-(--lift,var(--ground))/55"
+										? "cursor-pointer transition-[background-color] duration-100 ease-out hover:bg-(--lift,var(--ground))/55"
 										: "cursor-default",
 								)}
 							>

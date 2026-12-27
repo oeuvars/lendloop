@@ -81,7 +81,7 @@ export function DayRangePicker({
 							onPick(date);
 						}}
 						className={classNames(
-							"flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-center px-1 py-2.5 text-center transition-colors duration-100 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none @min-[48rem]:items-start @min-[48rem]:px-1.5 @min-[48rem]:text-left @min-[62rem]:px-3",
+							"flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-center px-1 py-2.5 text-center transition-[scale,background-color,color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink motion-safe:active:scale-[0.96] motion-reduce:transition-[background-color,color] @min-[48rem]:items-start @min-[48rem]:px-1.5 @min-[48rem]:text-left @min-[62rem]:px-3",
 							isSelected
 								? "bg-volt text-on-volt"
 								: "bg-surface text-ink hover:bg-ground/60",

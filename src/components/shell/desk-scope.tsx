@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { TOAST } from "@/components/ui/constants";
 import { ThemeScope } from "@/components/ui/theme-scope";
 import { Toaster } from "@/components/ui/toast";
-import { themePreference } from "@/lib/theme";
+import { suppressThemeTransitions, themePreference } from "@/lib/theme";
+import { THEME_PREFERENCE } from "@/lib/theme/constants";
 import { ThemeScript } from "./theme-script";
 import { useTheme } from "./use-theme";
 
@@ -15,6 +16,19 @@ import { useTheme } from "./use-theme";
  */
 export function DeskScope({ children }: { children: ReactNode }) {
 	const theme = useTheme();
+	useEffect(() => {
+		const media = window.matchMedia("(prefers-color-scheme: dark)");
+		const onColorSchemeChange = () => suppressThemeTransitions();
+		const onStorageChange = (event: StorageEvent) => {
+			if (event.key === null || event.key === THEME_PREFERENCE.STORAGE_KEY) suppressThemeTransitions();
+		};
+		media.addEventListener("change", onColorSchemeChange);
+		window.addEventListener("storage", onStorageChange);
+		return () => {
+			media.removeEventListener("change", onColorSchemeChange);
+			window.removeEventListener("storage", onStorageChange);
+		};
+	}, []);
 	// A route that was left stays in the document, hidden. `:root` would still take its theme, so the
 	// scope gives it up while hidden. React detaches refs then and attaches them again on return.
 	const holdThemeWhileShown = useCallback((scope: HTMLDivElement) => {

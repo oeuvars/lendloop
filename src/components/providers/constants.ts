@@ -128,15 +128,15 @@ export const CLERK_APPEARANCE = {
 		 * element too and names them by `data-color`. They get the red of the kit's own confirm button.
 		 */
 		formButtonPrimary:
-			"min-h-11 rounded-full px-6 font-mono text-data leading-[1.2] shadow-none data-[color=primary]:border-button data-[color=primary]:bg-button data-[color=primary]:text-on-button data-[color=primary]:hover:border-button-hover data-[color=primary]:hover:bg-button-hover data-[color=danger]:border-signal-fill data-[color=danger]:bg-signal-fill data-[color=danger]:text-on-signal data-[color=danger]:hover:opacity-85",
+			"min-h-11 rounded-full px-6 font-mono text-data leading-[1.2] shadow-none transition-[scale,opacity,background-color,border-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] motion-safe:enabled:active:scale-[0.96] motion-reduce:transition-[opacity,background-color,border-color] data-[color=primary]:border-button data-[color=primary]:bg-button data-[color=primary]:text-on-button data-[color=primary]:hover:border-button-hover data-[color=primary]:hover:bg-button-hover data-[color=danger]:border-signal-fill data-[color=danger]:bg-signal-fill data-[color=danger]:text-on-signal data-[color=danger]:hover:opacity-85",
 
 		/** Provider button with a text label. */
 		socialButtonsBlockButton:
-			"min-h-11 rounded-full border border-ink text-ink shadow-none hover:bg-surface-raised",
+			"min-h-11 rounded-full border border-ink text-ink shadow-none transition-[scale,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:bg-surface-raised motion-safe:enabled:active:scale-[0.96] motion-reduce:transition-[background-color]",
 
 		/** Provider button with an icon alone. */
 		socialButtonsIconButton:
-			"min-h-11 rounded-full border border-ink text-ink shadow-none hover:bg-surface-raised",
+			"min-h-11 rounded-full border border-ink text-ink shadow-none transition-[scale,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:bg-surface-raised motion-safe:enabled:active:scale-[0.96] motion-reduce:transition-[background-color]",
 
 		/** Field label. */
 		formFieldLabel: "text-small font-normal text-ink",
@@ -201,7 +201,7 @@ export const CLERK_APPEARANCE = {
 
 			/** A button in the list of other ways to sign in. */
 			alternativeMethodsBlockButton:
-				"min-h-11 rounded-full border border-ink text-ink shadow-none hover:bg-surface",
+				"min-h-11 rounded-full border border-ink text-ink shadow-none transition-[scale,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:bg-surface motion-safe:enabled:active:scale-[0.96] motion-reduce:transition-[background-color]",
 
 			/** Words in such a button. */
 			alternativeMethodsBlockButtonText: CLERK_SIGN_IN.PILL_TEXT,
