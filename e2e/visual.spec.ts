@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { E2E_RUN, VISUAL } from "./constants";
+import { expectContent } from "./readiness";
 
 /** The addresses to draw, the style guide's on the development server. */
 const pages = [
@@ -10,12 +11,6 @@ const pages = [
 	})),
 ];
 
-async function settle(page: Page) {
-	await expect(page.getByRole("heading").first()).toBeVisible();
-	await page.waitForLoadState("networkidle");
-	await page.evaluate(() => document.fonts.ready.then(() => undefined));
-}
-
 for (const [screen, viewport] of Object.entries(VISUAL.SCREENS)) {
 	for (const colorScheme of ["light", "dark"] as const) {
 		test.describe(`on a ${screen} screen, ${colorScheme}`, () => {
@@ -25,7 +20,7 @@ for (const [screen, viewport] of Object.entries(VISUAL.SCREENS)) {
 				test(`${name} looks as committed`, async ({ page }) => {
 					await page.clock.setFixedTime(new Date(VISUAL.CLOCK));
 					await page.goto(address);
-					await settle(page);
+					await expectContent(page);
 
 					await expect(page).toHaveScreenshot(`${name}-${screen}-${colorScheme}.png`, {
 						fullPage: true,

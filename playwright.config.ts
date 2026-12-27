@@ -18,11 +18,14 @@ export default defineConfig({
 	retries: 0,
 	forbidOnly: Boolean(process.env.CI),
 	timeout: E2E_RUN.TEST_TIMEOUT_MS,
+	globalTimeout: E2E_RUN.RUN_TIMEOUT_MS,
+	maxFailures: E2E_RUN.MAX_FAILURES,
 	expect: { timeout: E2E_RUN.UI_TIMEOUT_MS },
 	reporter: "list",
 	use: {
 		baseURL: E2E_RUN.APP_ADDRESS,
 		actionTimeout: E2E_RUN.UI_TIMEOUT_MS,
+		navigationTimeout: E2E_RUN.UI_TIMEOUT_MS,
 		screenshot: "only-on-failure",
 		// A trace records session tokens.
 		trace: "off",

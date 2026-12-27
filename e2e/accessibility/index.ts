@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { ACCESSIBILITY } from "../constants";
+import { expectContent } from "../readiness";
 
 /** Scans a page against WCAG, once it has its content, in each color scheme. */
 export class AccessibilityScan {
@@ -15,7 +16,7 @@ export class AccessibilityScan {
 		for (const colorScheme of ACCESSIBILITY.SCHEMES) {
 			// Reduced motion, so that nothing is scanned halfway through a fade.
 			await this.page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-			await this.settle();
+			await expectContent(this.page);
 			const { violations } = await new AxeBuilder({ page: this.page })
 				.withTags([...ACCESSIBILITY.TAGS])
 				.exclude(ACCESSIBILITY.EXCLUDED)
@@ -25,10 +26,5 @@ export class AccessibilityScan {
 			);
 			expect.soft(found, `${label} (${colorScheme})`).toEqual([]);
 		}
-	}
-
-	private async settle() {
-		await expect(this.page.getByRole("heading").first()).toBeVisible();
-		await this.page.waitForLoadState("networkidle");
 	}
 }

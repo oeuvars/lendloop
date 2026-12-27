@@ -5,6 +5,11 @@ name: End to end
 # because every run is billed by the minute.
 on:
   workflow_dispatch:
+    inputs:
+      playwright:
+        description: Arguments for `playwright test`. With `--project`, the load is left out.
+        type: string
+        default: ""
   push:
     branches:
       - main
@@ -86,7 +91,7 @@ jobs:
 
       # After the functions, or the first reminder runs would fail and email operations.
       - name: Start n8n
-        run: docker compose up -d
+        run: docker compose up -d n8n
 
       # An unsigned event gets 401 once the workflow is loaded, and 404 before that.
       - name: Wait for the n8n webhook
@@ -106,12 +111,15 @@ jobs:
         run: pnpm build
 
       - name: Run the Playwright tests
-        run: pnpm exec playwright test
+        env:
+          PLAYWRIGHT_ARGS: ${{ inputs.playwright }}
+        # Word splitting is wanted: the variable holds separate arguments.
+        run: pnpm exec playwright test $PLAYWRIGHT_ARGS
 
       # The tests' servers have stopped, so the built app is started again for the load.
       - name: Put the stack under load
         # A failed browser test says nothing about the load, so this runs after one too.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !contains(inputs.playwright, '--project') }}
         run: |
           pnpm start > /tmp/app.log 2>&1 &
           for attempt in $(seq 1 30); do
@@ -124,8 +132,8 @@ jobs:
             -e N8N_TO_CONVEX_SECRET="$secret" grafana/k6:2.4.0 run /load/board.js
 
       # Screenshots of failed tests, and the screenshots that had nothing to be compared with.
-      - name: Keep the screenshots of a failed run
-        if: failure()
+      - name: Keep the screenshots
+        if: ${{ !cancelled() && (failure() || contains(inputs.playwright, '--update-snapshots')) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright

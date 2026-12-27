@@ -16,7 +16,13 @@ export const E2E_RUN = {
 	/** Longest one test may run (in milliseconds). The lending test covers three email waits. */
 	TEST_TIMEOUT_MS: 5 * 60_000,
 
-	/** Longest one action or assertion waits on the app (in milliseconds). */
+	/** Longest the whole run may take (in milliseconds), so that it ends with a report and not a kill. */
+	RUN_TIMEOUT_MS: 18 * 60_000,
+
+	/** Failures after which the run stops, because every further minute is billed. */
+	MAX_FAILURES: 25,
+
+	/** Longest one action, navigation or assertion waits on the app (in milliseconds). */
 	UI_TIMEOUT_MS: 30_000,
 
 	/** Longest a server may take to answer (in milliseconds). */

@@ -4,11 +4,11 @@ import { APP_ROUTES } from "../src/lib/routes/constants";
 import { DEMO_BOARD, LAYOUT, PAGE_SETS } from "./constants";
 import { test } from "./fixtures";
 import { APP_NAMES } from "./neighbor/constants";
+import { expectContent } from "./readiness";
 
 /** A page wider than its screen scrolls sideways, which no page of the app should. */
 async function expectToFit(page: Page, label: string) {
-	await expect(page.getByRole("heading").first()).toBeVisible();
-	await page.waitForLoadState("networkidle");
+	await expectContent(page);
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 	);
