@@ -4,6 +4,7 @@ import { OPENING_LAYOUT, PAGE_LAYOUT } from "./constants";
 import { DrillStage } from "./drill-stage";
 import { FreeCount } from "./free-count";
 import { Ground } from "./ground";
+import { HomeHeader } from "./home-header";
 import { SignInButton } from "./sign-in-button";
 
 /** The drill, the tagline, how many tools are free, and a list of categories. */
@@ -11,6 +12,7 @@ export function Opening() {
 	return (
 		<section aria-labelledby="opening-title" className="grid grid-cols-1">
 			<DrillStage className="md:col-start-1 md:row-start-1">
+				<HomeHeader />
 				<h1
 					id="opening-title"
 					className="col-span-4 text-display-1 motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both] md:col-span-7 md:col-start-1 md:row-start-3"

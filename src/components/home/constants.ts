@@ -46,7 +46,7 @@ export const OPENING_LAYOUT = {
 	 * The screen that holds still while the track scrolls past. On a phone the first row takes
 	 * whatever the copy leaves, and the drill stands in it.
 	 */
-	STAGE: "relative isolate min-h-svh grid-rows-[minmax(10rem,1fr)_auto_auto_auto] content-end overflow-clip pt-14 pb-6 md:grid-rows-[auto_1fr_auto_auto] md:pt-24 md:pb-10 turning:sticky turning:top-0",
+	STAGE: "relative isolate min-h-svh grid-rows-[minmax(10rem,1fr)_auto_auto_auto] content-end overflow-clip pt-16 pb-6 md:grid-rows-[auto_1fr_auto_auto] md:pt-28 md:pb-10 turning:sticky turning:top-0",
 
 	/**
 	 * The layer of the category list, which lies over the stage from tablet width up. On a phone it
