@@ -16,7 +16,7 @@ import { EMPTY_REQUESTS } from "../constants";
 /** Still placeholder in the shape of the heading and the five-column grid. */
 function FreeToolsPlaceholder() {
 	return (
-		<div role="status" className="mt-7">
+		<div role="status" className="mt-2">
 			<span className="sr-only">{EMPTY_REQUESTS.LOADING}</span>
 			<div aria-hidden="true">
 				<div className="flex items-baseline justify-between gap-4">
@@ -48,7 +48,7 @@ export function FreeToolResults({ range, dates }: { range: DateRange; dates: Dat
 	const total = `${result.tools.length}${result.isComplete ? "" : "+"}`;
 
 	return (
-		<section data-slot="free-tool-results" className="mt-7">
+		<section data-slot="free-tool-results" className="mt-2">
 			<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 				<h2 className="text-heading font-title">{heading}</h2>
 				{result.tools.length > 0 && (
@@ -71,7 +71,7 @@ export function FreeToolResults({ range, dates }: { range: DateRange; dates: Dat
 			) : (
 				<ul className="mt-4 grid grid-cols-2 gap-3 @min-[36rem]:grid-cols-3 @min-[48rem]:grid-cols-4 @min-[62rem]:grid-cols-5 @min-[40rem]:gap-4">
 					{result.tools.map((tool) => (
-						<li key={tool.toolId} className="min-w-0">
+						<li key={tool.toolId} className="min-w-0 scroll-mt-72">
 							<Link
 								href={paths.tool(tool.toolId, { range })}
 								className="group flex h-full flex-col justify-between gap-3 rounded-panel border border-transparent bg-surface p-3.5 hover:border-volt focus-visible:border-volt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink @min-[40rem]:p-4"
