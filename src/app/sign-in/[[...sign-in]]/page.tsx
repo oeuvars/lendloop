@@ -10,6 +10,7 @@ import { toolRenders } from "@/lib/renders";
 import { PUBLIC_ROUTES } from "@/lib/routes/constants";
 import { SignInArtwork } from "./sign-in-artwork";
 import { SignInForm } from "./sign-in-form";
+import { SignInLoanRuler, SignInSteps, SignInTapeSpecimen, SignInTopBar } from "./sign-in-guide";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -65,25 +66,33 @@ export default function SignInPage() {
 					yours.
 				</p>
 			</header>
-			<main className="grow bg-surface-raised px-6 pt-6 pb-8 lg:p-10">
-				<div className="relative z-1 w-full sm:max-w-85">
-					<Suspense fallback={placeholder}>
-						<SignInForm placeholder={placeholder} />
-					</Suspense>
+
+			<main className="flex grow flex-col justify-between gap-8 bg-surface-raised px-6 pt-6 pb-8 lg:min-h-dvh lg:gap-0 lg:border-l lg:border-ink/10 lg:px-10 lg:pt-3.5 lg:pb-6.5">
+				<SignInTopBar />
+
+				<div className="flex flex-1 flex-col gap-10 lg:min-h-0 lg:pt-9 min-[82rem]:flex-row min-[82rem]:items-start min-[82rem]:justify-between min-[82rem]:gap-8">
+					<div className="relative z-1 flex w-full flex-col justify-between gap-8 sm:max-w-85 lg:pb-6 min-[82rem]:h-full min-[82rem]:shrink-0">
+						<Suspense fallback={placeholder}>
+							<SignInForm placeholder={placeholder} />
+						</Suspense>
+						<SignInSteps />
+					</div>
+
+					{render && <SignInTapeSpecimen render={render} />}
+				</div>
+
+				<div className="hidden sm:block">
+					<SignInLoanRuler />
 				</div>
 			</main>
-			{/*
-			  One picture for both layouts: it lies over the poster on a narrow screen and over the form's column
-			  on a wide one, and this box cuts it off there, whatever its shape. It comes last to lie over the
-			  fill of the sheet, and what has `z-1` lies over it.
-			*/}
+
+			{/* Mobile poster cutout only; desktop renders the tape measure inside `SignInTapeSpecimen`. */}
 			{render && (
-				<div className="pointer-events-none absolute inset-x-0 top-0 h-116 overflow-hidden lg:bottom-0 lg:left-(--poster) lg:h-auto">
-					{/* Keep the whole tape measure inside the screen, beside the form on wide windows and clear of it below. */}
+				<div className="pointer-events-none absolute inset-x-0 top-0 h-116 overflow-hidden lg:hidden">
 					<RenderPicture
 						render={render}
-						sizes="(min-width: 90rem) 36rem, (min-width: 64rem) 24rem, 12.5rem"
-						className="absolute top-4 right-3 w-[min(12.5rem,50vw)] max-w-none lg:top-auto lg:right-8 lg:bottom-8 lg:w-[min(22rem,calc(100%-3rem),calc(100dvh-28rem))] min-[88rem]:top-1/2 min-[88rem]:right-10 min-[88rem]:bottom-auto min-[88rem]:w-[min(36rem,calc(100%-26.5rem),calc(100dvh-6rem))] min-[88rem]:-translate-y-1/2"
+						sizes="12.5rem"
+						className="absolute top-4 right-3 w-[min(12.5rem,50vw)] max-w-none"
 					/>
 				</div>
 			)}
