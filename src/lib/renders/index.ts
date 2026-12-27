@@ -10,7 +10,9 @@ export class ToolRenders {
 			const widths = [...TOOL_RENDERS.THUMBNAIL_WIDTHS, middleWidth, width];
 			const srcSet = widths.map((size) => `${file(size)} ${size}w`).join(", ");
 
-			return [this.keyOf(name), { id, src: file(middleWidth), srcSet, width, height }];
+			const clear = TOOL_RENDERS.CLEAR_SPACE[id];
+
+			return [this.keyOf(name), { id, src: file(middleWidth), srcSet, width, height, clear }];
 		}),
 	);
 

@@ -54,8 +54,11 @@ export const PICTURE = {
 
 	/** The lowest a picture reaches in each place, from the top of the pane (in pixels). */
 	LOWEST: {
-		/** Behind the header of a wide pane, where the title of the next section begins. */
-		HEADER: 306,
+		/**
+		 * Behind the header of a wide pane, the foot of the tool. The title of the next section begins 10px under
+		 * it. The clear space of the file may reach below it.
+		 */
+		HEADER: 296,
 
 		/** Behind the header of a narrow pane. */
 		NARROW_HEADER: 306,
@@ -82,7 +85,10 @@ export const PICTURE = {
 	/** Where the form of a wide pane ends, from the left edge of the pane (in pixels). */
 	FORM_END: 380,
 
-	/** Padding of a wide pane (in pixels), inside which its header and its form start. */
+	/**
+	 * Padding of a wide pane (in pixels). Its header and its form start inside it, and the tool behind a header
+	 * ends at it on the right.
+	 */
 	WIDE_PANE_PADDING: 40,
 
 	/** Padding above the content of a narrow pane (in pixels), where a header starts. */
@@ -93,183 +99,183 @@ export const PICTURE = {
  * Where the picture of each tool stands, by the id of its render, in pixels from the edges of the pane.
  * A picture of another shape needs a change here and in the catalog of renders only.
  *
- * The numbers place the file, and a file keeps clear space around its tool: the drill 14 percent at its
- * left and top, the stepladder 13 and the preserving pan 11 at both sides, the tape measure 5 at the sides
- * and 10 above and below, the others 3 to 4. So a file can run well past an edge while its tool stays
- * nearly whole.
+ * In `header` the tool itself is placed. It ends at the right edge of the content, and `top` is where it
+ * begins. `least` and `width` are those of the file, which keeps clear space around the tool. `narrowHeader`
+ * and `besideForm` place the file, so it can run well past an edge there while the tool stays nearly whole.
+ * The catalog of renders lists the clear space.
  */
 export const PICTURE_PLACES = {
 	/** The cordless drill. */
 	drill: {
-		header: { least: 274, width: 425, top: -77, right: -27 },
+		header: { least: 274, width: 369, top: 20 },
 		narrowHeader: { least: 119, width: 276, top: 57, right: -5 },
 		besideForm: { least: 277, width: 714, top: 40 },
 	},
 
 	/** The orbital sander. */
 	sander: {
-		header: { least: 318, width: 438, top: 14, right: 0 },
+		header: { least: 318, width: 438, top: 23 },
 		narrowHeader: { least: 147, width: 240, top: 157, right: 3 },
 		besideForm: { least: 384, width: 560, top: 200 },
 	},
 
 	/** The socket set, which is too wide to stand beside the text of a narrow pane. */
 	"socket-set": {
-		header: { least: 322, width: 500, top: 30, right: 2 },
+		header: { least: 324, width: 500, top: 36 },
 		narrowHeader: null,
 		besideForm: { least: 388, width: 436, top: 240 },
 	},
 
 	/** The tape measure. */
 	"tape-measure": {
-		header: { least: 312, width: 372, top: -67, right: -12 },
+		header: { least: 323, width: 350, top: 20 },
 		narrowHeader: { least: 180, width: 214, top: 92, right: -5 },
 		besideForm: { least: 372, width: 540, top: 144 },
 	},
 
 	/** The work torch. */
 	torch: {
-		header: { least: 321, width: 382, top: -38, right: -11 },
+		header: { least: 331, width: 326, top: 20 },
 		narrowHeader: { least: 143, width: 246, top: 84, right: 1 },
 		besideForm: { least: 384, width: 556, top: 134 },
 	},
 
 	/** The wheelbarrow. */
 	wheelbarrow: {
-		header: { least: 321, width: 489, top: 36, right: -3 },
+		header: { least: 326, width: 489, top: 47 },
 		narrowHeader: { least: 132, width: 255, top: 165, right: 3 },
 		besideForm: { least: 360, width: 404, top: 269 },
 	},
 
 	/** The trolley jack. */
 	"trolley-jack": {
-		header: { least: 321, width: 489, top: 2, right: -3 },
+		header: { least: 323, width: 480, top: 20 },
 		narrowHeader: { least: 132, width: 255, top: 148, right: 3 },
 		besideForm: { least: 360, width: 404, top: 255 },
 	},
 
 	/** The cool box. */
 	"cool-box": {
-		header: { least: 323, width: 420, top: 22, right: -1 },
+		header: { least: 323, width: 420, top: 31 },
 		narrowHeader: { least: 147, width: 240, top: 146, right: 3 },
 		besideForm: { least: 360, width: 404, top: 245 },
 	},
 
 	/** The preserving pan. */
 	"preserving-pan": {
-		header: { least: 290, width: 406, top: 4, right: -34 },
+		header: { least: 295, width: 395, top: 20 },
 		narrowHeader: { least: 135, width: 270, top: 105, right: -15 },
 		besideForm: { least: 328, width: 478, top: 202 },
 	},
 
 	/** The stepladder. */
 	stepladder: {
-		header: { least: 296, width: 302, top: 3, right: -28 },
+		header: { least: 296, width: 293, top: 20 },
 		narrowHeader: { least: 176, width: 228, top: 78, right: -14 },
 		besideForm: { least: 320, width: 490, top: 135 },
 	},
 
 	/** The extension ladder. */
 	"extension-ladder": {
-		header: { least: 322, width: 459, top: -3, right: -2 },
+		header: { least: 322, width: 436, top: 20 },
 		narrowHeader: { least: 132, width: 255, top: 134, right: 3 },
 		besideForm: { least: 360, width: 404, top: 244 },
 	},
 
 	/** The roof ladder. */
 	"roof-ladder": {
-		header: { least: 346, width: 476, top: 0, right: -2 },
+		header: { least: 347, width: 471, top: 20 },
 		narrowHeader: { least: 132, width: 255, top: 142, right: 3 },
 		besideForm: { least: 360, width: 404, top: 250 },
 	},
 
 	/** The car ramps. */
 	"car-ramps": {
-		header: { least: 323, width: 435, top: 19, right: -1 },
+		header: { least: 323, width: 435, top: 27 },
 		narrowHeader: { least: 142, width: 245, top: 146, right: 3 },
 		besideForm: { least: 360, width: 404, top: 249 },
 	},
 
 	/** The two-person tent. */
 	tent: {
-		header: { least: 350, width: 476, top: 45, right: -3 },
+		header: { least: 356, width: 476, top: 52 },
 		narrowHeader: { least: 147, width: 240, top: 177, right: 3 },
 		besideForm: { least: 360, width: 404, top: 271 },
 	},
 
 	/** The watering can. */
 	"watering-can": {
-		header: { least: 321, width: 489, top: 8, right: -3 },
+		header: { least: 321, width: 489, top: 20 },
 		narrowHeader: { least: 142, width: 245, top: 159, right: 3 },
 		besideForm: { least: 360, width: 404, top: 259 },
 	},
 
 	/** The jigsaw. */
 	jigsaw: {
-		header: { least: 322, width: 357, top: 2, right: -1 },
+		header: { least: 322, width: 348, top: 20 },
 		narrowHeader: { least: 122, width: 240, top: 101, right: 3 },
 		besideForm: { least: 360, width: 404, top: 209 },
 	},
 
 	/** The circular saw. */
 	"circular-saw": {
-		header: { least: 322, width: 430, top: 19, right: -2 },
+		header: { least: 322, width: 429, top: 28 },
 		narrowHeader: { least: 120, width: 250, top: 138, right: 3 },
 		besideForm: { least: 360, width: 404, top: 246 },
 	},
 
 	/** The hedge trimmer. */
 	"hedge-trimmer": {
-		header: { least: 322, width: 440, top: 3, right: -2 },
+		header: { least: 337, width: 439, top: 20 },
 		narrowHeader: { least: 118, width: 260, top: 126, right: 3 },
 		besideForm: { least: 360, width: 404, top: 241 },
 	},
 
 	/** The pressure washer. */
 	"pressure-washer": {
-		header: { least: 322, width: 345, top: 6, right: -1 },
+		header: { least: 322, width: 338, top: 20 },
 		narrowHeader: { least: 122, width: 245, top: 92, right: 3 },
 		besideForm: { least: 360, width: 404, top: 205 },
 	},
 
 	/** The carpet cleaner. */
 	"carpet-cleaner": {
-		header: { least: 322, width: 323, top: 2, right: 0 },
+		header: { least: 322, width: 314, top: 20 },
 		narrowHeader: { least: 126, width: 235, top: 85, right: 3 },
 		besideForm: { least: 360, width: 404, top: 191 },
 	},
 
 	/** The stand mixer. */
 	"stand-mixer": {
-		header: { least: 368, width: 400, top: 15, right: -2 },
+		header: { least: 370, width: 398, top: 24 },
 		narrowHeader: { least: 126, width: 235, top: 134, right: 3 },
 		besideForm: { least: 360, width: 404, top: 234 },
 	},
 
 	/** The pasta machine. */
 	"pasta-machine": {
-		header: { least: 322, width: 361, top: 2, right: -1 },
+		header: { least: 322, width: 352, top: 20 },
 		narrowHeader: { least: 154, width: 211, top: 128, right: 3 },
 		besideForm: { least: 360, width: 404, top: 211 },
 	},
 
 	/** The camp stove. */
 	"camp-stove": {
-		header: { least: 350, width: 420, top: 53, right: -2 },
+		header: { least: 356, width: 418, top: 61 },
 		narrowHeader: { least: 120, width: 250, top: 155, right: 3 },
 		besideForm: { least: 360, width: 404, top: 259 },
 	},
 
 	/** The claw hammer. */
 	"claw-hammer": {
-		header: { least: 322, width: 430, top: 40, right: -2 },
+		header: { least: 322, width: 428, top: 48 },
 		narrowHeader: { least: 122, width: 245, top: 154, right: 3 },
 		besideForm: { least: 360, width: 404, top: 256 },
 	},
 
 	/** The hand plane. */
 	"hand-plane": {
-		header: { least: 322, width: 420, top: 18, right: -2 },
+		header: { least: 322, width: 420, top: 27 },
 		narrowHeader: { least: 118, width: 255, top: 131, right: 3 },
 		besideForm: { least: 360, width: 404, top: 242 },
 	},

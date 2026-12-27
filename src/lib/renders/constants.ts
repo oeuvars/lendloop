@@ -1,4 +1,4 @@
-import type { ToolRenderId } from "./types";
+import type { ClearSpace, ToolRenderId } from "./types";
 
 /**
  * The tool pictures in `public`, one folder per tool and one file per width.
@@ -50,4 +50,37 @@ export const TOOL_RENDERS = {
 		width: number;
 		height: number;
 	}[],
+
+	/**
+	 * How far each tool stands from the top, the right and the bottom edge of the largest file of its picture,
+	 * in pixels of that file, up to the first row or column that holds a pixel with more than 40 of 255 in its
+	 * alpha channel.
+	 */
+	CLEAR_SPACE: {
+		drill: { top: 252, right: 90, bottom: 54 },
+		sander: { top: 28, right: 42, bottom: 28 },
+		"socket-set": { top: 28, right: 66, bottom: 28 },
+		"tape-measure": { top: 178, right: 93, bottom: 184 },
+		torch: { top: 43, right: 48, bottom: 43 },
+		wheelbarrow: { top: 37, right: 48, bottom: 38 },
+		"trolley-jack": { top: 35, right: 48, bottom: 35 },
+		"cool-box": { top: 35, right: 48, bottom: 36 },
+		"preserving-pan": { top: 31, right: 157, bottom: 31 },
+		stepladder: { top: 48, right: 209, bottom: 48 },
+		"extension-ladder": { top: 32, right: 48, bottom: 32 },
+		"roof-ladder": { top: 45, right: 48, bottom: 45 },
+		"car-ramps": { top: 31, right: 48, bottom: 31 },
+		tent: { top: 25, right: 49, bottom: 25 },
+		"watering-can": { top: 29, right: 48, bottom: 29 },
+		jigsaw: { top: 43, right: 48, bottom: 44 },
+		"circular-saw": { top: 33, right: 48, bottom: 33 },
+		"hedge-trimmer": { top: 46, right: 48, bottom: 48 },
+		"pressure-washer": { top: 37, right: 49, bottom: 37 },
+		"carpet-cleaner": { top: 45, right: 48, bottom: 45 },
+		"stand-mixer": { top: 34, right: 50, bottom: 34 },
+		"pasta-machine": { top: 44, right: 48, bottom: 44 },
+		"camp-stove": { top: 29, right: 48, bottom: 29 },
+		"claw-hammer": { top: 29, right: 48, bottom: 29 },
+		"hand-plane": { top: 33, right: 48, bottom: 33 },
+	} satisfies Record<ToolRenderId, ClearSpace>,
 } as const;

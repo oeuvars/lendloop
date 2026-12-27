@@ -48,6 +48,7 @@ describe("ToolRenders", () => {
 				.join(", "),
 			width: 2200,
 			height: 916,
+			clear: { top: 28, right: 66, bottom: 28 },
 		});
 	});
 });

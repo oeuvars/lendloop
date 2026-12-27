@@ -1,5 +1,6 @@
+import type { ClearSpace } from "@/lib/renders/types";
 import { PICTURE } from "./constants";
-import type { HeaderSpot, PicturePlaces, PictureSpot, PictureVariables } from "./types";
+import type { NarrowHeaderSpot, PicturePlaces, PictureSpot, PictureVariables } from "./types";
 
 /**
  * Turns the shape of a picture and the place it is meant for into the CSS variables that put it there.
@@ -8,12 +9,28 @@ import type { HeaderSpot, PicturePlaces, PictureSpot, PictureVariables } from ".
  */
 export class PicturePlacement {
 	private readonly heightPerWidth: number;
+	private readonly toolHeightPerWidth: number;
 	private readonly fileWidth: number;
+	private readonly clear: ClearSpace;
 
-	/** Takes the size of the largest file. Beside a form, a wide pane grows a picture to half that width at most. */
-	constructor({ width, height }: { width: number; height: number }) {
+	/**
+	 * Takes the size of the largest file and how far its tool stands from the edges, which a shape without
+	 * clear space leaves out. Beside a form, a wide pane grows a picture to half that width at most.
+	 */
+	constructor({
+		width,
+		height,
+		clear = { top: 0, right: 0, bottom: 0 },
+	}: {
+		width: number;
+		height: number;
+		clear?: ClearSpace;
+	}) {
 		this.heightPerWidth = height / width;
+		// The pixels are subtracted before the division, so that a whole width does not fall just under itself.
+		this.toolHeightPerWidth = (height - clear.top - clear.bottom) / width;
 		this.fileWidth = width;
+		this.clear = clear;
 	}
 
 	/**
@@ -22,10 +39,7 @@ export class PicturePlacement {
 	 */
 	inHeader({ header, narrowHeader }: PicturePlaces) {
 		const style: PictureVariables = {
-			"--picture-right": `${header.right}px`,
-			"--picture-top": `${header.top}px`,
-			"--picture-width": this.hangingWidth(header, PICTURE.LOWEST.HEADER),
-			"--picture-cut": this.cutOf(header),
+			...this.inWideHeader(header),
 			...(narrowHeader && this.inNarrowHeader(narrowHeader)),
 		};
 
@@ -54,10 +68,29 @@ export class PicturePlacement {
 	}
 
 	/**
+	 * At every width of a wide pane the tool ends at the right edge of the content and its top stands at
+	 * `top`. A narrower pane draws it smaller, so that the left edge of the file never comes closer than
+	 * `least`. The width that the variables hold is the file's, so the clear space counts as a share of it.
+	 */
+	private inWideHeader(spot: PictureSpot): PictureVariables {
+		const { LOWEST, WIDE_PANE_PADDING } = PICTURE;
+		const widest = this.widthIn(spot, LOWEST.HEADER, this.toolHeightPerWidth);
+		// The room from `least` to the right edge of the content holds the file up to the tool's right edge.
+		const roomShare = this.shareOfWidth(this.fileWidth - this.clear.right);
+		const rightShare = this.shareOfWidth(this.clear.right);
+
+		return {
+			"--picture-right": `calc(${WIDE_PANE_PADDING}px - var(--picture-width) * ${rightShare})`,
+			"--picture-top": `calc(${spot.top}px - var(--picture-width) * ${this.shareOfWidth(this.clear.top)})`,
+			"--picture-width": `min(${widest}px, (100cqi - ${spot.least + WIDE_PANE_PADDING}px) / ${roomShare})`,
+		};
+	}
+
+	/**
 	 * The foot of the picture stays where it is at full width, so a picture that shrinks moves away from the
 	 * title and leaves no empty strip under it. `--picture-narrow-room` is how far down the header it reaches.
 	 */
-	private inNarrowHeader(spot: HeaderSpot): PictureVariables {
+	private inNarrowHeader(spot: NarrowHeaderSpot): PictureVariables {
 		const width = this.hangingWidth(spot, PICTURE.LOWEST.NARROW_HEADER);
 		const fullHeight = this.widthIn(spot, PICTURE.LOWEST.NARROW_HEADER) * this.heightPerWidth;
 		const foot = Math.round(spot.top + fullHeight);
@@ -72,19 +105,16 @@ export class PicturePlacement {
 	}
 
 	/** Shrinks with the pane, so that the left edge never comes closer than `least`. */
-	private hangingWidth(spot: HeaderSpot, lowest: number) {
+	private hangingWidth(spot: NarrowHeaderSpot, lowest: number) {
 		return `min(${this.widthIn(spot, lowest)}px, 100cqi - ${spot.least + spot.right}px)`;
 	}
 
-	private widthIn({ width, top }: PictureSpot, lowest: number) {
-		return Math.min(width, Math.floor((lowest - top) / this.heightPerWidth));
+	/** The width of a spot, or less where what has `heightPerWidth` would reach below `lowest`. */
+	private widthIn({ width, top }: PictureSpot, lowest: number, heightPerWidth = this.heightPerWidth) {
+		return Math.min(width, Math.floor((lowest - top) / heightPerWidth));
 	}
 
-	/**
-	 * How much of the picture stands above the pane. A pane that scrolls hides that part by itself, and
-	 * one that does not would let it cover the bar above.
-	 */
-	private cutOf({ top }: PictureSpot) {
-		return `${Math.max(-top, 0)}px`;
+	private shareOfWidth(pixels: number) {
+		return Number((pixels / this.fileWidth).toFixed(4));
 	}
 }

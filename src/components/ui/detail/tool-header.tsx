@@ -130,7 +130,6 @@ export function ToolHeader({
 						className={classNames(
 							"pointer-events-none absolute h-auto max-w-none select-none",
 							"pane-wide:top-(--picture-top) pane-wide:right-(--picture-right) pane-wide:w-(--picture-width)",
-							"pane-wide:[clip-path:inset(var(--picture-cut)_0_0)]",
 							isInFlow
 								? // To 8px from both edges of the pane.
 									"pane-narrow:static pane-narrow:-mx-4 pane-narrow:mt-6 pane-narrow:w-[calc(100%+2rem)]"

@@ -12,18 +12,20 @@ const tools = TOOL_RENDERS.TOOLS.map(({ name }) => {
 	return render;
 });
 
-const inHeader = (id: keyof typeof PICTURE_PLACES, shape: { width: number; height: number }) =>
+const inHeader = (id: keyof typeof PICTURE_PLACES, shape: ConstructorParameters<typeof PicturePlacement>[0]) =>
 	new PicturePlacement(shape).inHeader(PICTURE_PLACES[id]);
+
+/** The numbers of a string that has the form of the whole pattern. Fails on any other string. */
+function numbersIn(value: string, form: RegExp) {
+	const numbers = form.exec(value)?.slice(1).map(Number);
+	if (!numbers || numbers.some(Number.isNaN)) throw new Error(`The test cannot read "${value}".`);
+
+	return numbers;
+}
 
 /** What the two strings beside a form come to, in pixels, in a pane of `paneWidth`. */
 function leftAndWidth(render: ToolRender, paneWidth: number) {
 	const style = new PicturePlacement(render).besideForm(PICTURE_PLACES[render.id].besideForm);
-	const numbersIn = (value: string, form: RegExp) => {
-		const numbers = form.exec(value)?.slice(1).map(Number);
-		if (!numbers || numbers.some(Number.isNaN)) throw new Error(`The test cannot read "${value}".`);
-
-		return numbers;
-	};
 	const [widest, fullSize, fullPane, growth, widthLeast, factor] = numbersIn(
 		style["--picture-width"],
 		/^min\((\S+)px, (\S+)px \+ max\(0px, 100cqi - (\S+)px\) \* (\S+), \(100cqi - (\S+)px\) \* (\S+)\)$/,
@@ -36,6 +38,21 @@ function leftAndWidth(render: ToolRender, paneWidth: number) {
 	const width = Math.min(widest, grown, (paneWidth - widthLeast) * factor);
 
 	return { left: Math.max(least, paneWidth / 2 + offset - width / 2), width };
+}
+
+/** What the three strings of a wide header come to, in pixels, in a pane of `paneWidth`. */
+function rightTopAndWidth(render: ToolRender, paneWidth: number) {
+	const { style } = inHeader(render.id, render);
+	const [widest, widthLeast, roomShare] = numbersIn(
+		style["--picture-width"],
+		/^min\((\S+)px, \(100cqi - (\S+)px\) \/ (\S+)\)$/,
+	);
+	const offsetByWidth = /^calc\((\S+)px - var\(--picture-width\) \* (\S+)\)$/;
+	const [padding, rightShare] = numbersIn(style["--picture-right"], offsetByWidth);
+	const [rowTop, topShare] = numbersIn(style["--picture-top"], offsetByWidth);
+	const width = Math.min(widest, (paneWidth - widthLeast) / roomShare);
+
+	return { right: padding - width * rightShare, top: rowTop - width * topShare, width };
 }
 
 describe("PicturePlacement in a header", () => {
@@ -55,11 +72,13 @@ describe("PicturePlacement in a header", () => {
 	});
 
 	it("hangs from the right edge and shrinks before it passes the least left", () => {
-		const { style } = inHeader("drill", { width: 2000, height: 1800 });
+		const clear = { top: 252, right: 90, bottom: 54 };
+		const { style } = inHeader("drill", { width: 2000, height: 1800, clear });
 
-		expect([style["--picture-right"], style["--picture-width"]]).toEqual([
-			"-27px",
-			"min(425px, 100cqi - 247px)",
+		expect([style["--picture-right"], style["--picture-top"], style["--picture-width"]]).toEqual([
+			"calc(40px - var(--picture-width) * 0.045)",
+			"calc(20px - var(--picture-width) * 0.126)",
+			"min(369px, (100cqi - 314px) / 0.955)",
 		]);
 		expect([style["--picture-narrow-right"], style["--picture-narrow-width"]]).toEqual([
 			"-5px",
@@ -88,10 +107,9 @@ describe("PicturePlacement in a header", () => {
 		expect(foot).toBeLessThanOrEqual(PICTURE.LOWEST.NARROW_HEADER);
 	});
 
-	it("cuts off what stands above the pane", () => {
+	it("cuts off what stands above a narrow pane", () => {
 		const { style } = inHeader("drill", { width: 2000, height: 1800 });
 
-		expect([style["--picture-top"], style["--picture-cut"]]).toEqual(["-77px", "77px"]);
 		expect([style["--picture-narrow-top"], style["--picture-narrow-cut"]]).toEqual([
 			"calc(305px - min(276px, 100cqi - 114px) * 0.9)",
 			"max(0px, -1 * var(--picture-narrow-top))",
@@ -107,15 +125,34 @@ describe("PicturePlacement in a header", () => {
 	it("narrows a tall picture until it stops at the limit of each pane", () => {
 		const { style } = inHeader("drill", { width: 1000, height: 2000 });
 
-		// (306 - -77) / 2 and (306 - 57) / 2, rounded down.
-		expect(style["--picture-width"]).toBe("min(191px, 100cqi - 247px)");
+		// (296 - 20) / 2 and (306 - 57) / 2, rounded down. A shape without clear space divides by 1.
+		expect(style["--picture-width"]).toBe("min(138px, (100cqi - 314px) / 1)");
 		expect(style["--picture-narrow-width"]).toBe("min(124px, 100cqi - 114px)");
 	});
 
 	it("never draws a flat picture wider than its place", () => {
 		const { style } = inHeader("sander", { width: 3000, height: 500 });
 
-		expect(style["--picture-width"]).toBe("min(438px, 100cqi - 318px)");
+		expect(style["--picture-width"]).toBe("min(438px, (100cqi - 358px) / 1)");
+	});
+
+	it.each(tools)("ends the $id where the content of a wide pane ends", (render) => {
+		const { clear } = render;
+		const { least, top: rowTop, width: rowWidth } = PICTURE_PLACES[render.id].header;
+		expect(rowTop).toBeGreaterThanOrEqual(20);
+
+		for (const paneWidth of [640, 664, 824, 1064, 1466, 1944]) {
+			const { right, top, width } = rightTopAndWidth(render, paneWidth);
+			// Pixels of the pane to one pixel of the file.
+			const scale = width / render.width;
+
+			expect(right + clear.right * scale).toBeCloseTo(PICTURE.WIDE_PANE_PADDING, 1);
+			expect(top + clear.top * scale).toBeCloseTo(rowTop, 1);
+			expect(top + (render.height - clear.bottom) * scale).toBeLessThanOrEqual(PICTURE.LOWEST.HEADER);
+			// The shares are rounded to four digits, which moves the left edge by less than 0.05px.
+			expect(paneWidth - right - width).toBeGreaterThanOrEqual(least - 0.05);
+		}
+		expect(rightTopAndWidth(render, 1944).width).toBe(rowWidth);
 	});
 });
 
