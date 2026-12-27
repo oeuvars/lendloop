@@ -50,7 +50,7 @@ The code is laid out as follows.
 | `src/lib/` | Wording, dates, booking rules, sorting and addresses, in classes with no component |
 | `n8n/workflows/` | The four exported workflows |
 | `scripts/` | Local setup, the n8n import, the webhook check and the secret scan |
-| `e2e/` | The Playwright test of one loan from listing to return |
+| `e2e/` | The browser, accessibility, screenshot, automation and load tests |
 | `art/` | Blender sources of the tool renders |
 | `brand/instrument/` | The logo: its recipe, the finished files in `package/`, and the directions that were not chosen |
 
@@ -337,9 +337,31 @@ LendLoop stores a first name, a last initial, an email address, the Clerk user i
 
 ## Tests and CI
 
-`.github/workflows/ci.yml` runs on every push and pull request. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
+`.github/workflows/ci.yml` runs on pushes and pull requests. It checks types, runs ESLint and the Vitest suite, and scans the n8n workflows for secrets. It needs no repository secret.
 
-`.github/workflows/end-to-end.yml` runs the Playwright test in `e2e/` against the full Compose stack, then builds the app. A push to a branch whose name begins with `e2e/` starts it, and GitHub can start it by hand once the file is on the default branch. It needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The test creates two Clerk users without a password and deletes them when it ends. It signs one of them in with an email code, so the instance has to offer that way to sign in. A failed test keeps its screenshots for seven days.
+`.github/workflows/end-to-end.yml` runs against the full Compose stack on a push to `main` or to a branch whose name begins with `e2e/`, and by hand. A push that changes only documents, `art/` or `brand/` starts neither workflow. The end-to-end run does this, in order:
+
+1. Posts signed and unsigned events to the n8n webhook and checks the answers.
+2. Runs the Playwright tests in `e2e/`.
+3. Puts the stack under load with k6, from `e2e/load/`.
+
+| Tests | What they cover |
+|---|---|
+| Lending, requests, listings, admin | A loan from listing to return, declined, cancelled and competing requests, a renamed and removed listing, and the admin pages, with the emails read from Mailpit |
+| Guards, race | Signed-out and non-admin access, the security headers, two approvals at once, and many claims of one notification |
+| Automation | The overdue-reminder workflow sends one reminder however often it runs, and a failed run reaches the error handler |
+| Accessibility | An axe scan for WCAG 2.1 A and AA in light and dark. Cream on orange, 2.46 to 1, is the one pair it accepts |
+| Layout, visual | No page scrolls sideways on a phone, and the sign-in, not-found and sample pages match the screenshots in `e2e/screenshots/` |
+
+Chromium runs everything, at a Pixel 7 size for the layout tests. Firefox and the Android profile run a whole loan. WebKit and the iPhone profile run only what needs no session.
+
+The reminder workflow is set to run every ten seconds for the run. The workflow needs three repository secrets from a Clerk development instance: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CLERK_JWT_ISSUER_DOMAIN`. The tests create their Clerk users without a password and delete them afterwards. One test follows a link in an email and signs in there with an email code, so the instance has to offer that way to sign in. A failed run keeps its screenshots for seven days.
+
+To replace the screenshots after a change to a page, start the workflow by hand with `--update-snapshots` and commit the files from the `playwright` artifact:
+
+```bash
+gh workflow run end-to-end.yml --ref <branch> -f playwright="--project=visual --update-snapshots"
+```
 
 | Command | What it does |
 |---|---|
@@ -370,7 +392,7 @@ The setup above was followed once from step 1 to step 6, with empty volumes, in 
 - Email was sent to Mailpit only, never through a real provider.
 - The workflow gives up after 30 failed attempts to report a result, about an hour. Two failed attempts and a recovery were seen, and the end of the hour was not.
 - The photos Worker was deployed on a route of a domain. A `workers.dev` address was not tried.
-- The pages were opened in Chromium only. Safari and Firefox, a screen reader and a real phone were not tried.
+- Signed-in pages were not tested in WebKit, which keeps no session over plain HTTP. A screen reader, a real phone and Safari itself were not tried.
 - Signing in was tried with an email address and a password, and with an email code in the end-to-end workflow. A password reset, a second factor and sign-in through Google were not.
 
 ## Fonts

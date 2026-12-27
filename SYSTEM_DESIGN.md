@@ -810,7 +810,7 @@ lendloop/
 │   └── credentials/             # generated from .env, git-ignored
 ├── workers/
 │   └── photos/                  # the Cloudflare Worker in front of the bucket of pictures
-├── e2e/                         # the Playwright test of one loan from listing to return
+├── e2e/                         # browser, accessibility, screenshot, automation and load tests
 ├── scripts/                     # local setup, the n8n import, the webhook check, the secret scan
 ├── art/                         # Blender sources of the tool renders
 ├── brand/                       # masters of the logo
@@ -866,11 +866,15 @@ The SMTP connection is an n8n credential. Locally it points at Mailpit and holds
 | Domain rules (`convex-test` with Vitest) | Every row of the authorization matrix for each role, every loan transition including the illegal ones, date overlap cases, the approval race, reminder policy, a claim refused in every state that is not claimable, late results, the move to `unconfirmed` after 15 minutes, and failure reports from before and after the send step. |
 | Signatures | Valid, tampered body, wrong secret, stale timestamp, previous secret during rotation. |
 | HTTP actions | Each endpoint signed and unsigned, and repeated calls for idempotency. |
-| End to end (Playwright) | List a tool, request it from a second account, approve, mark returned, with the three emails in Mailpit and the lender's address shown to the borrower only while the loan is approved. The links in the emails open the loan, for a signed-out reader after signing in with an email code. |
+| End to end (Playwright) | A loan from listing to return, with the emails in Mailpit and the lender's address shown to the borrower only while the loan is approved. The links in the emails open the loan, for a signed-out reader after signing in with an email code. Declined, cancelled and competing requests, listing changes, the admin pages, access refusals, the security headers, and concurrent approvals and claims. |
+| Automation | The overdue-reminder workflow, run every ten seconds for the test, reminds once. A failed run reaches the error handler, which reports to the app and emails operations. |
+| Accessibility, layout, visual | axe for WCAG 2.1 A and AA in both color schemes, no sideways scrolling at phone width, and committed screenshots of the sign-in, not-found and sample pages. |
+| Browsers | Chromium runs everything. Firefox and a Pixel 7 profile run a whole loan. WebKit and an iPhone profile run the pages that need no session. |
+| Load (k6) | 20 virtual users for 30 seconds against the homepage, a public query and the webhook, and one signed reminder request a second, each with a latency limit and under 1% failures. |
 | Workflows | A script posts signed and unsigned events to the n8n webhook and asserts the responses. |
 | Pictures | Tickets and every refusal, the tool mutations with and without a picture, a receipt with another key or size, a row from reservation to its last delete with failures between, the Worker's checks of signature, length, size and type, the removal of the camera's data, the order of pictures, and the size of the plate. |
 
-CI on every push and pull request runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally. The Playwright spec is outside that job, because it needs Clerk keys and the whole Compose stack. It has a workflow of its own, which also builds the app. A push to a branch whose name begins with `e2e/` starts it, or a person by hand once the file is on the default branch.
+CI on pushes and pull requests runs typecheck, lint, the Vitest suite in a single process, and the secret scan of `n8n/workflows/`. Tests run in CI and are not run locally. The browser and load tests are outside that job, because they need Clerk keys and the whole Compose stack. They have a workflow of their own, which also builds the app. A push to `main` or to a branch whose name begins with `e2e/` starts it, or a person by hand. A push of documents or artwork alone starts neither.
 
 ## 17. Build order
 
