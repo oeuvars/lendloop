@@ -154,7 +154,7 @@ export const PALETTE = {
 			light: "#ff7a29",
 			dark: "#ff7a29",
 		},
-		{ token: "on-volt", role: "Text on volt", light: "#000000", dark: "#000000", on: "volt" },
+		{ token: "on-volt", role: "Text on volt", light: "#fff8ec", dark: "#fff8ec", on: "volt" },
 		{ token: "action", role: "Public button, chosen chip, loan that is out", light: "#000000", dark: "#eceef1" },
 		{ token: "on-action", role: "Text on action", light: "#ffffff", dark: "#000000", on: "action" },
 		{ token: "signal", role: "Error text and destructive outline", light: "#b3121d", dark: "#ff7a70" },
