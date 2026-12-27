@@ -1,7 +1,15 @@
 name: CI
 
+# Runs are billed by the minute: an `e2e/` branch is a copy of a branch that already runs this, and a
+# push of documents or artwork alone changes nothing these steps read.
 on:
   push:
+    branches-ignore:
+      - "e2e/**"
+    paths-ignore:
+      - "**.md"
+      - "art/**"
+      - "brand/**"
   pull_request:
 
 permissions:

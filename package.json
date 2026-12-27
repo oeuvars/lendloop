@@ -26,6 +26,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@clerk/testing": "^2.3.22",
     "@edge-runtime/vm": "^5.0.0",
     "@playwright/test": "^1.66.1",

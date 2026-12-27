@@ -1,6 +1,6 @@
 import { clerk, setupClerkTestingToken } from "@clerk/testing/playwright";
 import { createPageObjects } from "@clerk/testing/playwright/unstable";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { APP_ROUTES, PUBLIC_ROUTES } from "../../src/lib/routes/constants";
 import type { Tool } from "../types";
 import { APP_NAMES, SIGN_IN_QUERY } from "./constants";
@@ -18,7 +18,9 @@ export class Neighbor {
 		await this.page.goto(PUBLIC_ROUTES.HOME);
 		await clerk.signIn({ page: this.page, emailAddress });
 		await this.page.goto(APP_ROUTES.TOOLS);
-		await expect(this.page.getByRole("button", { name: APP_NAMES.ACCOUNT_BUTTON })).toBeVisible();
+		const sidebar = this.page.getByRole("button", { name: APP_NAMES.ACCOUNT_BUTTON });
+		const phoneBar = this.page.getByRole("button", { name: APP_NAMES.MENU_BUTTON });
+		await expect(sidebar.or(phoneBar)).toBeVisible();
 	}
 
 	async list({ name, description }: Tool) {
@@ -53,6 +55,65 @@ export class Neighbor {
 		await this.page.goto(APP_ROUTES.INCOMING);
 		await this.openRow(toolName);
 		await this.page.getByRole("button", { name: APP_NAMES.APPROVE_BUTTON }).click();
+	}
+
+	/** Approves one borrower's request where several wait for the same tool. */
+	async approveFrom(toolName: string, { borrower }: { borrower: string }) {
+		await this.page.goto(APP_ROUTES.INCOMING);
+		// Each request has a row, and every one of them opens all the requests for the tool.
+		await this.page.getByRole("main").getByRole("listitem").getByRole("link", { name: toolName }).first().click();
+		await this.expectOpened(toolName);
+		await this.page.getByRole("button", { name: new RegExp(`^Approve ${borrower}`) }).click();
+	}
+
+	/** Declines from the incoming page, through the question it asks first. */
+	async decline(toolName: string) {
+		await this.page.goto(APP_ROUTES.INCOMING);
+		await this.openRow(toolName);
+		await this.page.getByRole("button", { name: APP_NAMES.DECLINE_BUTTON }).click();
+		await this.page.getByRole("alertdialog").getByRole("button", { name: APP_NAMES.CONFIRM_DECLINE_BUTTON }).click();
+		await expect(this.page.getByRole("alertdialog")).toBeHidden();
+	}
+
+	/** Calls off the request that waits, from the person's requests. */
+	async cancelRequest(toolName: string) {
+		await this.openRequest(toolName);
+		const cancel = this.page.getByRole("button", { name: APP_NAMES.CANCEL_REQUEST_BUTTON });
+		await cancel.click();
+		await expect(cancel).toBeHidden();
+	}
+
+	async rename({ from, to }: { from: string; to: string }) {
+		await this.page.goto(APP_ROUTES.LISTINGS);
+		await this.openRow(from);
+		await this.page.getByRole("textbox", { name: APP_NAMES.NAME_FIELD }).fill(to);
+		await this.page.getByRole("button", { name: APP_NAMES.SAVE_CHANGES_BUTTON }).click();
+		await expect(this.page.getByText(APP_NAMES.CHANGES_SAVED)).toBeVisible();
+		await this.expectOpened(to);
+	}
+
+	async removeListing(toolName: string) {
+		await this.page.goto(APP_ROUTES.LISTINGS);
+		await this.openRow(toolName);
+		await this.hold(this.page.getByRole("button", { name: APP_NAMES.REMOVE_BUTTON }), {
+			until: this.page.getByText(APP_NAMES.REMOVED_OUTCOME),
+		});
+	}
+
+	/** Presses a button that acts only once it has been held down. */
+	async hold(button: Locator, { until }: { until: Locator }) {
+		await button.hover();
+		await this.page.mouse.down();
+		await expect(until).toBeVisible();
+		await this.page.mouse.up();
+	}
+
+	/** Opens a tool from the list of all tools, and says whether it is there. */
+	async expectListed(toolName: string, { isListed }: { isListed: boolean }) {
+		await this.page.goto(APP_ROUTES.TOOLS);
+		const rows = this.page.getByRole("main").getByRole("listitem");
+		await expect(rows.first()).toBeVisible();
+		await expect(rows.getByRole("link", { name: toolName })).toHaveCount(isListed ? 1 : 0);
 	}
 
 	/** Closes the one loan that is out, from its row on Home. */
@@ -97,7 +158,7 @@ export class Neighbor {
 	}
 
 	/** Looks only in the list items of `main`, because a loan's facts link to the tool by name too. */
-	private async openRow(toolName: string) {
+	async openRow(toolName: string) {
 		await this.page.getByRole("main").getByRole("listitem").getByRole("link", { name: toolName }).click();
 		await this.expectOpened(toolName);
 	}

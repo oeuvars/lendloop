@@ -1,23 +1,30 @@
 name: End to end
 
-# A push to an `e2e/` branch starts it. GitHub offers the start by hand only while this file is on the
-# default branch. It needs three Clerk keys as repository secrets, so it is no part of `ci.yml`.
+# Starts on a push to `main` or to an `e2e/` branch, and by hand. It needs three Clerk keys as
+# repository secrets, so it is no part of `ci.yml`. A push of documents or artwork alone skips it,
+# because every run is billed by the minute.
 on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - "e2e/**"
+    paths-ignore:
+      - "**.md"
+      - "art/**"
+      - "brand/**"
 
 permissions:
   contents: read
 
+# A newer push to the same branch replaces the run in progress, which saves its minutes.
 concurrency:
-  group: end-to-end
-  cancel-in-progress: false
+  group: end-to-end-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  lending:
-    name: One loan from listing to return
+  stack:
+    name: Browsers, automation and load
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -41,8 +48,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install the browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - name: Create .env
         env:
@@ -59,18 +66,27 @@ jobs:
             sed -i "s#^$name=.*#$name=${!name}#" .env
           done
 
-      - name: Start Convex, n8n and Mailpit
+      # The reminder workflow runs at 9 in the morning. Here it runs every few seconds.
+      - name: Quicken the reminder schedule
+        run: node e2e/automation/quicken-schedule.ts
+
+      - name: Start Convex and Mailpit
         run: |
           node scripts/setup/index.ts n8n
-          docker compose up -d
+          docker compose up -d --wait backend mailpit
 
-      - name: Deploy the Convex functions
+      - name: Deploy the Convex functions and load the demo board
         run: |
           key=$(docker compose exec -T backend ./generate_admin_key.sh | tail -n 1)
           echo "::add-mask::$key"
           sed -i "s#^CONVEX_SELF_HOSTED_ADMIN_KEY=.*#CONVEX_SELF_HOSTED_ADMIN_KEY=$key#" .env
           node scripts/setup/index.ts convex
           pnpm exec convex deploy --env-file .env
+          pnpm exec convex run --env-file .env seed:fill
+
+      # After the functions, or the first reminder runs would fail and email operations.
+      - name: Start n8n
+        run: docker compose up -d
 
       # An unsigned event gets 401 once the workflow is loaded, and 404 before that.
       - name: Wait for the n8n webhook
@@ -83,20 +99,39 @@ jobs:
           echo "::error::The n8n webhook answered $status."
           exit 1
 
-      - name: Run the Playwright test
-        run: pnpm exec playwright test
+      - name: Check how the webhook answers good and bad deliveries
+        run: node scripts/webhook-check/index.ts
 
-      # The test runs on the development server, and `ci.yml` has no Clerk key to build with.
       - name: Build the app
         run: pnpm build
 
-      # A screenshot of each page and the accessible names on it. An earlier failure leaves no folder.
+      - name: Run the Playwright tests
+        run: pnpm exec playwright test
+
+      # The tests' servers have stopped, so the built app is started again for the load.
+      - name: Put the stack under load
+        # A failed browser test says nothing about the load, so this runs after one too.
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm start > /tmp/app.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -sf -o /dev/null http://localhost:3000/; then break; fi
+            sleep 2
+          done
+          secret=$(sed -n 's/^N8N_TO_CONVEX_SECRET=//p' .env)
+          echo "::add-mask::$secret"
+          docker run --rm --network host -v "$PWD/e2e/load:/load:ro" \
+            -e N8N_TO_CONVEX_SECRET="$secret" grafana/k6:2.4.0 run /load/board.js
+
+      # Screenshots of failed tests, and the screenshots that had nothing to be compared with.
       - name: Keep the screenshots of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright
-          path: node_modules/.cache/playwright
+          path: |
+            node_modules/.cache/playwright
+            e2e/screenshots
           if-no-files-found: ignore
           retention-days: 7
 

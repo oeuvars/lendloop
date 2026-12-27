@@ -39,13 +39,28 @@ export class Mailbox {
 	async linkIn(email: Email) {
 		const [found] = await this.find(email);
 		if (!found) throw new Error(`No message "${email.subject}" to ${email.recipient}.`);
-		const response = await this.request.get(`${MAILPIT.MESSAGE_URL}${found.ID}`);
-		await expect(response).toBeOK();
-		const { Text: text }: CaughtMessage = await response.json();
-		const link = text.match(MAILPIT.LINK_PATTERN)?.[0];
+		const link = (await this.textOf(found.ID)).match(MAILPIT.LINK_PATTERN)?.[0];
 		if (!link) throw new Error(`No link in "${email.subject}" to ${email.recipient}.`);
 
 		return link;
+	}
+
+	/** The subjects of everything a person was sent. */
+	async subjectsFor(recipient: string) {
+		return (await this.sentTo(recipient)).map((message) => message.Subject);
+	}
+
+	/** The text parts of a person's messages with this subject, newest first. */
+	async textsOf(email: Email) {
+		return Promise.all((await this.find(email)).map(({ ID: id }) => this.textOf(id)));
+	}
+
+	private async textOf(messageId: string) {
+		const response = await this.request.get(`${MAILPIT.MESSAGE_URL}${messageId}`);
+		await expect(response).toBeOK();
+		const { Text: text }: CaughtMessage = await response.json();
+
+		return text;
 	}
 
 	private async count(email: Email) {
@@ -53,13 +68,15 @@ export class Mailbox {
 	}
 
 	private async find({ recipient, subject }: Email) {
+		return (await this.sentTo(recipient)).filter((message) => message.Subject === subject);
+	}
+
+	private async sentTo(recipient: string) {
 		const response = await this.request.get(MAILPIT.SEARCH_URL, { params: { query: `to:${recipient}` } });
 		await expect(response).toBeOK();
 		const { messages }: SearchResult = await response.json();
 
-		// The search matches substrings, so compare both fields exactly.
-		return messages.filter(
-			(message) => message.Subject === subject && message.To?.some(({ Address }) => Address === recipient),
-		);
+		// The search matches substrings, so compare the address exactly.
+		return messages.filter((message) => message.To?.some(({ Address }) => Address === recipient));
 	}
 }
