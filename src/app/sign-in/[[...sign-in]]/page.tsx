@@ -72,14 +72,11 @@ export default function SignInPage() {
 			*/}
 			{render && (
 				<div className="pointer-events-none absolute inset-x-0 top-0 h-116 overflow-hidden lg:bottom-0 lg:left-(--poster) lg:h-auto">
-					{/*
-					  It keeps its distance to the right edge once the box is wider than it was placed for. The file
-					  has clear space around the tool, so its edges stand further out than what one sees.
-					*/}
+					{/* Keep the whole tape measure inside the screen, beside the form on wide windows and clear of it below. */}
 					<RenderPicture
 						render={render}
-						sizes="(min-width: 64rem) 44.5rem, 26.5rem"
-						className="absolute top-8.25 left-[max(10.625rem,100%-13.75rem)] w-106 max-w-none lg:top-45 lg:left-[max(21rem,100%-30.5rem)] lg:w-178"
+						sizes="(min-width: 90rem) 36rem, (min-width: 64rem) 24rem, 12.5rem"
+						className="absolute top-4 right-3 w-[min(12.5rem,50vw)] max-w-none lg:top-auto lg:right-8 lg:bottom-8 lg:w-[min(22rem,calc(100%-3rem),calc(100dvh-28rem))] min-[88rem]:top-1/2 min-[88rem]:right-10 min-[88rem]:bottom-auto min-[88rem]:w-[min(36rem,calc(100%-26.5rem),calc(100dvh-6rem))] min-[88rem]:-translate-y-1/2"
 					/>
 				</div>
 			)}
