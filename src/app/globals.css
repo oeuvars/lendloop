@@ -121,10 +121,27 @@
 	:root {
 		--word-space: max(0em, 1.5ch - 0.9255em);
 		--title-word-space: max(0em, 2ch - 1.26em);
+		--display-1-max: 6rem;
+		--display-2-max: 4rem;
 		--ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 		--ease-icon: cubic-bezier(0.2, 0, 0, 1);
 		--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 		--ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
+	}
+
+	/* Pull display ceilings down on large desktop monitors (e.g. 32" at 1920px+ / 2560px+) while keeping laptop sizes unchanged. */
+	@media (min-width: 112.5rem) {
+		:root {
+			--display-1-max: 4.25rem;
+			--display-2-max: 3.25rem;
+		}
+	}
+
+	@media (min-width: 140rem) {
+		:root {
+			--display-1-max: 3.75rem;
+			--display-2-max: 2.75rem;
+		}
 	}
 
 	/* A `system` scope starts light and turns dark in the media query below. */
@@ -264,8 +281,8 @@
  * it has no limit, because 100vw is wider than either size.
  */
 @utility desk-type {
-	--display-1: min(6rem, (100vw - 3rem) * 0.1875);
-	--display-2: min(4rem, (100vw - 3rem) * 0.1875);
+	--display-1: min(var(--display-1-max), (100vw - 3rem) * 0.1875);
+	--display-2: min(var(--display-2-max), (100vw - 3rem) * 0.1875);
 }
 
 /* The volt filled button with black words, in both themes. The signed-in app uses it. */
@@ -275,7 +292,7 @@
 }
 
 @utility text-display-1 {
-	font-size: min(var(--display-1, clamp(2.75rem, 1.35rem + 5.2vw, 6rem)), var(--display-limit, 100vw));
+	font-size: min(var(--display-1, clamp(2.75rem, 1.35rem + 5.2vw, var(--display-1-max))), var(--display-limit, 100vw));
 	font-weight: var(--font-weight-title);
 	line-height: 1;
 	letter-spacing: -0.035em;
@@ -284,7 +301,7 @@
 }
 
 @utility text-display-2 {
-	font-size: min(var(--display-2, clamp(2.25rem, 1.5rem + 2.9vw, 4rem)), var(--display-limit, 100vw));
+	font-size: min(var(--display-2, clamp(2.25rem, 1.5rem + 2.9vw, var(--display-2-max))), var(--display-limit, 100vw));
 	font-weight: var(--font-weight-title);
 	line-height: 1;
 	letter-spacing: -0.035em;

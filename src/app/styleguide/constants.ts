@@ -190,12 +190,12 @@ export const TYPE_SCALE = {
 	STEPS: [
 		{
 			className: "text-display-1",
-			size: "6rem in the app, smaller in a window under 560px. On public pages clamp(2.75rem, 1.35rem + 5.2vw, 6rem)",
+			size: "6rem in the app (4.25rem at 1800px+, 3.75rem at 2240px+), smaller in a window under 560px. On public pages clamp(2.75rem, 1.35rem + 5.2vw, var(--display-1-max))",
 			copy: "Borrow what you need.",
 		},
 		{
 			className: "text-display-2",
-			size: "4rem in the app, smaller in a window under 390px. On public pages clamp(2.25rem, 1.5rem + 2.9vw, 4rem)",
+			size: "4rem in the app (3.25rem at 1800px+, 2.75rem at 2240px+), smaller in a window under 390px. On public pages clamp(2.25rem, 1.5rem + 2.9vw, var(--display-2-max))",
 			copy: "Lend what you don’t.",
 		},
 		{ className: "text-title", size: "1.75rem", copy: "Cordless drill" },
