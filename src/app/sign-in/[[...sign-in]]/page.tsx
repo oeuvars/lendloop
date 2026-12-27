@@ -8,6 +8,7 @@ import { ThemeScope } from "@/components/ui/theme-scope";
 import { RenderPicture } from "@/components/ui/tool/render-picture";
 import { toolRenders } from "@/lib/renders";
 import { PUBLIC_ROUTES } from "@/lib/routes/constants";
+import { SignInArtwork } from "./sign-in-artwork";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -43,11 +44,17 @@ export default function SignInPage() {
 			theme="light"
 			className="desk-type relative flex min-h-dvh flex-col [--poster:calc(var(--spacing-sidebar)+var(--spacing-list))] lg:grid lg:grid-cols-[var(--poster)_minmax(0,1fr)]"
 		>
-			<header className="flex h-116 flex-col justify-between px-6 pt-1.5 pb-8 lg:h-auto lg:px-8 lg:pt-3.5">
+			<header className="relative flex h-116 flex-col justify-between overflow-hidden px-6 pt-1.5 pb-8 lg:sticky lg:top-0 lg:h-dvh lg:px-8 lg:pt-3.5">
 				{/* 44px high around a 32px logo, which the padding above allows for. */}
-				<Link href={PUBLIC_ROUTES.HOME} className="relative z-1 flex min-h-11 items-center self-start">
-					<Logo />
-				</Link>
+				<div className="relative z-1 flex items-center justify-between gap-4">
+					<Link href={PUBLIC_ROUTES.HOME} className="flex min-h-11 items-center self-start">
+						<Logo />
+					</Link>
+					<span aria-hidden="true" className="hidden text-data-small text-ink-muted lg:inline">
+						Fig. 01 · LL-DRL
+					</span>
+				</div>
+				<SignInArtwork />
 				<p className="relative z-1 text-display-2 lg:text-display-1">
 					Borrow
 					<br />
