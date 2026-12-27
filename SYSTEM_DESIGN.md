@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted, version 1.14 |
+| Status | Accepted, version 1.15 |
 | Date | 2026-12-27 |
 | Source brief | Fluence take-home, https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165 |
 | Required stack | Next.js (App Router), Clerk, Convex, n8n, TypeScript |
@@ -327,6 +327,7 @@ Names follow the call site: `api.loans.approve`, `api.tools.list`.
 | `users.ensure` | mutation | identity | Creates or refreshes the caller's row. Never touches `role`. |
 | `users.me` | query | user | Caller's own profile and role. |
 | `tools.list` | query | user | Listed tools with availability and, while a tool is out on time, the day it is due back. Optional category. Paginated. |
+| `tools.freeBetween` | query | user | Other neighbors' listed tools free on every day in `[startDate, endDate]`, newest first, capped at 60 with `isComplete`. Days before today are dropped before validating; an ended range returns empty and complete. |
 | `tools.detail` | query | user | One tool, the lender's first name and Trusted Lender badge, the day it is due back, and booked ranges. |
 | `tools.mine` | query | user | Caller's listings, including removed ones. |
 | `tools.create`, `tools.edit`, `tools.remove` | mutation | user | Owner only for edit and remove. The argument `photo` is the Worker's receipt and sets the picture. In `tools.edit` null takes the picture away, and leaving it out keeps it. |
@@ -544,7 +545,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 | `/` | Public | Name, tagline "Borrow what you need. Lend what you don't.", every listed tool with its category and whether it is on loan, the button "Sign in to lend or borrow". |
 | `/sign-in` | Public | Clerk sign-in and sign-up. Leads to `/home`, or to the page that sent the visitor here. |
 | `/home` | Signed in | A headline that says the most important thing of the day, a card for each tool with requests to answer, the loans by the day that comes next, and the tools that are free today. A person with nothing open sees one free tool large, five more, and the categories of what they could lend. A card and a row lead to their loan on Incoming or My requests. Any address below `/home` leads here. |
-| `/tools`, `/tools/[toolId]` | Signed in | All listed tools with availability, and one of them with its lender's first name, Trusted Lender badge and a calendar, five weeks at a time, that shows its booked days and the reader's own loans on it. A borrower chooses days there and sends the request. While the request waits, the same pane shows it with a button that cancels it. The category filter is `?category=` on both. A tool that is gone gets a message and a button to all tools. |
+| `/tools`, `/tools/[toolId]` | Signed in | All listed tools with availability, and one of them with its lender's first name, Trusted Lender badge and a calendar, five weeks at a time, that shows its booked days and the reader's own loans on it. A borrower chooses days there and sends the request. `?startDate=` and `?endDate=` pre-select a valid, free range. While the request waits, the same pane shows it with a button that cancels it. The category filter is `?category=` on both. A tool that is gone gets a message and a button to all tools. |
 | `/listings`, `/listings/[toolId]`, `/listings/new` | Signed in | My listings with where each tool is, one of them with its form open and its removal under it, and the form for a new one. `/listings/new?category=` opens the form with that category chosen. A removed listing stays in the list and opens read only. |
 | `/requests`, `/requests/[loanId]` | Signed in | Requests I sent, with status, the lender's email once approved, cancel, and activity. |
 | `/incoming`, `/incoming/[loanId]` | Signed in | Requests I received, with approve, decline, mark returned, the borrower's email once approved, and activity. |
@@ -573,6 +574,7 @@ The delivery guarantee: no notification key is sent twice. A notification goes u
 - Approve, decline, cancel, and mark returned update optimistically and roll back with a message on error.
 - Removing a listing and declining a request ask for confirmation. The second press of a double click does nothing there: the buttons of the question take no press for 400ms after it opens, and its overlay covers the page for 400ms after it closes.
 - A list with nothing in it says so and names the next action, on a wide window in the opened pane. While data loads, both panes show still placeholders where the content will stand. One of the two says to a screen reader what loads: the list while its placeholder is on the screen, and otherwise the opened pane.
+- On My listings, My requests and Incoming, an empty list hides the list pane on both phone and desktop and gives the full width to what the person can do next; the list pane returns with the first row without a reload. Empty My listings shows the eight categories as large cards that open `/listings/new?category=`. Empty My requests shows fourteen days starting on the coming weekend and the free tools for those days in five columns, linking to `/tools/<id>` with those days chosen. Empty Incoming shows the person's listed tools with what is missing on each (picture, description, free days) and the action that fixes it, or the categories if nothing is listed.
 - The headline of Home says one thing, the first of these that is true: a neighbor has not brought back a tool, the person has to give one back late, requests wait for an answer, the next handover, the person waits for an answer. Several of one kind are counted in words. Under it stand at most four cards and at most six rows, and links say how many more there are.
 - A card on Home answers one request. A tool with several requests has one card, which says how many there are and opens them on Incoming, because an approval there can turn other people down.
 - An answer on Home moves nothing. The card keeps its place and its size and says what became of the request, and a loan that was marked returned keeps its row, so the second press of a double click reaches nobody. Both go once the person leaves the page or hides its tab.
