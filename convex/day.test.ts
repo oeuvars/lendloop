@@ -144,6 +144,8 @@ describe("every registered query", () => {
 		"loans:mine": ({ client }) => client.query(api.loans.mine, {}),
 		"photos:isAvailable": ({ client }) => client.query(api.photos.isAvailable, {}),
 		"tools:detail": ({ client }, toolId) => client.query(api.tools.detail, { toolId }),
+		"tools:freeBetween": ({ client }) =>
+			client.query(api.tools.freeBetween, { startDate: world.day(1), endDate: world.day(2) }),
 		"tools:list": ({ client }) => client.query(api.tools.list, { paginationOpts: page }),
 		"tools:mine": ({ client }) => client.query(api.tools.mine, {}),
 		"users:me": ({ client }) => client.query(api.users.me, {}),

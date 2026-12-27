@@ -199,6 +199,14 @@ export const LOAN_HISTORY = {
 } as const;
 
 /**
+ * How many tools a search for free days returns.
+ */
+export const FREE_SEARCH = {
+	/** Most free tools returned at once. */
+	LIMIT: 60,
+} as const;
+
+/**
  * Names stored for a user whose identity provider sends none or too much.
  */
 export const USER_DEFAULTS = {

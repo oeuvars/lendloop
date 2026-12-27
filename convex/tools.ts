@@ -1,6 +1,6 @@
 import { paginationOptsValidator, type PaginationResult } from "convex/server";
 import { v } from "convex/values";
-import type { Listing, ToolDetail, ToolSummary } from "../shared/types";
+import type { FreeTools, Listing, ToolDetail, ToolSummary } from "../shared/types";
 import type { Id } from "./_generated/dataModel";
 import { userMutation, userQuery } from "./lib/functions";
 import { toolCategory, toolCondition } from "./lib/validators";
@@ -11,6 +11,12 @@ export const list = userQuery({
 	args: { paginationOpts: paginationOptsValidator, category: v.optional(toolCategory) },
 	handler: async (ctx, args): Promise<PaginationResult<ToolSummary>> =>
 		new LendLoop({ ctx, actor: ctx.actor }).tools.list(args),
+});
+
+export const freeBetween = userQuery({
+	args: { startDate: v.string(), endDate: v.string() },
+	handler: async (ctx, args): Promise<FreeTools> =>
+		new LendLoop({ ctx, actor: ctx.actor }).tools.freeBetween(args),
 });
 
 export const detail = userQuery({

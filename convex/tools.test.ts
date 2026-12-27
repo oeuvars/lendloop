@@ -568,3 +568,115 @@ describe("the admin list of lenders", () => {
 		});
 	});
 });
+
+describe("free tools between two dates", () => {
+	async function freeIds(member: Member, startsIn: number, endsIn: number) {
+		const result = await member.client.query(api.tools.freeBetween, {
+			startDate: world.day(startsIn),
+			endDate: world.day(endsIn),
+		});
+		return { ids: result.tools.map(({ toolId }) => toolId), isComplete: result.isComplete };
+	}
+
+	it("returns tools with no loan and excludes own and removed ones, newest first", async () => {
+		const { lender, borrower, toolId: first } = await neighbors();
+		const second = await world.list(lender, { name: "Jigsaw" });
+		await world.list(borrower, { name: "Own tool" });
+		await world.list(lender, { name: "Removed", isListed: false, removedBy: "owner" });
+
+		expect(await freeIds(borrower, 3, 5)).toEqual({ ids: [second, first], isComplete: true });
+	});
+
+	it.each([
+		["ends on the first day", 1, 3, false],
+		["starts on the last day", 5, 7, false],
+		["lies inside", 4, 4, false],
+		["surrounds the range", 2, 6, false],
+		["ends the day before", 1, 2, true],
+		["starts the day after", 6, 7, true],
+	])("when an approved loan %s, free is %s", async (_, startsIn, endsIn, expectedFree) => {
+		const { lender, borrower, admin, toolId } = await neighbors();
+		await world.lend({ toolId, lender, borrower: admin, startsIn, endsIn });
+
+		expect(await freeIds(borrower, 3, 5)).toEqual({
+			ids: expectedFree ? [toolId] : [],
+			isComplete: true,
+		});
+	});
+
+	it.each(["requested", "declined", "cancelled", "returned"] as const)(
+		"ignores a %s loan on those days",
+		async (status: LoanStatus) => {
+			const { lender, borrower, admin, toolId } = await neighbors();
+			await world.lend({ toolId, lender, borrower: admin, startsIn: 3, endsIn: 5, status });
+
+			expect(await freeIds(borrower, 3, 5)).toEqual({ ids: [toolId], isComplete: true });
+		},
+	);
+
+	it("treats a late loan as holding today and not tomorrow", async () => {
+		const { lender, borrower, admin, toolId } = await neighbors();
+		await world.lend({ toolId, lender, borrower: admin, startsIn: -4, endsIn: -2 });
+
+		expect(await freeIds(borrower, 0, 0)).toEqual({ ids: [], isComplete: true });
+		expect(await freeIds(borrower, 1, 1)).toEqual({ ids: [toolId], isComplete: true });
+	});
+
+	it("stops at 60 free tools, marks overflow incomplete, and skips held tools before counting", async () => {
+		const { lender, borrower, admin, toolId: first } = await neighbors();
+		const added: Id<"tools">[] = [first];
+		for (let index = 1; index < 60; index += 1) {
+			added.push(await world.list(lender, { name: `Tool ${index}` }));
+		}
+		const held = await world.list(lender, { name: "Held newest" });
+		await world.lend({ toolId: held, lender, borrower: admin, startsIn: 3, endsIn: 5 });
+
+		// Exactly 60 free tools even with a held one newest.
+		expect(await freeIds(borrower, 3, 5)).toEqual({
+			ids: [...added].reverse(),
+			isComplete: true,
+		});
+
+		const extra = await world.list(lender, { name: "Tool 60" });
+		expect(await freeIds(borrower, 3, 5)).toEqual({
+			ids: [...added, extra].reverse().slice(0, 60),
+			isComplete: false,
+		});
+	});
+
+	it("clamps a range that began yesterday to today and returns empty when the range is over", async () => {
+		const { lender, borrower, admin, toolId: late } = await neighbors();
+		const free = await world.list(lender, { name: "Free tool" });
+		await world.lend({ toolId: late, lender, borrower: admin, startsIn: -4, endsIn: -2 });
+
+		expect(await freeIds(borrower, -1, 1)).toEqual({ ids: [free], isComplete: true });
+		expect(await freeIds(borrower, -3, -1)).toEqual({ ids: [], isComplete: true });
+	});
+
+	it("refuses invalid dates, reversed ranges, ranges past 14 days, and starts past 60 days", async () => {
+		const { borrower } = await neighbors();
+		const invalid: [string, string][] = [
+			["2027-02-30", world.day(2)],
+			[world.day(5), world.day(4)],
+			[world.day(0), world.day(14)],
+			[world.day(-1), world.day(14)],
+			[world.day(61), world.day(61)],
+		];
+		for (const [startDate, endDate] of invalid) {
+			await expectRefusal(
+				borrower.client.query(api.tools.freeBetween, { startDate, endDate }),
+				"INVALID_INPUT",
+			);
+		}
+	});
+
+	it("refuses an anonymous caller", async () => {
+		await expectRefusal(
+			world.t.query(api.tools.freeBetween, {
+				startDate: world.day(1),
+				endDate: world.day(2),
+			}),
+			"UNAUTHENTICATED",
+		);
+	});
+});

@@ -42,6 +42,8 @@ const calls = {
 	"users:ensure": (client) => client.mutation(api.users.ensure, {}),
 	"users:me": (client) => client.query(api.users.me, {}),
 	"tools:list": (client) => client.query(api.tools.list, { paginationOpts: firstPage }),
+	"tools:freeBetween": (client, { day }) =>
+		client.query(api.tools.freeBetween, { startDate: day(1), endDate: day(2) }),
 	"tools:detail": (client, { toolId }) => client.query(api.tools.detail, { toolId }),
 	"tools:mine": (client) => client.query(api.tools.mine, {}),
 	"tools:create": (client) => client.mutation(api.tools.create, drill),
@@ -142,6 +144,7 @@ const matrix: Cell[] = [
 	{ call: "users:ensure", as: "admin", outcome: "OK" },
 	...anyUser("users:me"),
 	...anyUser("tools:list"),
+	...anyUser("tools:freeBetween"),
 	...anyUser("tools:detail"),
 	...anyUser("tools:mine"),
 	...anyUser("tools:create"),

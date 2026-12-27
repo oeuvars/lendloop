@@ -2,6 +2,8 @@ import type { PaginationOptions, PaginationResult } from "convex/server";
 import { LISTING_LIMITS, TOOL } from "../../../shared/constants";
 import type {
 	AdminListing,
+	DateRange,
+	FreeTools,
 	LenderAccount,
 	Listing,
 	ListingRemover,
@@ -14,6 +16,7 @@ import type {
 } from "../../../shared/types";
 import type { Doc, Id, TableNames } from "../../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../../_generated/server";
+import { FREE_SEARCH } from "../../constants";
 import { refuse } from "../../lib/errors";
 import { limiter } from "../../lib/limiter";
 import type { AuditLog } from "../audit";
@@ -107,20 +110,35 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 				)
 			: tools.withIndex("by_listed", (q) => q.eq("isListed", true));
 		const result = await listed.order("desc").paginate(paginationOpts);
+		return { ...result, page: await this.summariesOf(result.page) };
+	}
 
-		const owners = new Map<Id<"users">, Promise<Doc<"users">>>();
-		const page = await Promise.all(
-			result.page.map(async (tool) => {
-				const owner = owners.get(tool.ownerId) ?? this.users.find(tool.ownerId);
-				owners.set(tool.ownerId, owner);
-				const [lender, occupancy] = await Promise.all([
-					owner,
-					this.loans.occupancy(tool._id),
-				]);
-				return this.summary({ tool, lender, occupancy });
-			}),
-		);
-		return { ...result, page };
+	/**
+	 * The tools of other people that are free on every one of some days, newest first, up to
+	 * `FREE_SEARCH.LIMIT`. Walks `by_listed` and stops once it finds one past the limit, so
+	 * `isComplete` is exact without reading the rest of the table.
+	 */
+	async freeBetween(range: DateRange): Promise<FreeTools> {
+		const actorId = this.signedIn._id;
+		const effective = this.loans.freeSearchRange(range);
+		if (!effective) return { tools: [], isComplete: true };
+
+		const held = await this.loans.heldTools(effective);
+		const chosen: Doc<"tools">[] = [];
+		const listed = this.ctx.db
+			.query("tools")
+			.withIndex("by_listed", (q) => q.eq("isListed", true))
+			.order("desc");
+		for await (const tool of listed) {
+			if (tool.ownerId === actorId || held.has(tool._id)) continue;
+			chosen.push(tool);
+			if (chosen.length > FREE_SEARCH.LIMIT) break;
+		}
+		const isComplete = chosen.length <= FREE_SEARCH.LIMIT;
+		return {
+			tools: await this.summariesOf(chosen.slice(0, FREE_SEARCH.LIMIT)),
+			isComplete,
+		};
 	}
 
 	async detail(toolId: string): Promise<ToolDetail> {
@@ -353,6 +371,22 @@ export class Tools<Ctx extends QueryCtx = QueryCtx> {
 			refuse("INVALID_INPUT");
 		}
 		return listing;
+	}
+
+	/** Builds summaries while reading each owner at most once. */
+	private async summariesOf(tools: Doc<"tools">[]): Promise<ToolSummary[]> {
+		const owners = new Map<Id<"users">, Promise<Doc<"users">>>();
+		return await Promise.all(
+			tools.map(async (tool) => {
+				const owner = owners.get(tool.ownerId) ?? this.users.find(tool.ownerId);
+				owners.set(tool.ownerId, owner);
+				const [lender, occupancy] = await Promise.all([
+					owner,
+					this.loans.occupancy(tool._id),
+				]);
+				return this.summary({ tool, lender, occupancy });
+			}),
+		);
 	}
 
 	private summary({

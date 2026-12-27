@@ -237,6 +237,46 @@ export class Loans<Ctx extends QueryCtx = QueryCtx> {
 		};
 	}
 
+	/**
+	 * The days of a free-tool search that have not passed. Days before today are dropped so an open
+	 * page that lags midnight does not fail; a range that is already over gives null.
+	 */
+	freeSearchRange({ startDate, endDate }: DateRange): DateRange | null {
+		if (!this.calendar.isValid(startDate) || !this.calendar.isValid(endDate) || endDate < startDate) {
+			refuse("INVALID_INPUT");
+		}
+		const today = this.calendar.today();
+		if (endDate < today) return null;
+
+		const remaining = { startDate: startDate < today ? today : startDate, endDate };
+		this.checkRange(remaining);
+		return remaining;
+	}
+
+	/**
+	 * Tools held on any day of `range`, which starts today or later. Uses one range of
+	 * `by_status_and_endDate` instead of one read per tool; when `range` starts today, overdue
+	 * approved loans hold today too, so every approved loan is read.
+	 */
+	async heldTools(range: DateRange): Promise<Set<Id<"tools">>> {
+		const today = this.calendar.today();
+		const approved = await this.ctx.db
+			.query("loans")
+			.withIndex("by_status_and_endDate", (q) =>
+				range.startDate === today
+					? q.eq("status", "approved")
+					: q.eq("status", "approved").gte("endDate", range.startDate),
+			)
+			.collect();
+		return new Set(
+			approved
+				.filter((loan) =>
+					this.calendar.overlaps({ range, with: this.calendar.occupied(loan) }),
+				)
+				.map((loan) => loan.toolId),
+		);
+	}
+
 	async declineOpenRequests(this: Loans<MutationCtx>, toolId: Id<"tools">): Promise<void> {
 		for (const loan of await this.requestedFor(toolId)) {
 			await this.transition({ loan, to: "declined" });

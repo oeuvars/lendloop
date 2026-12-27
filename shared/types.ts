@@ -95,6 +95,14 @@ export interface ToolDetail extends ToolSummary {
 	bookedRanges: DateRange[];
 }
 
+/** The tools of other people that are free on every one of some days. */
+export interface FreeTools {
+	/** Newest first. */
+	tools: ToolSummary[];
+	/** Whether `tools` holds all of them. A longer list stops at a limit. */
+	isComplete: boolean;
+}
+
 /** One of the caller's own listings, removed ones included. */
 export interface Listing {
 	toolId: Id<"tools">;
