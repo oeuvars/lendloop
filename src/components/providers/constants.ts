@@ -286,11 +286,9 @@ export const CLERK_APPEARANCE = {
 			footerActionLink: CLERK_SIGN_IN.LINK,
 
 			/**
-			 * "Secured by Clerk" and, on a test instance, "Development mode", at the left. A test instance
-			 * also puts a striped fill behind them as a first child of its own, which is hidden.
+			 * Hide "Secured by Clerk" and the development-mode notice on this interview-assignment build.
 			 */
-			footerItem:
-				"border-0 bg-transparent bg-none p-0 text-left **:justify-start **:text-small **:font-normal [&>div:first-child:not(:last-child)]:hidden [&>div:last-child]:items-start",
+			footerItem: "hidden!",
 		},
 	},
 } as const satisfies ComponentProps<typeof ClerkProvider>["appearance"];
