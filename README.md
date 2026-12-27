@@ -270,6 +270,7 @@ The second command runs the `n8n-init` container again, which imports and publis
 | `CLERK_SECRET_KEY` | Next.js server | Clerk secret key |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex | The issuer whose tokens Convex accepts |
 | `APP_BASE_URL` | Convex, and Next.js at build time | Base of the links and the logo in emails, and of the image on share cards |
+| `APP_BASE_URL_PREVIOUS` | Next.js at build time | Base address before a move. Its pages redirect to `APP_BASE_URL`. Usually blank. |
 | `N8N_LOAN_EVENTS_WEBHOOK_URL` | Convex | Where Convex posts loan events |
 | `CONVEX_TO_N8N_SECRET` | Convex, and n8n as a credential | Signs requests from Convex to n8n |
 | `N8N_TO_CONVEX_SECRET` | Convex, and n8n as a credential | Signs requests from n8n to Convex |

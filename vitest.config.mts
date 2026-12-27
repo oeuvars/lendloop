@@ -14,6 +14,7 @@ export default defineConfig({
 			"workers/**/*.test.ts",
 			// These name the node environment themselves, in their first line.
 			"scripts/**/*.test.ts",
+			"next.config.test.ts",
 		],
 		// One process at a time. The machine that runs this has little memory to spare.
 		fileParallelism: false,
