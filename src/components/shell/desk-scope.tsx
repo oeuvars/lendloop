@@ -10,8 +10,8 @@ import { ThemeScript } from "./theme-script";
 import { useTheme } from "./use-theme";
 
 /**
- * The theme, the type sizes and the toasts of the signed-in frame. It must render as a direct child of
- * `body`.
+ * The theme, the type sizes, the volt buttons and the toasts of the signed-in frame. It must render as a
+ * direct child of `body`.
  */
 export function DeskScope({ children }: { children: ReactNode }) {
 	const theme = useTheme();
@@ -30,7 +30,7 @@ export function DeskScope({ children }: { children: ReactNode }) {
 			ref={holdThemeWhileShown}
 			theme={theme}
 			className={classNames(
-				"desk-type min-h-dvh",
+				"desk-type volt-buttons min-h-dvh",
 				// Toasts stand inside the raised pane that shows. From `lg` that is right of the sidebar, and
 				// of the list where the pane has one. Only the `main` on screen has an id.
 				"[--toast-left:1.5rem] lg:[--toast-left:calc(var(--spacing-sidebar)_+_2.5rem)]",

@@ -7,11 +7,12 @@ import { ArrowUpRightGlyph } from "./glyphs";
 /** The button's classes, for elements that have to look like a button without being one. */
 export const buttonVariants = cva(
 	// The transparent border keeps every variant the same size as the outlined ones.
-	"relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity] duration-100 ease-out hover:opacity-85 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
+	"relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity,background-color] duration-100 ease-out hover:opacity-85 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
 	{
 		variants: {
 			variant: {
-				primary: "bg-action text-on-action",
+				// The fill changes under the pointer, because nobody sees a volt button fade.
+				primary: "bg-button text-on-button hover:bg-button-hover hover:opacity-100",
 				// The border of an outlined button is its text color, also where a caller changes it.
 				secondary: "border-current text-ink",
 				destructive: "border-current text-signal",

@@ -18,7 +18,7 @@ export function NothingListed({
 			title={<Title>You have not listed a tool</Title>}
 			className="max-w-sm"
 			action={
-				<Button asChild variant="secondary" size="small">
+				<Button asChild size="small">
 					<Link href={APP_ROUTES.LISTING_NEW} scroll={false}>
 						List your first tool
 					</Link>

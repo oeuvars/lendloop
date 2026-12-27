@@ -54,6 +54,13 @@
 	--color-on-volt: var(--on-volt);
 	--color-action: var(--action);
 	--color-on-action: var(--on-action);
+	/*
+	 * The filled button has the action color where no scope picks another, and under the pointer it moves
+	 * toward the color of its words.
+	 */
+	--color-button: var(--button, var(--action));
+	--color-on-button: var(--on-button, var(--on-action));
+	--color-button-hover: color-mix(in srgb, var(--on-button, var(--on-action)) 15%, var(--button, var(--action)));
 	--color-signal: var(--signal);
 	--color-signal-fill: var(--signal-fill);
 	--color-on-signal: var(--on-signal);
@@ -215,6 +222,12 @@
 @utility desk-type {
 	--display-1: min(6rem, (100vw - 3rem) * 0.1875);
 	--display-2: min(4rem, (100vw - 3rem) * 0.1875);
+}
+
+/* The volt filled button with black words, in both themes. The signed-in app uses it. */
+@utility volt-buttons {
+	--button: var(--volt);
+	--on-button: var(--on-volt);
 }
 
 @utility text-display-1 {

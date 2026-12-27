@@ -62,8 +62,9 @@ export function QueueItem({
 					// The narrowest phones give the words 12px more, taken from the gaps and the right edge.
 					"flex h-17 items-center gap-3 px-6 text-body text-ink -outline-offset-2 max-[22.5rem]:gap-2 max-[22.5rem]:pr-5",
 					isOpened
-						? // A forced palette drops the fill, so a line marks the row there, and nothing in it moves.
-							"bg-surface-raised forced-colors:border-l-4 forced-colors:pl-5"
+						? // A line at the left edge marks the row, and it stays where a forced palette drops the fill. The
+							// narrower padding keeps the words where they are in the other rows.
+							"border-l-4 border-volt bg-surface-raised pl-5"
 						: "hover:bg-(--lift,var(--surface-raised))/55",
 					className,
 				)}

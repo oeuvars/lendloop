@@ -20,16 +20,19 @@ export function Section({ section, children }: { section: GuideSection; children
 }
 
 /**
- * The same content in the light and dark themes, side by side from `lg`, with the type sizes of the app.
- * `isStacked` keeps them one above the other, for content that needs the full width.
+ * The same content in the light and dark themes, side by side from `lg`, with the type sizes and the volt
+ * buttons of the app. `isStacked` keeps them one above the other, for content that needs the full width.
+ * `isPublic` leaves both out, for what stands outside the signed-in app.
  */
 export function Specimen({
 	title,
 	isStacked = false,
+	isPublic = false,
 	children,
 }: {
 	title: string;
 	isStacked?: boolean;
+	isPublic?: boolean;
 	/**
 	 * Called once for each theme, so each copy has its own elements. One element put in both themes
 	 * renders a server component once, so both copies carry the same ids, and a `url(#…)` fill or an
@@ -42,7 +45,11 @@ export function Specimen({
 			<h3 className="text-data">{title}</h3>
 			<div className={classNames("mt-3 grid grid-cols-1", !isStacked && "lg:grid-cols-2")}>
 				{SPECIMEN.THEMES.map((theme) => (
-					<ThemeScope key={theme} theme={theme} className="desk-type min-w-0 p-4 md:p-6">
+					<ThemeScope
+						key={theme}
+						theme={theme}
+						className={classNames("min-w-0 p-4 md:p-6", !isPublic && "desk-type volt-buttons")}
+					>
 						{/* The headings of the kit stand under the title of the specimen. */}
 						<HeadingLevel level={4}>{children(theme)}</HeadingLevel>
 					</ThemeScope>

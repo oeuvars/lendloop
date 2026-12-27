@@ -24,7 +24,7 @@ export function FirstDayOffers() {
 			<DetailColumn title="Lend one of yours">
 				<p className="mt-2">{LISTING_OFFER.INVITATION}</p>
 				<ButtonRow className="mt-6">
-					<Button asChild>
+					<Button asChild variant="secondary">
 						<Link href={APP_ROUTES.LISTING_NEW}>List a tool</Link>
 					</Button>
 				</ButtonRow>

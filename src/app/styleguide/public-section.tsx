@@ -1,4 +1,5 @@
 import { BarcodeLabel } from "@/components/ui/barcode-label";
+import { Button } from "@/components/ui/button";
 import { STATUS_DISPLAY } from "@/components/ui/constants";
 import { RegistrationFrame } from "@/components/ui/registration-marks";
 import { SpecificationFrame, SpecificationList, SpecificationRow } from "@/components/ui/specification-list";
@@ -14,21 +15,21 @@ export function PublicSection() {
 
 	return (
 		<Section section={SECTIONS.PUBLIC}>
-			<Specimen title="A headline with a highlighted word">
+			<Specimen title="A headline with a highlighted word" isPublic>
 				{() => (
 					<p className="text-display-2">
 						Borrow what <VoltLabel>you need.</VoltLabel>
 					</p>
 				)}
 			</Specimen>
-			<Specimen title="Registration frame and barcode label">
+			<Specimen title="Registration frame and barcode label" isPublic>
 				{() => (
 					<RegistrationFrame className="w-fit max-w-full">
 						<BarcodeLabel value="LL-SND-0007" figure={<span className="text-title">0007</span>} />
 					</RegistrationFrame>
 				)}
 			</Specimen>
-			<Specimen title="Specification lists, inline and one line per fact">
+			<Specimen title="Specification lists, inline and one line per fact" isPublic>
 				{() => (
 					<div className="flex flex-col gap-8">
 						<SpecificationList>
@@ -45,7 +46,7 @@ export function PublicSection() {
 					</div>
 				)}
 			</Specimen>
-			<Specimen title="Specification frame around a list">
+			<Specimen title="Specification frame around a list" isPublic>
 				{() => (
 					<SpecificationFrame asChild>
 						<ul>
@@ -57,6 +58,22 @@ export function PublicSection() {
 							))}
 						</ul>
 					</SpecificationFrame>
+				)}
+			</Specimen>
+			<Specimen title="The filled button, at rest, small, pending and disabled" isPublic>
+				{() => (
+					<div className="flex flex-wrap items-center gap-3">
+						<Button type="button">Sign in to lend or borrow</Button>
+						<Button type="button" size="small">
+							Go to the homepage
+						</Button>
+						<Button type="button" isPending>
+							Try again
+						</Button>
+						<Button type="button" disabled>
+							Try again
+						</Button>
+					</div>
 				)}
 			</Specimen>
 		</Section>

@@ -123,8 +123,12 @@ export const CLERK_APPEARANCE = {
 		avatarBox:
 			"flex items-center justify-center rounded-full border border-ink bg-surface font-mono text-data text-ink before:content-(--initial)",
 
-		/** Primary action, the kit's black pill. */
-		formButtonPrimary: "min-h-11 rounded-full px-6 font-mono text-data leading-[1.2] shadow-none hover:opacity-85",
+		/**
+		 * Primary action, the kit's filled pill. Clerk draws the confirm buttons of its destructive forms as this
+		 * element too and names them by `data-color`. They get the red of the kit's own confirm button.
+		 */
+		formButtonPrimary:
+			"min-h-11 rounded-full px-6 font-mono text-data leading-[1.2] shadow-none data-[color=primary]:border-button data-[color=primary]:bg-button data-[color=primary]:text-on-button data-[color=primary]:hover:border-button-hover data-[color=primary]:hover:bg-button-hover data-[color=danger]:border-signal-fill data-[color=danger]:bg-signal-fill data-[color=danger]:text-on-signal data-[color=danger]:hover:opacity-85",
 
 		/** Provider button with a text label. */
 		socialButtonsBlockButton:
@@ -143,6 +147,15 @@ export const CLERK_APPEARANCE = {
 
 		/** One digit of a verification code. */
 		otpCodeFieldInput: "rounded-panel border border-ink/55 bg-surface text-ink shadow-none",
+	},
+
+	/** The account dialog alone. */
+	userProfile: {
+		/** Classes on top of the shared ones. */
+		elements: {
+			/** Outer box. The dialog opens at `body`, outside the signed-in frame, so it takes the volt buttons here. */
+			cardBox: "volt-buttons",
+		},
 	},
 
 	/** The sign-in card alone. The account dialog has headers, buttons and fields too. */

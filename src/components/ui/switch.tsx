@@ -26,14 +26,17 @@ export function Switch({ className, ...props }: Omit<ComponentProps<typeof Switc
 			<span
 				data-slot="switch-recess"
 				aria-hidden="true"
-				className="relative h-6 w-12 shrink-0 border border-ink/55 bg-surface"
+				className="relative h-6 w-12 shrink-0 border border-ink/55 bg-surface group-data-[state=checked]/switch:bg-volt"
 			>
 				<SwitchPrimitive.Thumb
 					data-slot="switch-thumb"
-					className="absolute top-0.5 left-0.5 flex h-4.5 w-6 items-center justify-center gap-0.5 bg-ink motion-safe:transition-[translate] motion-safe:duration-150 motion-safe:ease-out data-[state=checked]:translate-x-4.5 forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
+					className="absolute top-0.5 left-0.5 flex h-4.5 w-6 items-center justify-center gap-0.5 bg-ink motion-safe:transition-[translate] motion-safe:duration-150 motion-safe:ease-out data-[state=checked]:translate-x-4.5 not-forced-colors:data-[state=checked]:bg-on-volt forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none"
 				>
 					{Array.from(Array(SWITCH.RIB_COUNT).keys(), (rib) => (
-						<span key={rib} className="h-2.5 w-px bg-ground forced-colors:bg-[Canvas]" />
+						<span
+							key={rib}
+							className="h-2.5 w-px bg-ground not-forced-colors:group-data-[state=checked]/switch:bg-volt forced-colors:bg-[Canvas]"
+						/>
 					))}
 				</SwitchPrimitive.Thumb>
 			</span>

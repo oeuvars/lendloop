@@ -14,7 +14,7 @@ export default function ListingsLayout({ children }: { children: ReactNode }) {
 			<SplitPane
 				{...LISTING_SECTION}
 				action={
-					<Button asChild size="small">
+					<Button asChild variant="secondary" size="small">
 						<Link href={APP_ROUTES.LISTING_NEW} scroll={false}>
 							List a tool
 						</Link>
