@@ -1,3 +1,4 @@
+import type { ToolCategory } from "../../../shared/types";
 import { TOOL_RENDERS } from "./constants";
 import type { ToolRender } from "./types";
 
@@ -19,6 +20,12 @@ export class ToolRenders {
 	/** Ignores case and the space around the name. Null for a tool nobody has photographed. */
 	find(name: string) {
 		return this.renders.get(this.keyOf(name)) ?? null;
+	}
+
+	/** The picture that stands for a category. */
+	ofCategory(category: ToolCategory) {
+		// Every category names a tool that has a picture, which a test holds to.
+		return this.find(TOOL_RENDERS.CATEGORY_STAND_INS[category]) as ToolRender;
 	}
 
 	private keyOf(name: string) {

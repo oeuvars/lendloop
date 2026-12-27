@@ -1,8 +1,14 @@
 import { DATE_WORDS } from "@/lib/dates/constants";
 import type { DateWriter } from "@/lib/dates/writer";
+import { COUNT_WORDS } from "./constants";
 
-/** The parts of a sentence that say how many days, and which. */
+/** The parts of a sentence that say how many, how many days, and which. */
 export class DayPhrases {
+	/** "two" to "ten", and digits for any other count. */
+	inWords(count: number) {
+		return COUNT_WORDS.WORDS[count - COUNT_WORDS.FIRST] ?? String(count);
+	}
+
 	/** "4 days". */
 	count(days: number) {
 		return `${days} ${days === 1 ? DATE_WORDS.DAY_ONE : DATE_WORDS.DAY_MANY}`;

@@ -12,7 +12,9 @@ import "./motion.css";
  * Asks before an action that is hard to undo. Write `title` as a question that names the
  * object and `description` as one sentence of consequence. When `onConfirm` returns a
  * promise the dialog stays open and pending until it settles. It closes on success, and on
- * failure it shows `describeError(error)` and lets the person try again.
+ * failure it shows `describeError(error)` and lets the person try again. The second press of a double click
+ * lands where the first did, so for 400ms after it opens its buttons take no press, and for 400ms after it
+ * closes its unseen overlay still covers the page.
  */
 export function ConfirmDialog({
 	trigger,
@@ -76,11 +78,15 @@ export function ConfirmDialog({
 		>
 			{trigger && <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>}
 			<AlertDialog.Portal container={portal}>
-				<AlertDialog.Overlay className="fixed inset-0 z-40 bg-scrim [--motion-shift:0px] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-exit_120ms_ease-in_forwards]" />
+				<AlertDialog.Overlay
+					// A press on it would otherwise take the focus from where it stands and leave it on the page.
+					onMouseDown={(event) => event.preventDefault()}
+					className="fixed inset-0 z-40 bg-scrim [--motion-shift:0px] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-linger_400ms_ease-in_forwards] motion-reduce:data-[state=closed]:animate-[ui-linger_400ms_step-start_forwards]"
+				/>
 				<AlertDialog.Content
 					data-slot="confirm-dialog"
 					className={classNames(
-						"fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-3rem)] w-[min(28rem,100vw-3rem)] overflow-y-auto rounded-panel border border-ink bg-surface-raised p-8 text-left wrap-break-word text-ink [--motion-shift:0.5rem] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-exit_120ms_ease-in_forwards]",
+						"fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-3rem)] w-[min(28rem,100vw-3rem)] overflow-y-auto rounded-panel border border-ink bg-surface-raised p-8 text-left wrap-break-word text-ink [--motion-shift:0.5rem] motion-safe:data-[state=open]:animate-[ui-enter_160ms_ease-out] motion-safe:data-[state=closed]:animate-[ui-exit_120ms_ease-in_forwards] data-[state=closed]:pointer-events-none",
 						className,
 					)}
 				>
@@ -95,7 +101,10 @@ export function ConfirmDialog({
 							{ERROR_TEXT.PREFIX} {failure}
 						</p>
 					)}
-					<div data-slot="confirm-dialog-actions" className="mt-6 flex flex-wrap gap-2">
+					<div
+						data-slot="confirm-dialog-actions"
+						className="mt-6 flex animate-[ui-hold-pointer_400ms] flex-wrap gap-2"
+					>
 						<Button type="button" variant={confirmVariant} isPending={isPending} onClick={confirm}>
 							{confirmLabel}
 						</Button>

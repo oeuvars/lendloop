@@ -33,8 +33,6 @@ export interface LoanRow {
 export interface LoanGroup {
 	title: string;
 	rows: LoanRow[];
-	/** What will stand here, for a group without rows. */
-	note?: string;
 }
 
 /** A list of loans, and the id of every loan in it, in the order of the rows. */

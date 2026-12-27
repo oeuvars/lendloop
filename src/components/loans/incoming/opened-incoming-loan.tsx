@@ -7,8 +7,8 @@ import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import type { IncomingLoan } from "../../../../shared/types";
 import { LentLoanDetail } from "../lent/lent-loan-detail";
-import { LoanActions } from "../loan-actions";
 import { MissingLoan } from "../missing-loan";
+import { PaneLoanActions } from "../pane-loan-actions";
 import { NoIncomingLoans } from "./no-incoming-loans";
 import { useIncomingLoans } from "./use-incoming-loans";
 
@@ -44,8 +44,8 @@ export function OpenedIncomingLoan() {
 	if (!incoming) return <DetailSkeleton />;
 
 	return (
-		<LoanActions openedId={openedId} incoming={incoming.loans} pathOf={(loanId) => paths.incomingLoan(loanId)}>
+		<PaneLoanActions openedId={openedId} incoming={incoming.loans} pathOf={(loanId) => paths.incomingLoan(loanId)}>
 			<IncomingSubject openedId={openedId} loans={incoming.loans} />
-		</LoanActions>
+		</PaneLoanActions>
 	);
 }

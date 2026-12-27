@@ -46,4 +46,33 @@ describe("LoanPhases", () => {
 	] as const)("tells whether a %s loan from %s was called off", (status, startDate, returnedAt, isOff) => {
 		expect(phases.isCalledOff({ status, startDate, returnedAt }, { today })).toBe(isOff);
 	});
+
+	it.each([
+		["requested", true],
+		["approved", true],
+		["returned", false],
+		["declined", false],
+		["cancelled", false],
+		["expired", false],
+	] as const)("tells whether a %s loan is open", (status, isOpen) => {
+		expect(phases.isOpen({ status })).toBe(isOpen);
+	});
+
+	it.each([
+		["approved", false, "2027-01-09", "2027-01-10", true, "2027-01-09"],
+		["approved", false, "2027-01-08", "2027-01-10", true, "2027-01-08"],
+		["approved", false, "2027-01-08", "2027-01-08", false, "2027-01-08"],
+		["approved", false, "2027-01-06", "2027-01-10", false, "2027-01-10"],
+		["approved", true, "2027-01-01", "2027-01-04", false, "2027-01-04"],
+		["requested", false, "2027-01-14", "2027-01-16", false, "2027-01-14"],
+		["returned", false, "2027-01-09", "2027-01-10", false, "2027-01-10"],
+	] as const)(
+		"reads a %s loan, overdue %s, from %s to %s",
+		(status, isOverdue, startDate, endDate, isToPickUp, handoverDate) => {
+			const loan = { status, isOverdue, startDate, endDate };
+
+			expect(phases.isToPickUp(loan, { today })).toBe(isToPickUp);
+			expect(phases.handoverDate(loan, { today })).toBe(handoverDate);
+		},
+	);
 });

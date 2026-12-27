@@ -16,3 +16,23 @@
 		translate: 0 var(--motion-shift, 0.25rem);
 	}
 }
+
+/*
+ * The exit of a dialog's overlay: it fades as `ui-exit` does in the first 30 percent and then lies there
+ * unseen, still taking presses. It is one animation, because Radix removes a closing element when the first
+ * of its animations ends.
+ */
+@keyframes ui-linger {
+	30%,
+	to {
+		opacity: 0;
+	}
+}
+
+/* Takes no press for as long as it runs. */
+@keyframes ui-hold-pointer {
+	from,
+	to {
+		pointer-events: none;
+	}
+}

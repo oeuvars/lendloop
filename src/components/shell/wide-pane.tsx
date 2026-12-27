@@ -17,6 +17,7 @@ export function WidePane({
 	title,
 	note,
 	loadingLabel = ACCOUNT_PENDING.LABEL,
+	placeholder = <SkeletonRows label={loadingLabel} />,
 	children,
 }: {
 	/** The `h1` of the page. Without it the children bring their own. */
@@ -27,13 +28,14 @@ export function WidePane({
 	 * an `EmptyPane`.
 	 */
 	note?: ReactNode;
-	/** Said while the account opens. */
+	/** Said while the account opens, over the rows that stand for the page then. */
 	loadingLabel?: string;
+	/** What stands for the page until it can show, in place of the rows. It says itself what is loading. */
+	placeholder?: ReactNode;
 	children: ReactNode;
 }) {
 	const { holdMainId } = useDeskFrame();
 	const isPending = useIsAccountPending();
-	const placeholder = <SkeletonRows label={loadingLabel} />;
 	// To both edges of the pane. Under a title they take a whole line of its row.
 	const chips = (
 		<PlaceChips

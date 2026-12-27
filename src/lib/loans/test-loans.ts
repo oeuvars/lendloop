@@ -7,6 +7,7 @@ import type {
 	NotificationStatus,
 } from "../../../shared/types";
 import { LoanDates } from "../dates";
+import type { OwnLoan } from "./home/types";
 
 /*
  * Loans for the tests of this folder, so that a test says only what matters to it.
@@ -75,6 +76,16 @@ export function makeBorrowedLoan(
 		lender: { firstName: "Ada", lastInitial: "N", isTrustedLender: false, email: null, ...lender },
 		canCancel,
 	};
+}
+
+/** `makeIncomingLoan` with the side the person is on, as Home holds it. */
+export function makeOwnLentLoan(...loan: Parameters<typeof makeIncomingLoan>): OwnLoan {
+	return { party: "lender", loan: makeIncomingLoan(...loan) };
+}
+
+/** `makeBorrowedLoan` with the side the person is on, as Home holds it. */
+export function makeOwnBorrowedLoan(...loan: Parameters<typeof makeBorrowedLoan>): OwnLoan {
+	return { party: "borrower", loan: makeBorrowedLoan(...loan) };
 }
 
 function makeLoan(id: string, changes: Omit<Partial<Loan>, "tool"> & { tool?: string }): Loan {

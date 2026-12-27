@@ -5,11 +5,6 @@ import type { PageAddress } from "./types";
 
 /** The addresses of the signed-in pages. */
 export class AppPaths {
-	/** One loan, as Home shows it. */
-	homeLoan(loanId: Id<"loans">) {
-		return `${APP_ROUTES.HOME}/${loanId}`;
-	}
-
 	/** The list of tools, narrowed to a category when one is given. */
 	tools({ category }: { category?: ToolCategory } = {}) {
 		return this.inCategory(APP_ROUTES.TOOLS, category);
@@ -23,6 +18,11 @@ export class AppPaths {
 	/** One of the person's own listings. */
 	listing(toolId: Id<"tools">) {
 		return `${APP_ROUTES.LISTINGS}/${toolId}`;
+	}
+
+	/** The form for a new listing, with a category chosen. */
+	newListing({ category }: { category: ToolCategory }) {
+		return this.inCategory(APP_ROUTES.LISTING_NEW, category);
 	}
 
 	/** A request the person sent. */

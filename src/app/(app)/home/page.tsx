@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { OpenedHomeLoan } from "@/components/loans/home/opened-home-loan";
+import { Home } from "@/components/loans/home/home";
+import { HomePlaceholder } from "@/components/loans/home/home-placeholder";
+import { WidePane } from "@/components/shell/wide-pane";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function HomePage() {
-	return <OpenedHomeLoan />;
+	return (
+		<WidePane placeholder={<HomePlaceholder />}>
+			<Home />
+		</WidePane>
+	);
 }

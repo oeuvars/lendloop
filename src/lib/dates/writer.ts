@@ -67,6 +67,25 @@ export class DateWriter {
 		return `${this.names.weekday(date)}${DATE_WORDS.SPACE}${dayOfMonth}`;
 	}
 
+	/** Beside the number of a day: "Today", "Mon" in the current month, "Jan" outside it. */
+	dayNote(date: string) {
+		if (date === this.today) return DATE_WORDS.TODAY;
+
+		return date.slice(0, 7) === this.today.slice(0, 7) ? this.names.weekday(date) : this.names.month(date);
+	}
+
+	/** Calendar days from today: 0 for today, 1 for tomorrow, and negative for a day that has passed. */
+	daysUntil(date: string) {
+		return countCalendarDays({ startDate: this.today, endDate: date }) - 1;
+	}
+
+	/** "Sunday 27 December", with the year for a day more than half a year away. */
+	full(date: string) {
+		const dayOfMonth = this.written(date, { width: "long", hasYear: this.isDistant(date) });
+
+		return `${this.names.weekday(date, { width: "long" })}${DATE_WORDS.SPACE}${dayOfMonth}`;
+	}
+
 	/** What follows "by" or "until": "today", "tomorrow", "Sunday" or "12 January". */
 	deadline(date: string) {
 		const ahead = this.daysUntil(date);
@@ -129,10 +148,6 @@ export class DateWriter {
 		if (hasYear) parts.push(date.slice(0, 4));
 
 		return parts.join(DATE_WORDS.SPACE);
-	}
-
-	private daysUntil(date: string) {
-		return countCalendarDays({ startDate: this.today, endDate: date }) - 1;
 	}
 
 	private isDistant(date: string) {

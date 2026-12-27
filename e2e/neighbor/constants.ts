@@ -38,7 +38,7 @@ export const APP_NAMES = {
 	/** Approves a request on the incoming page. The borrower's first name ends it. */
 	APPROVE_BUTTON: /^Approve /,
 
-	/** Closes an approved loan on the incoming page. */
+	/** Closes an approved loan. On Home the tool and the borrower end the name. */
 	MARK_RETURNED_BUTTON: "Mark returned",
 } as const;
 

@@ -283,8 +283,9 @@
 	word-spacing: calc(var(--title-word-space) - 0.03em);
 }
 
+/* `--title-limit` is the largest size a title may have, for one whose longest word has to fit a column. */
 @utility text-title {
-	font-size: 1.75rem;
+	font-size: min(1.75rem, var(--title-limit, 1.75rem));
 	font-weight: var(--font-weight-title);
 	line-height: 1.1;
 	letter-spacing: -0.025em;
@@ -304,6 +305,15 @@
 	font-size: 1rem;
 	font-weight: var(--font-weight-normal);
 	line-height: 1.5;
+	letter-spacing: -0.01em;
+	word-spacing: var(--word-space);
+}
+
+/* The one size between the text and a heading: a sentence that a card or the head of a page leads with. */
+@utility text-lead {
+	font-size: 1.125rem;
+	font-weight: var(--font-weight-normal);
+	line-height: 1.45;
 	letter-spacing: -0.01em;
 	word-spacing: var(--word-space);
 }

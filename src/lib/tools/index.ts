@@ -1,6 +1,13 @@
 import type { DateWriter } from "@/lib/dates/writer";
 import { TOOL } from "../../../shared/constants";
-import type { IncomingLoan, Listing, ToolCategory, ToolCondition } from "../../../shared/types";
+import type {
+	IncomingLoan,
+	Listing,
+	ToolCategory,
+	ToolCondition,
+	ToolSummary,
+} from "../../../shared/types";
+import { FreeTools } from "./free-tools";
 import { ListingDrafts } from "./listing-drafts";
 import { ListingQueues } from "./listing-queues";
 import { ListingStandings } from "./listing-standings";
@@ -9,6 +16,7 @@ import type { KeptDraft, ListingDraft, ListingFields } from "./types";
 /** Rules for showing and listing tools. */
 export class Tools {
 	private readonly drafts = new ListingDrafts();
+	private readonly free = new FreeTools();
 	private readonly queues = new ListingQueues();
 	private readonly standings = new ListingStandings();
 
@@ -20,6 +28,11 @@ export class Tools {
 	/** The condition a text names, or undefined for anything else. */
 	conditionFrom(value: string): ToolCondition | undefined {
 		return TOOL.CONDITIONS.find((condition) => condition === value);
+	}
+
+	/** The tools a person can borrow on `date`, in the order of that day. */
+	freeOn(date: string, { tools }: { tools: ToolSummary[] }) {
+		return this.free.on(date, { tools });
 	}
 
 	/** The person's listings under their headings, and their ids in the order of the rows. */

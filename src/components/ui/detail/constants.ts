@@ -30,6 +30,8 @@ export const DETAIL_SKELETON = {
 export const TITLE_LETTERS = {
 	/** Classes of letters of one width, from the narrowest to the widest. */
 	CLASSES: [
+		// The space, and the one that no line ends at.
+		{ letters: " \u00a0", width: 0.25 },
 		// The narrowest letters and a sign.
 		{ letters: "ijlI'", width: 0.22 },
 		// Letters and signs a little wider than those.

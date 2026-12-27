@@ -66,3 +66,19 @@ describe("the redirect from the former host", () => {
 		expect(getRedirectUrl(response)).toBeNull();
 	});
 });
+
+describe("the redirect of the addresses below Home", () => {
+	it.each(["/home/k57abc", "/home/k57abc/anything"])("sends %s to Home, not permanently", async (path) => {
+		const response = await answerTo(`https://lendloop.test${path}`);
+
+		expect(response.status).toBe(307);
+		expect(getRedirectUrl(response)).toBe("https://lendloop.test/home");
+	});
+
+	it("leaves Home itself alone", async () => {
+		const response = await answerTo("https://lendloop.test/home");
+
+		expect(response.status).toBe(200);
+		expect(getRedirectUrl(response)).toBeNull();
+	});
+});

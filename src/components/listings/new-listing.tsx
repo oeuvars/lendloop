@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { usePaneFocus } from "@/components/shell/use-pane-focus";
+import { useCategory } from "@/components/tools/use-category";
 import { DetailHeader } from "@/components/ui/detail/detail-header";
 import { DetailSkeleton } from "@/components/ui/detail/detail-skeleton";
 import { EmptyPicture } from "@/components/ui/detail/empty-picture";
@@ -16,11 +17,12 @@ import { LISTING_DRAFTS, UNNAMED_TOOL } from "./constants";
 import { useListingDrafts } from "./listing-drafts-provider";
 import { ListingForm } from "./listing-form";
 
-/** The page that adds a listing. */
+/** The page that adds a listing. `?category=` in its address chooses the category of a form nothing was typed in. */
 export function NewListing() {
 	const create = useMutation(api.tools.create);
 	const canAddPicture = useQuery(api.photos.isAvailable);
 	const draft = useListingDrafts().draftOf(LISTING_DRAFTS.NEW_KEY);
+	const category = useCategory();
 	const router = useRouter();
 	const { focusOpenedPane, focusListLink } = usePaneFocus();
 
@@ -56,7 +58,7 @@ export function NewListing() {
 			{!draft?.photo && <EmptyPicture />}
 			<ListingForm
 				draftKey={LISTING_DRAFTS.NEW_KEY}
-				saved={LISTING_FORM.BLANK_DRAFT}
+				saved={{ ...LISTING_FORM.BLANK_DRAFT, category: category ?? "" }}
 				submitLabel="List tool"
 				sentMessage="Tool listed."
 				canAddPicture={canAddPicture}

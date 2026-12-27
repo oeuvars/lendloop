@@ -30,24 +30,14 @@ export const ACTIVITY_WORDS = {
 } as const;
 
 /**
- * The titles of the groups in the lists of loans, with the note each one shows when the home list
- * has no loan at all.
+ * The titles of the groups in the lists of loans, with the note that stands where there is no row yet.
  */
 export const QUEUE_GROUPS = {
-	/** Loans past their end date. */
-	LATE: { title: "Late" },
-
-	/** Requests that wait for this person's answer. Incoming shows the note too, while nobody has asked. */
+	/** Requests that wait for this person's answer. Incoming shows the note while nobody has asked. */
 	TO_ANSWER: {
 		title: "To answer",
 		note: "When a neighbor asks to borrow one of your tools, you answer here.",
 	},
-
-	/** Agreed loans that have something to hand over or take back. */
-	COMING_UP: { title: "Coming up", note: "What to hand over and what to give back." },
-
-	/** Requests this person made that wait for the lender. */
-	WAITING: { title: "Waiting for a neighbor", note: "What you asked for, until the lender answers." },
 
 	/** Every approved loan a lender has. */
 	APPROVED: { title: "Approved" },
@@ -95,7 +85,18 @@ export const LOAN_BARS = {
 } as const;
 
 /**
- * What a lender reads under several requests for one tool that share days.
+ * How a count of people or things is written in a sentence.
+ */
+export const COUNT_WORDS = {
+	/** The count the first word stands for. A sentence about a single one does not count it. */
+	FIRST: 2,
+
+	/** The words from `FIRST` upwards. A higher count is written in digits. */
+	WORDS: ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] as readonly string[],
+} as const;
+
+/**
+ * What a lender reads about several requests for one tool.
  */
 export const REQUEST_NOTES = {
 	/** Under two requests. */
@@ -103,6 +104,9 @@ export const REQUEST_NOTES = {
 
 	/** Under three or more, which need not all share days with each other. */
 	SEVERAL: "Approving one declines every request that shares its days, and each neighbor gets an email.",
+
+	/** Follows the names of neighbors of whom no two want the same day. */
+	DIFFERENT_DAYS: "want different days.",
 } as const;
 
 /**

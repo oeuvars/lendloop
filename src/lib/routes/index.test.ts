@@ -10,7 +10,6 @@ const address = (pathname: string, query = "") => ({ pathname, searchParams: new
 
 describe("paths builders", () => {
 	it("puts the id under its section", () => {
-		expect(paths.homeLoan(loanId)).toBe("/home/def");
 		expect(paths.tool(toolId)).toBe("/tools/abc");
 		expect(paths.listing(toolId)).toBe("/listings/abc");
 		expect(paths.request(loanId)).toBe("/requests/def");
@@ -23,6 +22,11 @@ describe("paths builders", () => {
 		expect(paths.tools()).toBe("/tools");
 		expect(paths.tools({ category: undefined })).toBe("/tools");
 		expect(paths.tools({ category: "hand-tools" })).toBe("/tools?category=hand-tools");
+	});
+
+	it("starts a new listing in a category", () => {
+		expect(paths.newListing({ category: "garden" })).toBe("/listings/new?category=garden");
+		expect(paths.newListing({ category: "power-tools" })).toBe("/listings/new?category=power-tools");
 	});
 
 	it("keeps the category on the path of a tool", () => {

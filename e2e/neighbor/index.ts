@@ -55,8 +55,9 @@ export class Neighbor {
 		await this.page.getByRole("button", { name: APP_NAMES.APPROVE_BUTTON }).click();
 	}
 
-	/** Acts on the loan that `approve` left open. */
+	/** Closes the one loan that is out, from its row on Home. */
 	async markReturned() {
+		await this.page.goto(APP_ROUTES.HOME);
 		await this.page.getByRole("button", { name: APP_NAMES.MARK_RETURNED_BUTTON }).click();
 	}
 

@@ -40,7 +40,7 @@ export const APP_ROUTES = {
  * Query parameters the pages read.
  */
 export const ROUTE_QUERY = {
-	/** The category the tools are narrowed to. */
+	/** The category the tools are narrowed to, or the one a new listing starts in. */
 	CATEGORY: "category",
 } as const;
 

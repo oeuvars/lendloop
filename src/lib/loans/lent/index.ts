@@ -93,6 +93,38 @@ export class LentLoans {
 		};
 	}
 
+	/** What the lender knows of the person who sent `request`, in one sentence. */
+	borrowerSentence(request: IncomingLoan, context: { loans: IncomingLoan[]; dates: DateWriter }) {
+		return this.pastLoans.sentenceAbout(request, context);
+	}
+
+	/**
+	 * Two or more requests for one tool in one sentence, where `request` is the first of them by day. It is
+	 * the title of the first group that shares days, or else it says that the days differ.
+	 */
+	requestsSentence(
+		request: IncomingLoan,
+		{ loans, dates }: { loans: IncomingLoan[]; dates: DateWriter },
+	) {
+		const groups = this.rivals.groups(request, { loans });
+		const everyRequest = groups.flat();
+		const named = (group: IncomingLoan[]) =>
+			group.map((loan) => ({ loan, shortName: this.shortName(loan, { among: everyRequest }) }));
+		const shared = groups.find((group) => group.length > 1);
+		if (shared) return this.describeRequests(named(shared), { dates });
+
+		const names = named(everyRequest).map(({ shortName }) => shortName);
+
+		return `${this.lists.format(names)} ${REQUEST_NOTES.DIFFERENT_DAYS}`;
+	}
+
+	/** What became of a request that no longer waits. A loan that has been returned since was approved. */
+	outcomeSentence(request: IncomingLoan, { dates }: { dates: DateWriter }) {
+		const isApproved = request.status === "approved" || request.status === "returned";
+
+		return isApproved ? `Approved for ${dates.long(request)}.` : this.describeEnding(request, { dates });
+	}
+
 	requestAfter(loan: IncomingLoan, { loans }: { loans: IncomingLoan[] }) {
 		return this.rivals.after(loan, { loans });
 	}
@@ -125,7 +157,10 @@ export class LentLoans {
 		return isShared ? neighborNames.describe(borrower) : borrower.firstName;
 	}
 
-	private describeRequests(requests: PendingRequest[], { dates }: { dates: DateWriter }) {
+	private describeRequests(
+		requests: Pick<PendingRequest, "loan" | "shortName">[],
+		{ dates }: { dates: DateWriter },
+	) {
 		const [first, second] = requests;
 		if (!second) return `${first.shortName} wants it for ${dates.length(first.loan)}.`;
 

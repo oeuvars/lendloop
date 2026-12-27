@@ -1,3 +1,4 @@
+import type { ToolCategory } from "../../../shared/types";
 import type { ClearSpace, ToolRenderId } from "./types";
 
 /**
@@ -50,6 +51,18 @@ export const TOOL_RENDERS = {
 		width: number;
 		height: number;
 	}[],
+
+	/** The tool whose picture stands for a whole category, by the name a listing carries. */
+	CATEGORY_STAND_INS: {
+		"power-tools": "Jigsaw",
+		"hand-tools": "Claw hammer",
+		garden: "Wheelbarrow",
+		kitchen: "Pasta machine",
+		camping: "Two-person tent",
+		cleaning: "Pressure washer",
+		automotive: "Car ramps",
+		other: "Extension ladder",
+	} satisfies Record<ToolCategory, string>,
 
 	/**
 	 * How far each tool stands from the top, the right and the bottom edge of the largest file of its picture,

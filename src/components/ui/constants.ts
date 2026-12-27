@@ -34,7 +34,7 @@ export const LOGO = {
  */
 export const TAILWIND_SCALE = {
 	/** Names that follow `text-` and set type rather than color. */
-	TEXT: ["display-1", "display-2", "title", "heading", "body", "small", "data", "data-small"],
+	TEXT: ["display-1", "display-2", "title", "heading", "lead", "body", "small", "data", "data-small"],
 	/** Names that follow `rounded-`. */
 	RADIUS: ["panel", "label"],
 	/** Names that follow `w-`, `h-`, `p-` and the other utilities that take a length. */

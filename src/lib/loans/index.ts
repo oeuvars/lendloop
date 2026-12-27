@@ -1,5 +1,6 @@
 import type { LoanDisplayStatus } from "@/components/ui/types";
 import type { DateWriter } from "@/lib/dates/writer";
+import type { Id } from "../../../convex/_generated/dataModel";
 import type {
 	BorrowedLoan,
 	DateRange,
@@ -11,6 +12,8 @@ import type {
 import { BorrowedLoans } from "./borrowed";
 import { DayPhrases } from "./day-phrases";
 import { LoanHistory } from "./history";
+import { LoanHome } from "./home";
+import type { HomeVisit, ToolRequests } from "./home/types";
 import { LentLoans } from "./lent";
 import { LoanPhases } from "./phases";
 import { LoanQueues } from "./queues";
@@ -27,6 +30,7 @@ export class LoanBook {
 	private readonly queues = new LoanQueues({ phases: this.phases, phrases: this.phrases });
 	private readonly strips = new LoanStrips({ phases: this.phases, phrases: this.phrases });
 	private readonly lent = new LentLoans({ phases: this.phases, phrases: this.phrases, strips: this.strips });
+	private readonly home = new LoanHome({ phases: this.phases, phrases: this.phrases, lent: this.lent });
 	private readonly borrowed = new BorrowedLoans({
 		phases: this.phases,
 		phrases: this.phrases,
@@ -46,8 +50,24 @@ export class LoanBook {
 		return this.phases.phaseOf(loan, { today });
 	}
 
-	homeQueue(lists: { incoming: IncomingLoan[]; borrowed: BorrowedLoan[]; dates: DateWriter }) {
-		return this.queues.home(lists);
+	/** The visit with what is open now. The same object when nothing new was seen. */
+	continuedHomeVisit(visit: HomeVisit, lists: { incoming: IncomingLoan[]; borrowed: BorrowedLoan[] }) {
+		return this.home.continuedVisit(visit, lists);
+	}
+
+	/** What Home shows, or null when nothing is open and nothing of the visit is left to show. */
+	homeDay(lists: {
+		incoming: IncomingLoan[];
+		borrowed: BorrowedLoan[];
+		visit: HomeVisit;
+		dates: DateWriter;
+	}) {
+		return this.home.day(lists);
+	}
+
+	/** The card to go to once the request for the tool `after` is answered, or null. */
+	nextHomeCard(cards: ToolRequests[], { after }: { after: Id<"tools"> }) {
+		return this.home.nextCard(cards, { after });
 	}
 
 	incomingQueue(list: { loans: IncomingLoan[]; dates: DateWriter }) {

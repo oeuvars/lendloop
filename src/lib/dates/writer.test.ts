@@ -107,4 +107,26 @@ describe("DateWriter", () => {
 		expect(dates.age(yesterday, { isMidSentence: true })).toBe("yesterday");
 		expect(dates.moment(yesterday, { isMidSentence: true })).toBe("yesterday, 18:40");
 	});
+
+	it.each([
+		["2026-12-25", "Friday_25_December"],
+		["2026-12-27", "Sunday_27_December"],
+		["2027-01-03", "Sunday_3_January"],
+		["2027-06-23", "Wednesday_23_June"],
+		["2027-06-24", "Thursday_24_June_2027"],
+		["2026-06-27", "Saturday_27_June_2026"],
+	])("writes %s in full", (date, words) => {
+		expect(marked(dates.full(date))).toBe(words);
+	});
+
+	it.each([
+		["2026-12-25", "Today", 0],
+		["2026-12-26", "Sat", 1],
+		["2026-12-23", "Wed", -2],
+		["2027-01-04", "Jan", 10],
+		["2026-11-30", "Nov", -25],
+	])("notes beside %s that it is %s, %i days from today", (date, note, days) => {
+		expect(dates.dayNote(date)).toBe(note);
+		expect(dates.daysUntil(date)).toBe(days);
+	});
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TOOL } from "../../../shared/constants";
 import { ToolRenders } from "./index";
 
 describe("ToolRenders", () => {
@@ -50,5 +51,22 @@ describe("ToolRenders", () => {
 			height: 916,
 			clear: { top: 28, right: 66, bottom: 28 },
 		});
+	});
+
+	it.each([
+		["power-tools", "jigsaw"],
+		["hand-tools", "claw-hammer"],
+		["garden", "wheelbarrow"],
+		["kitchen", "pasta-machine"],
+		["camping", "tent"],
+		["cleaning", "pressure-washer"],
+		["automotive", "car-ramps"],
+		["other", "extension-ladder"],
+	] as const)("stands %s by the picture of %s", (category, id) => {
+		expect(renders.ofCategory(category).id).toBe(id);
+	});
+
+	it("has a picture for every category", () => {
+		for (const category of TOOL.CATEGORIES) expect(renders.ofCategory(category)).toBeTruthy();
 	});
 });

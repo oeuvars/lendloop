@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { FONT_FILES } from "./src/app/constants";
+import { APP_ROUTES } from "./src/lib/routes/constants";
 import { SECURITY_HEADERS } from "./src/lib/security/constants";
 
 /**
@@ -36,7 +37,13 @@ const nextConfig: NextConfig = {
     { source: "/(.*)", headers: [...SECURITY_HEADERS.EVERY_RESPONSE] },
     { source: FONT_FILES.PATTERN, headers: [{ key: "Cache-Control", value: FONT_FILES.CACHING }] },
   ],
-  redirects: async () => formerHostRedirects(),
+  redirects: async () => [
+    // First, so that a request to the former host moves to the present one before anything else.
+    ...formerHostRedirects(),
+    // Home has no page below it, and an address there may be kept from when a loan had one. It is not
+    // permanent, because a browser keeps a permanent redirect for good and a page may stand there again.
+    { source: `${APP_ROUTES.HOME}/:path+`, destination: APP_ROUTES.HOME, permanent: false },
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

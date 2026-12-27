@@ -105,3 +105,10 @@ export const UNNAMED_TOOL = {
 	IN_A_SENTENCE: "the new tool",
 } as const;
 
+/**
+ * The categories as a way into the form for a new listing.
+ */
+export const CATEGORY_TILES = {
+	/** How wide the picture of a tile is drawn, roughly, which picks the file to load. */
+	PICTURE_SIZES: "10rem",
+} as const;

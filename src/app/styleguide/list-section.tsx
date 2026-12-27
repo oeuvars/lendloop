@@ -2,7 +2,6 @@ import { Subheading } from "@/components/ui/heading";
 import { EmptyQueue } from "@/components/ui/queue/empty-queue";
 import { QueueGroup } from "@/components/ui/queue/queue-group";
 import { QueueItem } from "@/components/ui/queue/queue-item";
-import { QueueNote } from "@/components/ui/queue/queue-note";
 import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
 import { ToolDisc } from "@/components/ui/tool/tool-disc";
 import { loanDates } from "@/lib/dates";
@@ -13,7 +12,7 @@ import { PagedRows } from "./paged-rows";
 import { Section, Specimen } from "./specimen";
 import { SpecimenPane } from "./specimen-pane";
 
-/** Rows in every state, and a group that has none yet. */
+/** Rows in every state. */
 function Rows() {
 	const dates = loanDates.at(SAMPLE_CLOCK.NOW);
 	const [drill, sander, socketSet, tapeMeasure, torch] = SAMPLE_TOOLS.PICTURED;
@@ -72,9 +71,6 @@ function Rows() {
 					line="Meera Srinivasan-Raghunathan of the corner house"
 					status={dates.short(SAMPLE_RANGES.ACROSS_MONTHS)}
 				/>
-			</QueueGroup>
-			<QueueGroup title="Coming up">
-				<QueueNote>What to hand over and what to give back.</QueueNote>
 			</QueueGroup>
 		</>
 	);

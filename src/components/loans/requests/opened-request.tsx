@@ -7,8 +7,8 @@ import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import type { BorrowedLoan } from "../../../../shared/types";
 import { BorrowedLoanDetail } from "../borrowed/borrowed-loan-detail";
-import { LoanActions } from "../loan-actions";
 import { MissingLoan } from "../missing-loan";
+import { PaneLoanActions } from "../pane-loan-actions";
 import { NoRequests } from "./no-requests";
 import { useRequests } from "./use-requests";
 
@@ -44,8 +44,8 @@ export function OpenedRequest() {
 	if (!requests) return <DetailSkeleton />;
 
 	return (
-		<LoanActions openedId={openedId} pathOf={(loanId) => paths.request(loanId)}>
+		<PaneLoanActions openedId={openedId} pathOf={(loanId) => paths.request(loanId)}>
 			<RequestSubject openedId={openedId} loans={requests.loans} />
-		</LoanActions>
+		</PaneLoanActions>
 	);
 }

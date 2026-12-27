@@ -62,13 +62,13 @@ Sections 2, 3 and 8 of the design hold the diagrams, the decision table and the 
 
 A signed-in page has three panes: the sidebar, a list, and the thing opened from the list. They stand side by side from a width of 64rem, which is 1024 pixels at the browser's default text size. A narrower window shows either the list or the opened thing, and the sidebar becomes a bar at the top with a menu that fills the screen.
 
-The address names the opened thing, so a reload and the back button keep it. When the address names nothing and the window is wide, the first row of the list is opened beside it. Admin Loans and Admin Automation have no list. Each is one wide pane beside the sidebar.
+The address names the opened thing, so a reload and the back button keep it. When the address names nothing and the window is wide, the first row of the list is opened beside it. Home, Admin Loans and Admin Automation have no list. Each is one wide pane beside the sidebar.
 
 | Route | What is there |
 |---|---|
 | `/` | The homepage, with the tools anyone can see |
 | `/sign-in` | Sign-in and sign-up. They lead to `/home`, or back to the page that sent the visitor there. |
-| `/home`, `/home/<loan>` | What needs the person now: late loans, requests to answer, what is coming up to hand over or give back, and requests that wait for a neighbor |
+| `/home` | A headline about the day, the requests to answer, the loans by the day that comes next, and the tools that are free today. With nothing open, a free tool to borrow, the others and a way to list one. Any address below `/home` leads here. |
 | `/tools`, `/tools/<tool>` | Every listed tool, and an opened one with the calendar to choose days and ask for it. `?category=` narrows the list. |
 | `/listings`, `/listings/<tool>`, `/listings/new` | The person's own listings, an opened one to change or remove, and the form for a new one |
 | `/requests`, `/requests/<loan>` | What the person asked to borrow |

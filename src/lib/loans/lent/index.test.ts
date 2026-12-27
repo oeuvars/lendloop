@@ -211,4 +211,54 @@ describe("LentLoans", () => {
 
 		expect(lent.summary({ loan, loans: [loan], dates })).toMatchObject({ title, note: null, strip: null });
 	});
+
+	it("writes what it knows of a borrower as a sentence", () => {
+		expect(lent.borrowerSentence(omar, { loans: [omar], dates })).toBe("Omar has not borrowed from you before.");
+	});
+
+	it.each([
+		["approved", null, "Approved for 10 to 12\u00a0January."],
+		["returned", null, "Approved for 10 to 12\u00a0January."],
+		["declined", momentOn("2027-01-08"), "This request was declined."],
+		["expired", null, "This request expired without an answer."],
+		["cancelled", null, "Omar cancelled this request."],
+		["cancelled", momentOn("2027-01-08"), "Omar cancelled this loan."],
+	] as const)("says what became of a %s request, decided at %s", (status, decidedAt, sentence) => {
+		expect(lent.outcomeSentence({ ...omar, status, decidedAt }, { dates })).toBe(sentence);
+	});
+
+	describe("requestsSentence", () => {
+		const makeRequest = (id: string, firstName: string, startDate: string, endDate = startDate, lastInitial = "V") =>
+			makeIncomingLoan(id, { startDate, endDate, borrower: { firstName, lastInitial } });
+		const sentenceOf = (...loans: ReturnType<typeof makeIncomingLoan>[]) =>
+			lent.requestsSentence(loans[0], { loans, dates });
+
+		it("names the days two requests share", () => {
+			expect(sentenceOf(omar, lena)).toBe("Omar and Lena both want 11 and 12\u00a0January.");
+		});
+
+		it("speaks of some days for three that are linked", () => {
+			expect(sentenceOf(omar, lena, makeRequest("hal", "Hal", "2027-01-14", "2027-01-15"))).toBe(
+				"Omar, Lena and Hal want some of the same days.",
+			);
+		});
+
+		it("says that the days differ where no two share one", () => {
+			expect(sentenceOf(omar, makeRequest("hal", "Hal", "2027-01-14", "2027-01-15"))).toBe(
+				"Omar and Hal want different days.",
+			);
+		});
+
+		it("takes the first group that shares days when an earlier request stands alone", () => {
+			expect(sentenceOf(makeRequest("zed", "Zed", "2027-01-09"), omar, lena)).toBe(
+				"Omar and Lena both want 11 and 12\u00a0January.",
+			);
+		});
+
+		it("tells two people of one first name apart", () => {
+			expect(sentenceOf(omar, makeRequest("other", "Omar", "2027-01-14", "2027-01-15", "K"))).toBe(
+				"Omar S. and Omar K. want different days.",
+			);
+		});
+	});
 });

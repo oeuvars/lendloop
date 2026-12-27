@@ -1,14 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { useShowInstead } from "@/components/shell/use-opened-id";
-import { usePaneFocus } from "@/components/shell/use-pane-focus";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { loanBook } from "@/lib/loans";
 import { neighborNames } from "@/lib/neighbors";
-import type { Id } from "../../../convex/_generated/dataModel";
 import type { BorrowedLoan, IncomingLoan } from "../../../shared/types";
 import { reportOutcome } from "./report-outcome";
+import type { AnswerMoves } from "./types";
 import { useCancellation, useLenderMutations } from "./use-loan-mutations";
 
 /**
@@ -31,25 +29,11 @@ export function useLoanActions() {
 }
 
 /**
- * Carries out what a person does about the opened loan, and asks before a decline. An answer often takes
- * away what it was given on, so this stands around the opened loan, where the question and the focus
- * outlive it. It adds no element around `children`.
+ * Carries out what a person does about a loan, and asks before a decline. It stands around what shows the
+ * loan, so that the question outlives the buttons, and `moves` says where the person goes from there. It
+ * adds no element around `children`.
  */
-export function LoanActions({
-	openedId,
-	incoming = [],
-	pathOf,
-	children,
-}: {
-	openedId: string | null;
-	/** The loans of the reader's tools. Left out where the reader is only a borrower. */
-	incoming?: IncomingLoan[];
-	/** The address of a loan in this section. */
-	pathOf: (loanId: Id<"loans">) => string;
-	children: ReactNode;
-}) {
-	const showInstead = useShowInstead();
-	const { focusOpenedPane } = usePaneFocus();
+export function LoanActions({ moves, children }: { moves: AnswerMoves; children: ReactNode }) {
 	const lender = useLenderMutations();
 	const cancelLoan = useCancellation();
 	/** The decline last asked about. It stays after the dialog closes, so its words do not vanish as it fades. */
@@ -64,15 +48,14 @@ export function LoanActions({
 		wasAskingRef.current = isAsking;
 		if (!hasJustClosed || !question) return;
 
-		// A decline has taken the button out of the document by now.
-		if (question.button.isConnected) question.button.focus();
-		else focusOpenedPane();
-	}, [isAsking, question, focusOpenedPane]);
+		// A decline has taken the button out of the document or hidden it by now, and then it takes no focus.
+		question.button.focus();
+		if (document.activeElement !== question.button) moves.focusAway(question.loan);
+	}, [isAsking, question, moves]);
 
 	function approve(loan: IncomingLoan) {
-		focusOpenedPane();
-		// Nothing happens when the loan is the opened one.
-		showInstead(loan.loanId, { path: pathOf(loan.loanId) });
+		moves.focusAway(loan);
+		moves.openAfter?.(loan, { answer: "approval" });
 		void reportOutcome({
 			change: lender.approve({ loanId: loan.loanId }),
 			done: `Request approved. ${neighborNames.describe(loan.borrower)} gets an email.`,
@@ -87,8 +70,7 @@ export function LoanActions({
 
 	// Returns nothing, so the dialog closes at once, and a refusal arrives as a toast.
 	function decline(loan: IncomingLoan) {
-		const next = loan.loanId === openedId ? loanBook.requestAfter(loan, { loans: incoming }) : null;
-		if (next) showInstead(next.loanId, { path: pathOf(next.loanId) });
+		moves.openAfter?.(loan, { answer: "decline" });
 		void reportOutcome({
 			change: lender.decline({ loanId: loan.loanId }),
 			done: `Request declined. ${neighborNames.describe(loan.borrower)} gets an email.`,
@@ -97,7 +79,7 @@ export function LoanActions({
 	}
 
 	function markReturned(loan: IncomingLoan) {
-		focusOpenedPane();
+		moves.focusAway(loan);
 		void reportOutcome({
 			change: lender.markReturned({ loanId: loan.loanId }),
 			done: `${loan.tool.name} marked returned. ${neighborNames.describe(loan.borrower)} gets an email.`,
@@ -106,7 +88,7 @@ export function LoanActions({
 	}
 
 	function cancel(loan: BorrowedLoan) {
-		focusOpenedPane();
+		moves.focusAway(loan);
 		void reportOutcome({
 			change: cancelLoan({ loanId: loan.loanId }),
 			...loanBook.cancellationWords(loan),

@@ -2,7 +2,6 @@
 
 import { QueueGroup } from "@/components/ui/queue/queue-group";
 import { QueueItem } from "@/components/ui/queue/queue-item";
-import { QueueNote } from "@/components/ui/queue/queue-note";
 import { ToolDisc } from "@/components/ui/tool/tool-disc";
 import type { LoanQueue } from "@/lib/loans/types";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -32,7 +31,6 @@ export function LoanQueueList({
 					tone={row.tone}
 				/>
 			))}
-			{group.note && <QueueNote>{group.note}</QueueNote>}
 		</QueueGroup>
 	));
 }

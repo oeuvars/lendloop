@@ -29,4 +29,14 @@ describe("DayPhrases", () => {
 		expect(phrases.since(momentOn("2027-01-07"), { dates })).toBe("yesterday");
 		expect(phrases.since(momentOn("2027-01-05"), { dates })).toBe("3 days ago");
 	});
+
+	it.each([
+		[0, "0"],
+		[1, "1"],
+		[2, "two"],
+		[10, "ten"],
+		[11, "11"],
+	])("writes a count of %i as %s", (count, words) => {
+		expect(phrases.inWords(count)).toBe(words);
+	});
 });

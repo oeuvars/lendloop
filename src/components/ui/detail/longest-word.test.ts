@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longestWordWidth } from "./longest-word";
+import { longestWordWidth, titleWidth } from "./longest-word";
 
 describe("longestWordWidth", () => {
 	// The widths the browser draws the words of a title at, in the wider of its two faces.
@@ -47,5 +47,24 @@ describe("longestWordWidth", () => {
 
 	it("gives 1 for an empty title", () => {
 		expect(longestWordWidth("")).toBe(1);
+	});
+});
+
+describe("titleWidth", () => {
+	// The widths the browser draws headlines at, in em of their size.
+	it.each([
+		["Two neighbors wait for your answer.", 15.13],
+		["Healer is 4\u00a0days late.", 8.41],
+		["You are 2\u00a0days late.", 7.89],
+		["Nothing waits for you.", 9.16],
+		["Every tool is out today.", 9.34],
+		["Valkyrie brings the tent back on Tuesday.", 17.12],
+		["Orbital sander, free\u00a0today.", 10.86],
+		["Maximilianbartholomewsen waits for your answer.", 21.07],
+	])("takes %s for no narrower than it is drawn and at most a quarter wider", (title, drawn) => {
+		const estimate = titleWidth(title);
+
+		expect(estimate).toBeGreaterThanOrEqual(drawn);
+		expect(estimate).toBeLessThanOrEqual(drawn * 1.25);
 	});
 });

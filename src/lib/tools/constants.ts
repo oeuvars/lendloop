@@ -18,6 +18,25 @@ export const TOOL_BROWSE = {
 } as const;
 
 /**
+ * How Home reads the list of tools for the free ones.
+ */
+export const FREE_TOOL_READ = {
+	/** Tools read at once. */
+	PAGE_SIZE: 60,
+} as const;
+
+/**
+ * The hash that orders the free tools of a day, the 32-bit FNV-1a.
+ */
+export const FREE_TOOL_HASH = {
+	/** What the hash starts from. */
+	OFFSET: 0x811c9dc5,
+
+	/** What the hash is multiplied by after each character. */
+	PRIME: 0x01000193,
+} as const;
+
+/**
  * The headings a person's listings stand under.
  */
 export const LISTING_GROUPS = {
