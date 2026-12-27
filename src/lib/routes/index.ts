@@ -1,5 +1,5 @@
 import type { Id } from "../../../convex/_generated/dataModel";
-import type { ToolCategory } from "../../../shared/types";
+import type { DateRange, ToolCategory } from "../../../shared/types";
 import { APP_ROUTES, ROUTE_QUERY } from "./constants";
 import type { PageAddress } from "./types";
 
@@ -10,9 +10,17 @@ export class AppPaths {
 		return this.inCategory(APP_ROUTES.TOOLS, category);
 	}
 
-	/** One tool. The category keeps the list beside it narrowed. */
-	tool(toolId: Id<"tools">, { category }: { category?: ToolCategory } = {}) {
-		return this.inCategory(`${APP_ROUTES.TOOLS}/${toolId}`, category);
+	/** One tool. Keeps the category of the list or the days chosen to borrow it. */
+	tool(toolId: Id<"tools">, { category, range }: { category?: ToolCategory; range?: DateRange } = {}) {
+		const params = new URLSearchParams();
+		if (category) params.set(ROUTE_QUERY.CATEGORY, category);
+		if (range) {
+			params.set(ROUTE_QUERY.START_DATE, range.startDate);
+			params.set(ROUTE_QUERY.END_DATE, range.endDate);
+		}
+		const query = params.toString();
+
+		return query ? `${APP_ROUTES.TOOLS}/${toolId}?${query}` : `${APP_ROUTES.TOOLS}/${toolId}`;
 	}
 
 	/** One of the person's own listings. */

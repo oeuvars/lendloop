@@ -5,8 +5,8 @@ export const APP_NAMES = {
 	/** Opens the account menu at the foot of the sidebar. It shows once the person's account exists. */
 	ACCOUNT_BUTTON: /^Account of /,
 
-	/** Leads from over the list of My listings to the form of a new listing. */
-	NEW_LISTING_LINK: "List a tool",
+	/** Opens the new-listing form for the chosen category from an empty My listings page. */
+	NEW_LISTING_LINK: "List a tool in Power tools",
 
 	/** Label of the tool name input. */
 	NAME_FIELD: "Tool name",

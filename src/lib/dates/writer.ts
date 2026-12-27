@@ -79,6 +79,16 @@ export class DateWriter {
 		return countCalendarDays({ startDate: this.today, endDate: date }) - 1;
 	}
 
+	/** "Sun" or "Sunday" for a `YYYY-MM-DD` day. */
+	weekday(date: string, options?: { width?: "short" | "long" }) {
+		return this.names.weekday(date, options);
+	}
+
+	/** "Jan" for a `YYYY-MM-DD` day. */
+	month(date: string) {
+		return this.names.month(date);
+	}
+
 	/** "Sunday 27 December", with the year for a day more than half a year away. */
 	full(date: string) {
 		const dayOfMonth = this.written(date, { width: "long", hasYear: this.isDistant(date) });

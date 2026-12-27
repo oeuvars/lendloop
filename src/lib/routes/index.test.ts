@@ -29,8 +29,11 @@ describe("paths builders", () => {
 		expect(paths.newListing({ category: "power-tools" })).toBe("/listings/new?category=power-tools");
 	});
 
-	it("keeps the category on the path of a tool", () => {
+	it("keeps the category or the chosen days on the path of a tool", () => {
 		expect(paths.tool(toolId, { category: "garden" })).toBe("/tools/abc?category=garden");
+		expect(paths.tool(toolId, { range: { startDate: "2027-01-02", endDate: "2027-01-03" } })).toBe(
+			"/tools/abc?startDate=2027-01-02&endDate=2027-01-03",
+		);
 	});
 });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useReportEmptyList } from "@/components/shell/empty-list";
 import { useOpenedId } from "@/components/shell/use-opened-id";
 import { EmptyQueue } from "@/components/ui/queue/empty-queue";
 import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
@@ -13,6 +14,7 @@ import { useIncomingLoans } from "./use-incoming-loans";
 export function IncomingList() {
 	const incoming = useIncomingLoans();
 	const openedId = useOpenedId(incoming?.queue.ids);
+	useReportEmptyList(incoming !== undefined && incoming.loans.length === 0);
 
 	if (!incoming) return <QueueSkeleton label={LOAN_SECTIONS.INCOMING.loadingLabel} />;
 

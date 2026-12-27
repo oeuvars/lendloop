@@ -1,6 +1,7 @@
 import { LOAN_POLICY } from "../../../shared/constants";
 import type { BorrowedLoan, DateRange, ToolSummary } from "../../../shared/types";
 import { Availability } from "./availability";
+import { FreeWindow } from "./free-window";
 import { ToolDays } from "./tool-days";
 import type { DateProblem, DrawnWeek, LoansOnTool, RequestBlocker, RowFacts, ToolSchedule } from "./types";
 import { WeekBars } from "./week-bars";
@@ -13,6 +14,7 @@ import { WeekPages } from "./week-pages";
 export class Booking {
 	private readonly weekBars = new WeekBars();
 	private readonly availability = new Availability();
+	readonly freeWindow = new FreeWindow();
 
 	/** Which days of a tool can be chosen, given the days it is booked. */
 	daysFor(schedule: ToolSchedule) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useReportEmptyList } from "@/components/shell/empty-list";
 import { useDates } from "@/components/shell/use-dates";
 import { useOpenedId } from "@/components/shell/use-opened-id";
 import { EmptyQueue } from "@/components/ui/queue/empty-queue";
@@ -23,12 +24,12 @@ export function ListingList() {
 	const drafts = useListingDrafts();
 	const queue = data && tools.queueOf(data.listings);
 	const openedId = useOpenedId(queue?.ids);
-
-	if (!data || !queue) return <QueueSkeleton label={LISTING_SECTION.loadingLabel} />;
-
 	const newDraft = drafts.draftOf(LISTING_DRAFTS.NEW_KEY);
 	const isWritingNew = openedId === LISTING_DRAFTS.NEW_KEY;
 	const hasNew = isWritingNew || newDraft !== undefined;
+	useReportEmptyList(queue !== undefined && queue.ids.length === 0 && !hasNew);
+
+	if (!data || !queue) return <QueueSkeleton label={LISTING_SECTION.loadingLabel} />;
 
 	return (
 		<>

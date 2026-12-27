@@ -1,5 +1,6 @@
 "use client";
 
+import { useReportEmptyList } from "@/components/shell/empty-list";
 import { useOpenedId } from "@/components/shell/use-opened-id";
 import { EmptyQueue } from "@/components/ui/queue/empty-queue";
 import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
@@ -13,6 +14,7 @@ import { useRequests } from "./use-requests";
 export function RequestList() {
 	const requests = useRequests();
 	const openedId = useOpenedId(requests?.queue.ids);
+	useReportEmptyList(requests !== undefined && requests.loans.length === 0);
 
 	if (!requests) return <QueueSkeleton label={LOAN_SECTIONS.REQUESTS.loadingLabel} />;
 

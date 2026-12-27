@@ -109,6 +109,21 @@ export const UNNAMED_TOOL = {
  * The categories as a way into the form for a new listing.
  */
 export const CATEGORY_TILES = {
-	/** How wide the picture of a tile is drawn, roughly, which picks the file to load. */
+	/** How wide the picture of a compact tile is drawn, roughly, which picks the file to load. */
 	PICTURE_SIZES: "10rem",
+
+	/** How wide the picture of a large tile is drawn, roughly, which picks the file to load. */
+	LARGE_PICTURE_SIZES: "(min-width: 64rem) 18rem, 45vw",
+
+	/** Short examples under each category name on the large cards. */
+	EXAMPLES: {
+		"power-tools": "Drill, sander, jigsaw",
+		"hand-tools": "Hammer, plane, sockets",
+		garden: "Barrow, trimmer, can",
+		kitchen: "Mixer, pan, pasta machine",
+		camping: "Tent, stove, cool box",
+		cleaning: "Washer, carpet cleaner",
+		automotive: "Jack, ramps",
+		other: "Ladders and the rest",
+	},
 } as const;

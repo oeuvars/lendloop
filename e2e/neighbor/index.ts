@@ -24,8 +24,8 @@ export class Neighbor {
 	async list({ name, description }: Tool) {
 		await this.page.goto(APP_ROUTES.LISTINGS);
 		await this.page.getByRole("link", { name: APP_NAMES.NEW_LISTING_LINK, exact: true }).click();
-		// Until the address changes, the person's first listing is open with the same fields.
-		await this.page.waitForURL(APP_ROUTES.LISTING_NEW);
+		// An empty My listings page sends the person to `/listings/new?category=...`.
+		await this.page.waitForURL(({ pathname }) => pathname === APP_ROUTES.LISTING_NEW);
 		await this.page.getByRole("textbox", { name: APP_NAMES.NAME_FIELD }).fill(name);
 		await this.choose({ field: APP_NAMES.CATEGORY_FIELD, option: APP_NAMES.CATEGORY_OPTION });
 		await this.choose({ field: APP_NAMES.CONDITION_FIELD, option: APP_NAMES.CONDITION_OPTION });

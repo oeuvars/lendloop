@@ -42,6 +42,12 @@ export const APP_ROUTES = {
 export const ROUTE_QUERY = {
 	/** The category the tools are narrowed to, or the one a new listing starts in. */
 	CATEGORY: "category",
+
+	/** The first day chosen for a borrow request, `YYYY-MM-DD`. */
+	START_DATE: "startDate",
+
+	/** The last day chosen for a borrow request, `YYYY-MM-DD`. */
+	END_DATE: "endDate",
 } as const;
 
 /**

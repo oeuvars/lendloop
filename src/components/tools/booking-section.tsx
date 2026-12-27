@@ -2,10 +2,12 @@
 
 import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { reportOutcome } from "@/components/loans/report-outcome";
 import { useCancellation } from "@/components/loans/use-loan-mutations";
 import { useDates } from "@/components/shell/use-dates";
+import { countCalendarDays, shiftCalendarDate } from "@/components/ui/calendar-date";
 import { Button } from "@/components/ui/button";
 import { ButtonRow } from "@/components/ui/detail/button-row";
 import { DetailSection } from "@/components/ui/detail/detail-section";
@@ -18,7 +20,7 @@ import { errorMessages } from "@/lib/errors";
 import { loanBook } from "@/lib/loans";
 import { neighborNames } from "@/lib/neighbors";
 import { paths } from "@/lib/routes";
-import { APP_ROUTES } from "@/lib/routes/constants";
+import { APP_ROUTES, ROUTE_QUERY } from "@/lib/routes/constants";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { LOAN_POLICY } from "../../../shared/constants";
@@ -45,9 +47,11 @@ export function BookingSection({
 	const request = useMutation(api.loans.request);
 	const cancel = useCancellation();
 	const dates = useDates();
+	const searchParams = useSearchParams();
 	const titleId = useId();
 	const sectionRef = useRef<HTMLElement>(null);
-	const [range, setRange] = useState<DateRange>();
+	/** Undefined until the person touches the calendar, so valid days in the address pre-fill it. */
+	const [chosenRange, setChosenRange] = useState<DateRange | null | undefined>(undefined);
 	const [hasTriedToSend, setHasTriedToSend] = useState(false);
 	const [isPending, setIsPending] = useState(false);
 	const [refusal, setRefusal] = useState<string | null>(null);
@@ -57,15 +61,32 @@ export function BookingSection({
 	const [daysShown, setDaysShown] = useState("");
 
 	const { today } = dates;
+	const linkedRange = booking.freeWindow.rangeFromParams(
+		searchParams?.get(ROUTE_QUERY.START_DATE) ?? null,
+		searchParams?.get(ROUTE_QUERY.END_DATE) ?? null,
+	);
 	const lender = neighborNames.describe(tool.lender);
 	const ownLoans = loans?.filter((loan) => loan.tool.toolId === tool.toolId) ?? [];
 	const blocker = loans && booking.blockerFor({ tool, loans });
 	const waiting = blocker?.kind === "already-requested" ? blocker : undefined;
 	const canAsk = blocker === null;
 	const days = booking.daysFor({ today, bookedRanges: bookedRanges ?? [] });
+	const isLinkedValid =
+		linkedRange !== undefined &&
+		bookedRanges !== undefined &&
+		linkedRange.startDate <= shiftCalendarDate(today, { days: LOAN_POLICY.MAX_LEAD_DAYS }) &&
+		countCalendarDays(linkedRange) <= LOAN_POLICY.MAX_RANGE_DAYS &&
+		booking.problemWith({ range: linkedRange, today, bookedRanges }) === null;
+	const range = chosenRange !== undefined ? (chosenRange ?? undefined) : isLinkedValid ? linkedRange : undefined;
 	const heldDays = booking.heldDays({ loans: ownLoans, today });
 	const weeks = booking.weeksFor({ today });
-	const page = turnedPage ?? (waiting ? weeks.pageOf(waiting.dates.startDate) : 0);
+	const page =
+		turnedPage ??
+		(waiting
+			? weeks.pageOf(waiting.dates.startDate)
+			: range
+				? weeks.pageOf(range.startDate)
+				: 0);
 	const mondays = weeks.mondaysOn(page);
 
 	const problem = booking.problemWith({ range, today, bookedRanges: bookedRanges ?? [] });
@@ -106,7 +127,7 @@ export function BookingSection({
 		const section = sectionRef.current;
 		try {
 			await request({ toolId: tool.toolId, ...range });
-			setRange(undefined);
+			setChosenRange(null);
 			setHasTriedToSend(false);
 			// The button is gone with the form, and the section says what came of it.
 			section?.focus();
@@ -192,7 +213,7 @@ export function BookingSection({
 						heldDays={heldDays}
 						range={range}
 						onChoose={(date) => {
-							setRange(days.rangeAfter(date, { range }));
+							setChosenRange(days.rangeAfter(date, { range }) ?? null);
 							setRefusal(null);
 						}}
 						isAwaitingDays={!bookedRanges}

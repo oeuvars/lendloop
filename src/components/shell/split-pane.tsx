@@ -8,6 +8,7 @@ import { Heading, HeadingLevel } from "@/components/ui/heading";
 import { QueueSkeleton } from "@/components/ui/queue/queue-skeleton";
 import { PANE_FAILURE } from "./constants";
 import { useDeskFrame } from "./desk-frame";
+import { EmptyListContext } from "./empty-list";
 import { PaneBoundary } from "./pane-boundary";
 import { useIsAccountPending } from "./pending-frame";
 import { PhoneBar } from "./phone-bar";
@@ -25,6 +26,7 @@ import { usePaneChange } from "./use-pane-change";
 function PaneColumns({
 	title,
 	isOpened,
+	isEmptyList = false,
 	action,
 	list,
 	opened,
@@ -33,6 +35,8 @@ function PaneColumns({
 }: {
 	title: string;
 	isOpened: boolean;
+	/** Set when the list has no rows, so the empty page fills the width on both phone and desktop. */
+	isEmptyList?: boolean;
 	action?: ReactNode;
 	list: ReactNode;
 	opened: ReactNode;
@@ -45,7 +49,7 @@ function PaneColumns({
 
 	return (
 		<>
-			<PhoneBar listTitle={isOpened ? title : undefined} isRaised={isOpened} />
+			<PhoneBar listTitle={isOpened ? title : undefined} isRaised={isOpened || isEmptyList} />
 			{/*
 			 * In a wide window both panes can hold a placeholder at once, and then only the list's one speaks.
 			 * The words of the opened one are hidden and its status element stays, so they arrive in a region
@@ -67,14 +71,14 @@ function PaneColumns({
 					aria-labelledby={titleId}
 					tabIndex={-1}
 					className={classNames(
-						"relative grow [--lift:var(--surface-raised)] focus-visible:outline-none lg:block lg:w-list lg:shrink-0 lg:grow-0 lg:overflow-y-auto lg:border-l",
-						isOpened && "hidden",
+						"relative grow [--lift:var(--surface-raised)] focus-visible:outline-none lg:w-list lg:shrink-0 lg:grow-0 lg:overflow-y-auto lg:border-l",
+						isOpened ? "hidden" : isEmptyList ? "hidden" : "lg:block",
 					)}
 				>
 					<SkipLink href={`#${openedPaneId}`} className="max-lg:hidden">
 						Skip the list
 					</SkipLink>
-					<HeadingLevel level={isOpened ? 2 : 1}>
+					<HeadingLevel level={isOpened || isEmptyList ? 2 : 1}>
 						<div className="flex items-center justify-between gap-3 px-6 py-2 lg:h-16.75 lg:pt-1 lg:pb-0">
 							<Heading id={titleId} className="min-w-0 text-title">
 								{title}
@@ -82,16 +86,19 @@ function PaneColumns({
 							{action}
 						</div>
 						{/* A phone hides the list once something is opened. */}
-						{!isOpened && <PlaceChips className="px-6 pt-2 pb-1 lg:hidden" />}
+						{!isOpened && !isEmptyList && <PlaceChips className="px-6 pt-2 pb-1 lg:hidden" />}
 						{list}
 					</HeadingLevel>
 				</section>
 				<RaisedPane
 					ref={openedRef}
 					id={openedPaneId}
-					className={classNames(!isOpened && "hidden lg:flex")}
+					className={classNames(!isOpened && !isEmptyList && "hidden lg:flex")}
 				>
-					<HeadingLevel level={isOpened ? 1 : 2}>{opened}</HeadingLevel>
+					<HeadingLevel level={isOpened || isEmptyList ? 1 : 2}>
+						{!isOpened && isEmptyList && <PlaceChips className="mb-4 lg:hidden" />}
+						{opened}
+					</HeadingLevel>
 				</RaisedPane>
 			</main>
 		</>
@@ -119,12 +126,14 @@ function RoutedSplitPane({
 	const isPending = useIsAccountPending();
 	const isWide = useIsWide();
 	const [lastShownId, keepShown] = useState<string | null>(null);
+	const [isListEmpty, setListEmpty] = useState(false);
 	const { listRef, openedRef, focusOpenedPane, focusListLink } = usePaneChange({ openedId, lastShownId });
 	const isOpened = openedId !== null;
+	const isEmptyList = !isPending && isListEmpty && !isOpened;
 	// A phone does not render the pane it hides until that pane has held something, so nothing in it runs.
 	// From then on it stays, and so does what a person typed into one of its pages.
 	const [hasHeld, setHasHeld] = useState(false);
-	const isHolding = isOpened || isWide;
+	const isHolding = isOpened || isWide || isEmptyList;
 	if (isHolding && !hasHeld) setHasHeld(true);
 	const selection = { openedId, showAhead, lastShownId, keepShown, focusOpenedPane, focusListLink };
 	const listPlaceholder = <QueueSkeleton label={loadingLabel} />;
@@ -133,6 +142,7 @@ function RoutedSplitPane({
 		<PaneColumns
 			title={title}
 			isOpened={isOpened}
+			isEmptyList={isEmptyList}
 			listRef={listRef}
 			openedRef={openedRef}
 			// What the section passes in needs the profile, so none of it renders before the account is ready.
@@ -141,11 +151,13 @@ function RoutedSplitPane({
 				isPending ? (
 					listPlaceholder
 				) : (
-					<OpenedContext value={{ ...selection, pane: "list" }}>
-						<PaneBoundary title={PANE_FAILURE.LIST_TITLE} hasHeadingAbove className="px-6 pt-4">
-							<Suspense fallback={listPlaceholder}>{list}</Suspense>
-						</PaneBoundary>
-					</OpenedContext>
+					<EmptyListContext value={setListEmpty}>
+						<OpenedContext value={{ ...selection, pane: "list" }}>
+							<PaneBoundary title={PANE_FAILURE.LIST_TITLE} hasHeadingAbove className="px-6 pt-4">
+								<Suspense fallback={listPlaceholder}>{list}</Suspense>
+							</PaneBoundary>
+						</OpenedContext>
+					</EmptyListContext>
 				)
 			}
 			opened={
