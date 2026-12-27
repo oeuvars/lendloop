@@ -21,7 +21,7 @@ export function CategoryTiles({
 	return (
 		<div
 			data-slot="category-tiles"
-			className={classNames("@container", isLarge ? "max-w-[92rem]" : "max-w-240", className)}
+			className={classNames("@container", isLarge ? "w-full" : "max-w-240", className)}
 		>
 			<ul
 				className={classNames(
@@ -46,7 +46,7 @@ export function CategoryTiles({
 								sizes={isLarge ? CATEGORY_TILES.LARGE_PICTURE_SIZES : CATEGORY_TILES.PICTURE_SIZES}
 								className={classNames(
 									"w-full object-contain select-none",
-									isLarge ? "h-28 @min-[40rem]:h-44" : "h-23",
+									isLarge ? "h-28 @min-[40rem]:h-44 @min-[96rem]:h-56" : "h-23",
 								)}
 							/>
 							{isLarge ? (
