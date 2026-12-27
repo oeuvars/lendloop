@@ -10,7 +10,7 @@ import { LISTING_NOT_FOUND } from "./constants";
 /** For an address that names none of the person's listings. `openedId` is the id in that address. */
 export function ListingNotFound({ openedId }: { openedId: string }) {
 	return (
-		<EmptyPane loop="large">
+		<EmptyPane>
 			<OpenedTitle id={openedId}>Listing not found</OpenedTitle>
 			<DetailHeader title="Listing not found">
 				<p>{LISTING_NOT_FOUND.REASON}</p>

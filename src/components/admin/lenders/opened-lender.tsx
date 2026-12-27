@@ -37,7 +37,7 @@ export function OpenedLender() {
 	const lender = lenders.find((candidate) => candidate.userId === openedId);
 	if (!lender) {
 		return (
-			<EmptyPane loop="large">
+			<EmptyPane>
 				<OpenedTitle id={openedId}>{LENDER_WORDS.MISSING_TITLE}</OpenedTitle>
 				<DetailHeader title={LENDER_WORDS.MISSING_TITLE}>
 					<p>They may never have listed a tool, or the link may be wrong.</p>

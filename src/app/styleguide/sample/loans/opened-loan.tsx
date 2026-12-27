@@ -106,7 +106,7 @@ export function OpenedLoan() {
 	// An address can name a loan that is not in the list: an old one, or somebody else's.
 	if (!loan) {
 		return (
-			<EmptyPane loop="large">
+			<EmptyPane>
 				<DetailHeader title="Loan not found">
 					<p>{LOAN_NOT_FOUND.REASON}</p>
 					<ButtonRow className="mt-6">

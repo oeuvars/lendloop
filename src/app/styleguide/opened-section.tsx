@@ -33,21 +33,19 @@ function ToolBesideForm({ theme }: { theme: SpecimenTheme }) {
 	);
 }
 
-/** High enough for the loop to stand on the foot of the pane under the words. */
-function NothingToOpen({ loop }: { loop: "medium" | "large" }) {
+/** What the opened pane says for an address that names no tool. */
+function NothingToOpen() {
 	return (
-		<div className="flex min-h-150 flex-col">
-			<EmptyPane loop={loop}>
-				<DetailHeader title="Tool not found">
-					<p>It may have been removed, or the link may be wrong.</p>
-					<ButtonRow className="mt-6">
-						<Button asChild>
-							<Link href={APP_ROUTES.TOOLS}>See all tools</Link>
-						</Button>
-					</ButtonRow>
-				</DetailHeader>
-			</EmptyPane>
-		</div>
+		<EmptyPane>
+			<DetailHeader title="Tool not found">
+				<p>It may have been removed, or the link may be wrong.</p>
+				<ButtonRow className="mt-6">
+					<Button asChild>
+						<Link href={APP_ROUTES.TOOLS}>See all tools</Link>
+					</Button>
+				</ButtonRow>
+			</DetailHeader>
+		</EmptyPane>
 	);
 }
 
@@ -125,11 +123,11 @@ export function OpenedSection() {
 					</SpecimenPane>
 				)}
 			</Specimen>
-			<Specimen title="Nothing to open, large loop" isStacked>
+			<Specimen title="Nothing to open, wide" isStacked>
 				{() => (
 					<LinkGuard>
 						<SpecimenPane>
-							<NothingToOpen loop="large" />
+							<NothingToOpen />
 						</SpecimenPane>
 					</LinkGuard>
 				)}
@@ -138,7 +136,7 @@ export function OpenedSection() {
 				{() => (
 					<LinkGuard>
 						<SpecimenPane isNarrow>
-							<NothingToOpen loop="medium" />
+							<NothingToOpen />
 						</SpecimenPane>
 					</LinkGuard>
 				)}

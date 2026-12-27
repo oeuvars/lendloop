@@ -44,7 +44,7 @@ export function Logo({
 	);
 }
 
-/** The carabiner as a picture beside a page or a list that has nothing to show. */
+/** The carabiner as a picture, for the public 404 page. */
 export function EmptyLoop({ className, ...props }: ComponentProps<"svg">) {
 	return (
 		<svg

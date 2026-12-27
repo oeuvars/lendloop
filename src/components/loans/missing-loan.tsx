@@ -22,7 +22,7 @@ export function MissingLoan({
 	backHref: string;
 }) {
 	return (
-		<EmptyPane loop="large">
+		<EmptyPane>
 			<OpenedTitle id={openedId}>{title}</OpenedTitle>
 			<DetailHeader title={title}>
 				<p>{LOAN_NOT_FOUND.REASON}</p>

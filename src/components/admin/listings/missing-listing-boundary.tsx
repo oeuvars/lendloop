@@ -16,7 +16,7 @@ function MissingListing({ openedId }: { openedId: string }, { error }: ErrorInfo
 	if (errorMessages.codeOf(error) !== "NOT_FOUND") throw error;
 
 	return (
-		<EmptyPane loop="large">
+		<EmptyPane>
 			<OpenedTitle id={openedId}>{LISTING_SCREEN.MISSING_TITLE}</OpenedTitle>
 			<DetailHeader title={LISTING_SCREEN.MISSING_TITLE}>
 				<p>The link may be wrong.</p>

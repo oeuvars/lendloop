@@ -13,7 +13,7 @@ export function MissingTool({ toolId }: { toolId: string }) {
 	return (
 		<>
 			<OpenedTitle id={toolId}>Tool not found</OpenedTitle>
-			<EmptyPane loop="large">
+			<EmptyPane>
 				<DetailHeader title="Tool not found">
 					<p>It may have been removed, or the link may be wrong.</p>
 					<ButtonRow className="mt-6">

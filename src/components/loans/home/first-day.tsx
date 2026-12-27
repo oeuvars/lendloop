@@ -8,7 +8,6 @@ export function FirstDay({ hasClosedLoans }: { hasClosedLoans: boolean }) {
 		<EmptyPane>
 			<DetailHeader
 				size="medium"
-				className="pane-wide:pb-16"
 				title={
 					hasClosedLoans ? (
 						<>
