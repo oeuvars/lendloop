@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { HoldButton } from "@/components/ui/hold-button";
 import { IconButton } from "@/components/ui/icon-button";
+import { SpecularButton } from "@/components/ui/specular-button";
 import { BUTTON_SPECIMENS, SECTIONS } from "./constants";
 import { LinkGuard } from "./link-guard";
 import { Section, Specimen } from "./specimen";
@@ -36,6 +38,21 @@ export function ButtonsSection() {
 						<IconButton label="Approve the request from Meera S." icon="approve" variant="secondary" />
 						<IconButton label="Approve the request from Tom H." icon="approve" disabled />
 						<IconButton label="Later week" icon="forward" disabled />
+					</div>
+				)}
+			</Specimen>
+			<Specimen title="Specular action & Hold to delete">
+				{() => (
+					<div className="flex flex-wrap items-center gap-4">
+						<SpecularButton type="button" hasArrow>
+							Request to borrow
+						</SpecularButton>
+						<div className="volt-buttons inline-flex">
+							<SpecularButton type="button" hasArrow>
+								Approve request
+							</SpecularButton>
+						</div>
+						<HoldButton>Hold to remove</HoldButton>
 					</div>
 				)}
 			</Specimen>

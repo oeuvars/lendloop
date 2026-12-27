@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { classNames } from "@/components/ui/class-names";
+import { SpecularButton } from "@/components/ui/specular-button";
 import { WholeToolPicture } from "@/components/ui/tool/whole-tool-picture";
 import { neighborNames } from "@/lib/neighbors";
 import { paths } from "@/lib/routes";
@@ -51,9 +52,7 @@ function Offer({ date, free }: { date: string; free: FreeToday }) {
 						{` for the days you need, up to ${LOAN_POLICY.MAX_RANGE_DAYS} at a time.`}
 					</p>
 					<div className={buttonsClasses}>
-						<Button asChild>
-							<Link href={paths.tool(first.toolId)}>{HOME_WORDS.PICK_DAYS}</Link>
-						</Button>
+						<SpecularButton href={paths.tool(first.toolId)}>{HOME_WORDS.PICK_DAYS}</SpecularButton>
 						<Button asChild variant="secondary">
 							<Link href={APP_ROUTES.TOOLS}>{HOME_WORDS.BROWSE}</Link>
 						</Button>
@@ -65,11 +64,9 @@ function Offer({ date, free }: { date: string; free: FreeToday }) {
 						{free.hasNeighborTools ? HOME_WORDS.LATER_DAY : LISTING_OFFER.INVITATION}
 					</p>
 					<div className={buttonsClasses}>
-						<Button asChild>
-							<Link href={free.hasNeighborTools ? APP_ROUTES.TOOLS : APP_ROUTES.LISTING_NEW}>
-								{free.hasNeighborTools ? HOME_WORDS.BROWSE : HOME_WORDS.LIST_A_TOOL}
-							</Link>
-						</Button>
+						<SpecularButton href={free.hasNeighborTools ? APP_ROUTES.TOOLS : APP_ROUTES.LISTING_NEW}>
+							{free.hasNeighborTools ? HOME_WORDS.BROWSE : HOME_WORDS.LIST_A_TOOL}
+						</SpecularButton>
 					</div>
 				</>
 			)}

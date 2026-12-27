@@ -1,11 +1,10 @@
 "use client";
 
 import { useMutation } from "convex/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OpenedTitle } from "@/components/shell/opened-title";
 import { useDates } from "@/components/shell/use-dates";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ERROR_TEXT } from "@/components/ui/constants";
 import { DayStrip } from "@/components/ui/day-strip/day-strip";
 import { ButtonRow } from "@/components/ui/detail/button-row";
 import { DetailColumn } from "@/components/ui/detail/detail-column";
@@ -13,6 +12,7 @@ import { DetailColumns } from "@/components/ui/detail/detail-columns";
 import { DetailSection } from "@/components/ui/detail/detail-section";
 import { ToolHeader } from "@/components/ui/detail/tool-header";
 import { Fact, FactList } from "@/components/ui/fact-list";
+import { HoldButton } from "@/components/ui/hold-button";
 import { TextLink } from "@/components/ui/text-link";
 import { toast } from "@/components/ui/toast";
 import { errorMessages } from "@/lib/errors";
@@ -37,6 +37,8 @@ export function ListingDetail({
 	const dates = useDates();
 	const removeListing = useMutation(api.admin.removeListing);
 	const situationRef = useRef<HTMLElement>(null);
+	const [isRemoving, setIsRemoving] = useState(false);
+	const [failure, setFailure] = useState<string | null>(null);
 	// A page shown again runs its effects again, and must not take the focus a second time.
 	const hasTakenFocusRef = useRef(false);
 	const { lender, isListed, openLoans } = listing;
@@ -85,25 +87,32 @@ export function ListingDetail({
 				{isListed && (
 					<DetailColumn title={removal.title}>
 						<p>{removal.explanation}</p>
+						{failure && (
+							<p role="alert" className="mt-3 text-small text-signal">
+								{ERROR_TEXT.PREFIX} {failure}
+							</p>
+						)}
 						<ButtonRow>
-							<ConfirmDialog
-								trigger={
-									<Button type="button" variant="destructive">
-										{removal.action}
-									</Button>
-								}
-								title={removal.question}
-								description={removal.warning}
-								confirmLabel={removal.action}
-								cancelLabel={removal.wayOut}
-								confirmVariant="destructive-solid"
-								onConfirm={async () => {
-									await removeListing({ toolId: listing.toolId });
-									onRemoved(listing.toolId);
-									toast.message(removal.confirmation);
+							<HoldButton
+								disabled={isRemoving}
+								doneLabel="Removed"
+								onTap={() => toast.message("Press and hold to remove.")}
+								onHold={async () => {
+									setIsRemoving(true);
+									setFailure(null);
+									try {
+										await removeListing({ toolId: listing.toolId });
+										onRemoved(listing.toolId);
+										toast.message(removal.confirmation);
+									} catch (error) {
+										setFailure(errorMessages.describe(error));
+									} finally {
+										setIsRemoving(false);
+									}
 								}}
-								describeError={(error) => errorMessages.describe(error)}
-							/>
+							>
+								Hold to remove
+							</HoldButton>
 						</ButtonRow>
 					</DetailColumn>
 				)}

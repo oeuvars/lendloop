@@ -10,6 +10,7 @@ import { ButtonRow } from "@/components/ui/detail/button-row";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SpecularButton } from "@/components/ui/specular-button";
 import { TextField } from "@/components/ui/text-field";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
@@ -244,9 +245,9 @@ export function ListingForm<Result>({
 				</Notice>
 			)}
 			<ButtonRow className="mt-1">
-				<Button type="submit" isPending={isSending}>
+				<SpecularButton type="submit" isPending={isSending}>
 					{submitLabel}
-				</Button>
+				</SpecularButton>
 				<Button type="button" variant="secondary" disabled={isSending} onClick={cancel}>
 					Cancel
 				</Button>

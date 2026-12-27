@@ -3,6 +3,7 @@
 import { useDates } from "@/components/shell/use-dates";
 import { Button } from "@/components/ui/button";
 import { ButtonRow } from "@/components/ui/detail/button-row";
+import { SpecularButton } from "@/components/ui/specular-button";
 import { loanBook } from "@/lib/loans";
 import type { IncomingLoan } from "../../../../shared/types";
 import { useLoanActions } from "../loan-actions";
@@ -25,9 +26,15 @@ export function LentLoanButtons({ loan, className }: { loan: IncomingLoan; class
 	return (
 		<ButtonRow className={className}>
 			{isBooked && emailButton}
-			<Button type="button" variant={isBooked ? "secondary" : "primary"} onClick={() => markReturned(loan)}>
-				Mark returned
-			</Button>
+			{isBooked ? (
+				<Button type="button" variant="secondary" onClick={() => markReturned(loan)}>
+					Mark returned
+				</Button>
+			) : (
+				<SpecularButton type="button" onClick={() => markReturned(loan)}>
+					Mark returned
+				</SpecularButton>
+			)}
 			{!isBooked && emailButton}
 		</ButtonRow>
 	);
