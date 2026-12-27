@@ -1,6 +1,8 @@
 import { STATUS_DISPLAY } from "@/components/ui/constants";
+import { DATE_WORDS } from "@/lib/dates/constants";
 import type { DateWriter } from "@/lib/dates/writer";
 import { neighborNames } from "@/lib/neighbors";
+import type { Neighbor } from "../../../../shared/types";
 import type { DayPhrases } from "../day-phrases";
 import { sortedBy } from "../order";
 import type { LoanPhases } from "../phases";
@@ -72,7 +74,7 @@ export class NextRows {
 
 	/** What follows the name of the tool: "back from Healer". */
 	private whereabouts(own: OwnLoan, { today }: { today: string }) {
-		const name = neighborNames.describe(own.party === "lender" ? own.loan.borrower : own.loan.lender);
+		const name = this.shortName(own.party === "lender" ? own.loan.borrower : own.loan.lender);
 		if (own.loan.status === "requested") return `once ${name} says yes`;
 		if (this.phases.isToPickUp(own.loan, { today })) {
 			return own.party === "lender" ? `out to ${name}` : `pick up from ${name}`;
@@ -80,6 +82,16 @@ export class NextRows {
 		if (own.party === "borrower") return `back to ${name}`;
 
 		return this.phases.phaseOf(own.loan, { today }) === "late" ? `still with ${name}` : `back from ${name}`;
+	}
+
+	/** "Dragon R." with the initial held to the name, so that a narrow row does not leave it alone. */
+	private shortName(person: Neighbor) {
+		const described = neighborNames.describe(person);
+		if (!person.lastInitial) return described;
+
+		const gap = described.lastIndexOf(" ");
+
+		return gap === -1 ? described : `${described.slice(0, gap)}${DATE_WORDS.SPACE}${described.slice(gap + 1)}`;
 	}
 
 	/** What stands at the end of the row of an open loan. */

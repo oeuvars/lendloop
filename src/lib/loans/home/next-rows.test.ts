@@ -145,7 +145,7 @@ describe("NextRows", () => {
 			lender: { firstName: "Dragon", lastInitial: "R" },
 		});
 
-		expect(read([loan])).toEqual([row("2027-01-10", "Sun", "Orbital sander, once Dragon R. says yes", words)]);
+		expect(read([loan])).toEqual([row("2027-01-10", "Sun", "Orbital sander, once Dragon\u00a0R. says yes", words)]);
 	});
 
 	it("gives a request to answer no row", () => {
@@ -222,7 +222,7 @@ describe("NextRows", () => {
 			const asked = makeOwnBorrowedLoan("asked", { tool: "Sander" });
 			const now = makeOwnBorrowedLoan("asked", { tool: "Sander", status });
 
-			expect(read([now], [asked])).toEqual([row("2027-01-10", "Sun", "Sander, once Ada N. says yes", words)]);
+			expect(read([now], [asked])).toEqual([row("2027-01-10", "Sun", "Sander, once Ada\u00a0N. says yes", words)]);
 		});
 
 		it("gives no row to a request to answer that was closed", () => {
