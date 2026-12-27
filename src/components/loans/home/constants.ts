@@ -94,7 +94,7 @@ export const HOME_LAYOUT = {
 		"mt-4 h-50 w-full @min-[40rem]/pane:absolute @min-[40rem]/pane:top-10 @min-[40rem]/pane:right-[max(3.5rem,100%-122.5rem)] @min-[40rem]/pane:mt-0 @min-[40rem]/pane:h-68 @min-[40rem]/pane:w-[38cqi] @min-[64rem]/pane:h-87.5 @min-[64rem]/pane:w-[min(35rem,40cqi)]",
 
 	/** The sentence under the headline of the offer. */
-	OFFER_TEXT: "mt-5.5 max-w-104 text-balance wrap-anywhere text-lead",
+	OFFER_TEXT: "mt-5.5 max-w-2xl text-balance wrap-anywhere text-lead",
 
 	/** The buttons of the offer. */
 	OFFER_BUTTONS: "mt-7 flex flex-wrap gap-2.5",

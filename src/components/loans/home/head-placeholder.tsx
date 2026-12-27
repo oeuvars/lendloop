@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Stands where `HomeHead` will be, with its measures: the date, or a bar for it while it is unknown, and two
- * lines of the headline.
+ * Stands where `HomeHead` will be, with its measures: the date, or a bar for it while it is unknown, and the
+ * lines of the headline, one from 48rem of width and two under it.
  */
 export function HeadPlaceholder({
 	date,
@@ -26,7 +26,7 @@ export function HeadPlaceholder({
 				<div className="flex h-[1lh] items-center">
 					<Skeleton className="h-[0.7em] w-full" />
 				</div>
-				<div className="flex h-[1lh] items-center">
+				<div className="flex h-[1lh] items-center @min-[48rem]:hidden">
 					<Skeleton className="h-[0.7em] w-3/4" />
 				</div>
 			</div>

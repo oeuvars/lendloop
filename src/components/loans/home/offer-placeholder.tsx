@@ -10,12 +10,12 @@ export function OfferPlaceholder({ date }: { date?: string }) {
 			<HeadPlaceholder date={date} />
 			<Skeleton className={HOME_LAYOUT.OFFER_PICTURE} />
 			<div aria-hidden="true">
-				{/* Two lines, which the sentence takes at this width. */}
+				{/* The sentence takes one line in a wide pane and two in a narrower one. */}
 				<div className={HOME_LAYOUT.OFFER_TEXT}>
 					<div className="flex h-[1lh] items-center">
-						<Skeleton className="h-4 w-full" />
+						<Skeleton className="h-4 w-full max-w-130" />
 					</div>
-					<div className="flex h-[1lh] items-center">
+					<div className="flex h-[1lh] items-center @min-[64rem]/pane:hidden">
 						<Skeleton className="h-4 w-1/2" />
 					</div>
 				</div>
