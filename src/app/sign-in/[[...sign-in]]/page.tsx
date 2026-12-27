@@ -28,12 +28,12 @@ export default function SignInPage() {
 				<p className="mt-1 text-small text-ink-muted lg:mt-4">{subtitleCombined}</p>
 			</div>
 			<div className="flex flex-col gap-4 lg:gap-5">
-				<Skeleton className="h-11 rounded-full" />
+				<Skeleton className="h-11 rounded-panel" />
 				{/* The line that says "or". */}
 				<div className="h-5.25" />
 				{/* The margin is the height of the label and the space under it. */}
 				<Skeleton className="mt-6.75 h-11 rounded-panel" />
-				<Skeleton className="mt-1 h-11 w-27.5 rounded-full lg:mt-0" />
+				<Skeleton className="mt-1 h-11 w-27.5 rounded-panel lg:mt-0" />
 			</div>
 		</div>
 	);

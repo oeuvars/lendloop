@@ -7,7 +7,7 @@ export function SkipLink({ className, ...props }: ComponentProps<"a">) {
 		<a
 			data-slot="skip-link"
 			className={classNames(
-				"absolute top-2 left-2 z-50 -translate-y-[200%] rounded-full bg-action px-5 py-3 text-data text-on-action focus:translate-y-0",
+				"absolute top-2 left-2 z-50 -translate-y-[200%] rounded-panel bg-action px-5 py-3 text-data text-on-action focus:translate-y-0",
 				className,
 			)}
 			{...props}

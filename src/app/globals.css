@@ -41,7 +41,7 @@
 	--text-shadow-*: initial;
 	--font-serif: initial;
 
-	/* Volt blocks, fields, and panels. Buttons are `rounded-full`, the rest is square. */
+	/* Volt blocks, fields, panels, and buttons. */
 	--radius-panel: 0.25rem;
 	/* Label blocks: the count, a request's status. */
 	--radius-label: 0.125rem;

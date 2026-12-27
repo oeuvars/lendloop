@@ -342,7 +342,10 @@ export function SpecularButton({
 			return { line: parseRgb(line), base: parseRgb(base) };
 		};
 
-		const cornerRadius = () => Math.min(view.width / 2, view.height / 2);
+		const cornerRadius = () => {
+			const parsed = Number.parseFloat(getComputedStyle(button).borderTopLeftRadius) || 0;
+			return Math.min(parsed, view.width / 2, view.height / 2);
+		};
 
 		const restSpot = () => {
 			const r = cornerRadius();
@@ -518,7 +521,7 @@ export function SpecularButton({
 	}
 
 	const classes = classNames(
-		"group/button relative isolate inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent bg-button text-center text-on-button transition-[scale,opacity,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:bg-button-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:not-disabled:not-aria-disabled:active:scale-[0.96] motion-safe:aria-busy:animate-pulse motion-reduce:transition-[opacity,background-color] motion-reduce:active:opacity-70",
+		"group/button relative isolate inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-panel border border-transparent bg-button text-center text-on-button transition-[scale,opacity,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:bg-button-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:not-disabled:not-aria-disabled:active:scale-[0.96] motion-safe:aria-busy:animate-pulse motion-reduce:transition-[opacity,background-color] motion-reduce:active:opacity-70",
 		size === "small"
 			? "min-h-8 px-4 py-1 text-data-small leading-[1.2] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px]"
 			: "min-h-11 px-6 py-2 text-data leading-[1.2] max-[22.5rem]:px-5",

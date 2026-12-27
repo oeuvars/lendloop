@@ -61,7 +61,7 @@ export function CategoryTiles({
 									</span>
 									<span
 										aria-hidden="true"
-										className="shrink-0 rounded-full bg-volt px-3 py-1 text-data-small text-on-volt opacity-0 transition-[opacity,translate] duration-150 ease-(--ease-ui) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:hidden motion-safe:translate-y-1 motion-reduce:transition-opacity"
+										className="shrink-0 rounded-panel bg-volt px-3 py-1 text-data-small text-on-volt opacity-0 transition-[opacity,translate] duration-150 ease-(--ease-ui) group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:hidden motion-safe:translate-y-1 motion-reduce:transition-opacity"
 									>
 										List one
 									</span>

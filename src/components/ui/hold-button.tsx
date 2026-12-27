@@ -285,7 +285,7 @@ export function HoldButton({
 	);
 
 	const cssVars = {
-		"--hb-radius": "9999px",
+		"--hb-radius": "var(--radius-panel)",
 		"--hb-fill": "var(--signal-fill)",
 		"--hb-text": "var(--signal)",
 		"--hb-fill-text": "var(--on-signal)",
@@ -319,7 +319,7 @@ export function HoldButton({
 			onKeyUp={handleKeyUp}
 			onContextMenu={(event) => event.preventDefault()}
 			className={classNames(
-				"hb-root group relative isolate m-0 inline-grid cursor-pointer touch-manipulation select-none place-items-center rounded-full border border-signal bg-transparent text-signal outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[scale,background-color] duration-150 ease-(--ease-ui) hover:bg-signal/6 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink data-[phase=holding]:scale-[0.96] disabled:pointer-events-none disabled:cursor-default disabled:opacity-40",
+				"hb-root group relative isolate m-0 inline-grid cursor-pointer touch-manipulation select-none place-items-center rounded-panel border border-signal bg-transparent text-signal outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[scale,background-color] duration-150 ease-(--ease-ui) hover:bg-signal/6 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink data-[phase=holding]:scale-[0.96] disabled:pointer-events-none disabled:cursor-default disabled:opacity-40",
 				size === "small"
 					? "min-h-8 px-4 py-1 text-data-small leading-[1.2] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px]"
 					: "min-h-11 px-6 py-2 text-data leading-[1.2] max-[22.5rem]:px-5",
@@ -327,12 +327,12 @@ export function HoldButton({
 			)}
 		>
 			<span
-				className="hb-pulse pointer-events-none absolute inset-0 z-0 rounded-full opacity-0 group-data-[phase=done]:animate-[hb-pulse_600ms_var(--hb-ease-out)_forwards]"
+				className="hb-pulse pointer-events-none absolute inset-0 z-0 rounded-panel opacity-0 group-data-[phase=done]:animate-[hb-pulse_600ms_var(--hb-ease-out)_forwards]"
 				aria-hidden="true"
 			/>
 			<span className="hb-label relative z-2 grid place-items-center">{labels}</span>
 			<span
-				className="pointer-events-none absolute -inset-px z-3 [clip-path:inset(0_round_9999px)]"
+				className="pointer-events-none absolute -inset-px z-3 [clip-path:inset(0_round_var(--radius-panel))]"
 				aria-hidden="true"
 			>
 				<span className="hb-fill absolute inset-0 grid place-items-center bg-signal-fill text-on-signal">

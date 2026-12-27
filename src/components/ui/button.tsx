@@ -7,7 +7,7 @@ import { ArrowUpRightGlyph } from "./glyphs";
 /** The button's classes, for elements that have to look like a button without being one. */
 export const buttonVariants = cva(
 	// The transparent border keeps every variant the same size as the outlined ones.
-	"group/button relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-transparent text-center transition-[scale,opacity,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-85 disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-[opacity,background-color] motion-reduce:active:opacity-70",
+	"group/button relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-panel border border-transparent text-center transition-[scale,opacity,background-color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-85 disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none aria-busy:opacity-60 motion-safe:aria-busy:animate-pulse motion-reduce:transition-[opacity,background-color] motion-reduce:active:opacity-70",
 	{
 		variants: {
 			variant: {

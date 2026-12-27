@@ -61,12 +61,12 @@ export function FormPlaceholder() {
 					</div>
 					<div className="flex items-center gap-4">
 						<Skeleton className="size-20 rounded-none" />
-						<Skeleton className="h-8 w-38 rounded-full" />
+						<Skeleton className="h-8 w-38 rounded-panel" />
 					</div>
 				</div>
 				<div className="mt-1 flex gap-2">
-					<Skeleton className="h-11 w-34.75 rounded-full" />
-					<Skeleton className="h-11 w-23.75 rounded-full" />
+					<Skeleton className="h-11 w-34.75 rounded-panel" />
+					<Skeleton className="h-11 w-23.75 rounded-panel" />
 				</div>
 			</div>
 		</>

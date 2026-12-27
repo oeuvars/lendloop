@@ -12,8 +12,8 @@ export function OfferPlaceholder({ date }: { date: string }) {
 			<div aria-hidden="true">
 				<Skeleton className="mt-7 h-4 w-72 max-w-full" />
 				<div className="mt-10 flex gap-2.5">
-					<Skeleton className="h-11 w-44 rounded-full" />
-					<Skeleton className="h-11 w-36 rounded-full" />
+					<Skeleton className="h-11 w-44 rounded-panel" />
+					<Skeleton className="h-11 w-36 rounded-panel" />
 				</div>
 			</div>
 		</div>

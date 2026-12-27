@@ -72,7 +72,7 @@ export function FilterChips({
 							aria-current={item.isSelected ? "true" : undefined}
 							className={classNames(
 								// The ring is inside the chip, because the scrolling row would clip an outer one.
-								"relative flex min-h-9 items-center gap-2 rounded-full border px-4 text-small whitespace-nowrap transition-[scale,opacity,background-color,border-color,color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-85 focus-visible:-outline-offset-4 focus-visible:outline-current motion-safe:active:scale-[0.96] motion-reduce:transition-[opacity,background-color,border-color,color] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[5px]",
+								"relative flex min-h-9 items-center gap-2 rounded-panel border px-4 text-small whitespace-nowrap transition-[scale,opacity,background-color,border-color,color] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-85 focus-visible:-outline-offset-4 focus-visible:outline-current motion-safe:active:scale-[0.96] motion-reduce:transition-[opacity,background-color,border-color,color] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[5px]",
 								item.isSelected
 									? "border-action bg-action text-on-action forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
 									: "border-ink/55",

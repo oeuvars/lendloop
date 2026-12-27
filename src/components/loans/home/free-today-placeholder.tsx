@@ -25,7 +25,7 @@ export function FreeTodayPlaceholder({
 					</div>
 				))}
 				<div className="border-t pt-5.5">
-					<Skeleton className="h-11 w-36 rounded-full" />
+					<Skeleton className="h-11 w-36 rounded-panel" />
 				</div>
 			</div>
 		</div>
