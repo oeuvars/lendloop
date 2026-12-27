@@ -10,7 +10,7 @@ import { SidebarAccountMenu } from "./sidebar-account-menu";
 import { useProfile } from "./use-profile";
 import { useSidebarOpen } from "./use-sidebar-open";
 
-/** The bordered account switcher button at the foot of the sidebar, matching cybership/v2. */
+/** The account switcher button at the foot of the sidebar, matching cybership/v2. */
 export function SidebarAccount() {
 	const profile = useProfile();
 	const [isOpen] = useSidebarOpen();
@@ -23,13 +23,13 @@ export function SidebarAccount() {
 			<MenuTrigger
 				title={!isOpen ? fullName : undefined}
 				className={classNames(
-					"flex cursor-pointer items-center rounded-panel border border-rule bg-surface text-left transition-colors hover:bg-ground focus-visible:outline-offset-[-2px] pointer-coarse:min-h-11",
+					"flex cursor-pointer items-center rounded-panel bg-surface text-left transition-colors hover:bg-ground focus-visible:outline-offset-[-2px] pointer-coarse:min-h-11",
 					isOpen ? "h-10 w-full justify-start gap-2.5 px-2.5" : "size-9 justify-center p-0",
 				)}
 			>
 				<span className="sr-only">Account of </span>
 				{!isOpen && <span className="sr-only">{fullName}</span>}
-				<PersonDisc person={profile} size="small" className="size-6 border-rule bg-surface-raised text-[11px] font-title text-ink" />
+				<PersonDisc person={profile} size="small" className="size-6 border-0 bg-surface-raised text-[11px] font-title text-ink" />
 				{isOpen && (
 					<>
 						<span className="grid min-w-0 flex-1 leading-tight">

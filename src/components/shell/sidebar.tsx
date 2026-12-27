@@ -37,7 +37,7 @@ function NavTooltip({
 				<Tooltip.Content
 					side="right"
 					sideOffset={10}
-					className="z-50 rounded-panel border border-rule bg-surface-raised px-2.5 py-1 text-[12px] font-normal text-ink data-[state=closed]:pointer-events-none motion-safe:data-[state=open]:animate-[ui-popover-enter_140ms_var(--ease-ui)_both] motion-safe:data-[state=closed]:animate-[ui-fade-out_90ms_ease-out_forwards]"
+					className="z-50 rounded-panel bg-surface px-2.5 py-1 text-[12px] font-normal text-ink data-[state=closed]:pointer-events-none motion-safe:data-[state=open]:animate-[ui-popover-enter_140ms_var(--ease-ui)_both] motion-safe:data-[state=closed]:animate-[ui-fade-out_90ms_ease-out_forwards]"
 				>
 					{label}
 				</Tooltip.Content>
@@ -73,17 +73,17 @@ function CollapsedGroupItem({
 					/>
 				</MenuTrigger>
 			</NavTooltip>
-			<MenuContent side="right" sideOffset={14} align="start" className="min-w-44 border-rule py-0">
+			<MenuContent side="right" sideOffset={14} align="start" className="min-w-44 border-0 bg-surface p-1">
 				<DropdownMenu.Item asChild>
 					<Link
 						href={link.href}
 						aria-current={isCurrent && !place ? "page" : undefined}
-						className="flex min-h-8 items-center border-b border-rule px-3 text-[13px] font-title text-ink outline-none transition-colors hover:bg-surface data-highlighted:bg-surface"
+						className="flex min-h-8 items-center rounded-panel px-2 text-[13px] font-title text-ink outline-none transition-colors hover:bg-surface-raised data-highlighted:bg-surface-raised"
 					>
 						{link.label}
 					</Link>
 				</DropdownMenu.Item>
-				<div className="py-1">
+				<div>
 					{places.map((option) => {
 						const isOptionCurrent = option === place;
 						return (
@@ -92,8 +92,8 @@ function CollapsedGroupItem({
 									href={option.href}
 									aria-current={isOptionCurrent ? "page" : undefined}
 									className={classNames(
-										"flex min-h-7.5 items-center px-3 text-[13px] outline-none transition-colors hover:bg-surface hover:text-ink data-highlighted:bg-surface data-highlighted:text-ink",
-										isOptionCurrent ? "bg-surface font-title text-ink" : "text-ink-muted",
+										"flex min-h-7.5 items-center rounded-panel px-2 text-[13px] outline-none transition-colors hover:bg-surface-raised hover:text-ink data-highlighted:bg-surface-raised data-highlighted:text-ink",
+										isOptionCurrent ? "bg-surface-raised font-title text-ink" : "text-ink-muted",
 									)}
 								>
 									{option.label}
@@ -110,7 +110,7 @@ function CollapsedGroupItem({
 /**
  * The collapsible desktop sidebar (from 64rem), styled after cybership/v2:
  * header bar with brand lockup, floating edge collapse toggle, icon + sans nav rows
- * with curved submenu connectors, and a bordered footer account switcher.
+ * with curved submenu connectors, and a footer account switcher. No borders.
  */
 export function Sidebar({ links, account }: { links: NavigationLink[]; account?: ReactNode }) {
 	const [isOpen, setIsOpen] = useSidebarOpen();
@@ -120,7 +120,7 @@ export function Sidebar({ links, account }: { links: NavigationLink[]; account?:
 			data-slot="sidebar"
 			data-collapsed={!isOpen}
 			className={classNames(
-				"relative z-20 hidden shrink-0 flex-col border-r border-rule bg-surface-raised transition-[width] duration-200 ease-(--ease-ui) lg:flex",
+				"relative z-20 hidden shrink-0 flex-col bg-surface-raised transition-[width] duration-200 ease-(--ease-ui) lg:flex",
 				isOpen ? "w-sidebar" : "w-sidebar-closed",
 			)}
 		>
@@ -130,7 +130,7 @@ export function Sidebar({ links, account }: { links: NavigationLink[]; account?:
 					aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
 					aria-expanded={isOpen}
 					onClick={() => setIsOpen(!isOpen)}
-					className="flex size-7 cursor-pointer items-center justify-center rounded-panel border border-rule bg-surface text-ink-muted transition-colors hover:bg-ground hover:text-ink focus-visible:outline-offset-2"
+					className="flex size-7 cursor-pointer items-center justify-center rounded-panel bg-surface text-ink-muted transition-colors hover:bg-ground hover:text-ink focus-visible:outline-offset-2"
 				>
 					<IconChevronLeft
 						size={SIDEBAR_ICONS.SIZE}
@@ -145,7 +145,7 @@ export function Sidebar({ links, account }: { links: NavigationLink[]; account?:
 			</div>
 
 			<div className="flex h-full min-h-0 flex-col overflow-hidden">
-				<div className="flex h-[45px] w-full shrink-0 items-center border-b border-rule px-3">
+				<div className="flex h-[45px] w-full shrink-0 items-center px-3">
 					<Link
 						href={links[0]?.href ?? PUBLIC_ROUTES.HOME}
 						aria-label="LendLoop home"
@@ -267,7 +267,7 @@ export function Sidebar({ links, account }: { links: NavigationLink[]; account?:
 				)}
 
 				{account && (
-					<div className="flex h-[56px] shrink-0 items-center justify-center border-t border-rule px-2">
+					<div className="flex h-[56px] shrink-0 items-center justify-center px-2">
 						{account}
 					</div>
 				)}

@@ -220,13 +220,13 @@ export const SIDEBAR_CONNECTOR = {
  * The look of the sidebar's account menu, after cybership/v2.
  */
 export const SIDEBAR_MENU = {
-	/** The floating list, and the list of themes beside it. */
-	CONTENT_CLASSES: "min-w-40 rounded-panel border-rule p-1",
+	/** The floating list, and the list of themes beside it. A fill sets it apart, without a border. */
+	CONTENT_CLASSES: "min-w-40 rounded-panel border-0 bg-surface p-1",
 
-	/** One choice: words at the left, its drawing at the right. */
+	/** One choice: words at the left, its drawing at the right. Forced colors, which drop the fill, outline it. */
 	ITEM_CLASSES:
-		"flex min-h-8 cursor-pointer select-none items-center gap-2 rounded-panel px-2 text-[13px] text-ink -outline-offset-2 transition-colors data-highlighted:bg-surface data-[state=open]:bg-surface pointer-coarse:min-h-11",
+		"flex min-h-8 cursor-pointer select-none items-center gap-2 rounded-panel px-2 text-[13px] text-ink outline-none transition-colors data-highlighted:bg-surface-raised data-[state=open]:bg-surface-raised forced-colors:data-highlighted:outline pointer-coarse:min-h-11",
 
-	/** The line between groups of choices, from edge to edge. */
-	SEPARATOR_CLASSES: "-mx-1 my-1 h-px bg-rule",
+	/** The space between groups of choices. */
+	SEPARATOR_CLASSES: "h-2",
 } as const;

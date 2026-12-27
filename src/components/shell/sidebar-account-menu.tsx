@@ -41,7 +41,7 @@ function ThemeChoices() {
 				<DropdownMenu.SubContent
 					sideOffset={8}
 					className={classNames(
-						"z-50 border bg-surface-raised text-ink motion-safe:data-[state=open]:animate-[ui-fade-in_120ms_ease-out_both]",
+						"z-50 text-ink motion-safe:data-[state=open]:animate-[ui-fade-in_120ms_ease-out_both]",
 						SIDEBAR_MENU.CONTENT_CLASSES,
 					)}
 				>
@@ -50,18 +50,21 @@ function ThemeChoices() {
 							<DropdownMenu.RadioItem
 								key={choice}
 								value={choice}
-								className={classNames(SIDEBAR_MENU.ITEM_CLASSES, "group/theme")}
+								className={SIDEBAR_MENU.ITEM_CLASSES}
 								onSelect={(event) => {
 									event.preventDefault();
 									themePreference.choose(choice);
 								}}
 							>
-								<span className="flex size-3.5 shrink-0 items-center justify-center rounded-label border border-rule group-data-[state=checked]/theme:border-action group-data-[state=checked]/theme:bg-action group-data-[state=checked]/theme:text-on-action">
-									<DropdownMenu.ItemIndicator>
-										<IconCheck size={10} stroke={3} aria-hidden="true" />
-									</DropdownMenu.ItemIndicator>
-								</span>
-								{THEME_ACTIONS[choice].name}
+								<span className="grow">{THEME_ACTIONS[choice].name}</span>
+								<DropdownMenu.ItemIndicator>
+									<IconCheck
+										size={SIDEBAR_ICONS.SIZE}
+										stroke={SIDEBAR_ICONS.STROKE_WIDTH}
+										aria-hidden="true"
+										className="shrink-0"
+									/>
+								</DropdownMenu.ItemIndicator>
 							</DropdownMenu.RadioItem>
 						))}
 					</DropdownMenu.RadioGroup>

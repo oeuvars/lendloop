@@ -35,7 +35,7 @@ function SidebarAccountPlaceholder() {
 		<div
 			aria-hidden="true"
 			className={classNames(
-				"flex items-center rounded-panel border border-rule bg-surface",
+				"flex items-center rounded-panel bg-surface",
 				isOpen ? "h-10 w-full justify-start gap-2.5 px-2.5" : "size-9 justify-center p-0",
 			)}
 		>
