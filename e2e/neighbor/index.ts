@@ -2,6 +2,7 @@ import { clerk, setupClerkTestingToken } from "@clerk/testing/playwright";
 import { createPageObjects } from "@clerk/testing/playwright/unstable";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { APP_ROUTES, PUBLIC_ROUTES } from "../../src/lib/routes/constants";
+import { E2E_RUN } from "../constants";
 import type { Tool } from "../types";
 import { APP_NAMES, SIGN_IN_QUERY } from "./constants";
 
@@ -17,7 +18,11 @@ export class Neighbor {
 	async signIn(emailAddress: string) {
 		await this.page.goto(PUBLIC_ROUTES.HOME);
 		await clerk.signIn({ page: this.page, emailAddress });
-		await this.page.goto(APP_ROUTES.TOOLS);
+		// Clerk navigates by itself once signed in, which in Firefox and WebKit cancels a navigation
+		// started meanwhile.
+		await expect(async () => {
+			await this.page.goto(APP_ROUTES.TOOLS);
+		}).toPass({ timeout: E2E_RUN.UI_TIMEOUT_MS });
 		const sidebar = this.page.getByRole("button", { name: APP_NAMES.ACCOUNT_BUTTON });
 		const phoneBar = this.page.getByRole("button", { name: APP_NAMES.MENU_BUTTON });
 		await expect(sidebar.or(phoneBar)).toBeVisible();

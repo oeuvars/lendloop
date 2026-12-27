@@ -17,6 +17,7 @@ export class Backend {
 
 	/** A client that acts as whoever is signed in on the page. */
 	async clientFor(page: Page) {
+		await page.waitForFunction(() => Boolean((window as unknown as { Clerk?: { session?: unknown } }).Clerk?.session));
 		const token = await page.evaluate(async () => {
 			const { Clerk: clerk } = window as unknown as {
 				Clerk: { session: { getToken: (options: { template: string }) => Promise<string | null> } };

@@ -1,11 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
-import { E2E_RUN } from "./e2e/constants";
+import { E2E_RUN, TAGS } from "./e2e/constants";
 
-/** What a second browser engine runs: one whole loan and the guards around it. */
-const CROSS_BROWSER = ["lending.spec.ts", "guards.spec.ts"];
+/** One whole loan and the guards around it. */
+const LOAN_AND_GUARDS = ["lending.spec.ts", "guards.spec.ts"];
 
 /** What a phone runs: one whole loan and the layout at its width. */
 const PHONE = ["lending.spec.ts", "layout.spec.ts"];
+
+/** What has tests that need no session, which are all WebKit can run over plain http. */
+const SIGNED_OUT = ["accessibility.spec.ts", "guards.spec.ts", "layout.spec.ts"];
+
+const signedOut = new RegExp(TAGS.SIGNED_OUT);
 
 export default defineConfig({
 	testDir: "e2e",
@@ -34,10 +39,10 @@ export default defineConfig({
 		// First, before any other test changes what the board holds.
 		{ name: "visual", testMatch: "visual.spec.ts", use: { ...devices["Desktop Chrome"] } },
 		{ name: "chromium", testIgnore: ["visual.spec.ts", "layout.spec.ts"], use: { ...devices["Desktop Chrome"] } },
-		{ name: "firefox", testMatch: CROSS_BROWSER, use: { ...devices["Desktop Firefox"] } },
-		{ name: "webkit", testMatch: CROSS_BROWSER, use: { ...devices["Desktop Safari"] } },
+		{ name: "firefox", testMatch: LOAN_AND_GUARDS, use: { ...devices["Desktop Firefox"] } },
+		{ name: "webkit", testMatch: SIGNED_OUT, grep: signedOut, use: { ...devices["Desktop Safari"] } },
 		{ name: "android", testMatch: PHONE, use: { ...devices["Pixel 7"] } },
-		{ name: "iphone", testMatch: PHONE, use: { ...devices["iPhone 15"] } },
+		{ name: "iphone", testMatch: SIGNED_OUT, grep: signedOut, use: { ...devices["iPhone 15"] } },
 	],
 	// The workflow builds the app first. The development server is there for the style guide alone.
 	webServer: [

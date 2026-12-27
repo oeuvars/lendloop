@@ -3,7 +3,19 @@ import crypto from "k6/crypto";
 import http from "k6/http";
 import { LOAD } from "./constants.js";
 
-export const options = { vus: LOAD.VIRTUAL_USERS, duration: LOAD.DURATION, thresholds: LOAD.THRESHOLDS };
+export const options = {
+	scenarios: {
+		board: { executor: "constant-vus", vus: LOAD.VIRTUAL_USERS, duration: LOAD.DURATION },
+		reminders: {
+			executor: "constant-arrival-rate",
+			exec: "askForReminders",
+			rate: LOAD.REMINDERS_PER_SECOND,
+			duration: LOAD.DURATION,
+			preAllocatedVUs: 2,
+		},
+	},
+	thresholds: LOAD.THRESHOLDS,
+};
 
 /** A time and signature as n8n sends them with the reminder request. */
 function signedHeaders() {
@@ -25,12 +37,6 @@ export default function putBoardUnderLoad() {
 	);
 	check(catalog, { "the catalog is read": (response) => response.json("status") === "success" });
 
-	const overdue = http.get(`${LOAD.CONVEX_SITE_ADDRESS}${LOAD.OVERDUE_PATH}`, {
-		headers: signedHeaders(),
-		tags: { target: "signed" },
-	});
-	check(overdue, { "a signed request is accepted": ({ status }) => status === 200 });
-
 	// Refusing an unsigned event is the webhook's work under a flood, so 401 is the right answer.
 	const unsigned = http.post(LOAD.WEBHOOK_ADDRESS, "{}", {
 		headers: { "Content-Type": "application/json" },
@@ -38,4 +44,12 @@ export default function putBoardUnderLoad() {
 		responseCallback: http.expectedStatuses(401),
 	});
 	check(unsigned, { "an unsigned event is refused": ({ status }) => status === 401 });
+}
+
+export function askForReminders() {
+	const overdue = http.get(`${LOAD.CONVEX_SITE_ADDRESS}${LOAD.OVERDUE_PATH}`, {
+		headers: signedHeaders(),
+		tags: { target: "signed" },
+	});
+	check(overdue, { "a signed request is accepted": ({ status }) => status === 200 });
 }

@@ -1,9 +1,9 @@
 import { APP_ROUTES } from "../src/lib/routes/constants";
 import { AccessibilityScan } from "./accessibility";
-import { DEMO_BOARD, PAGE_SETS } from "./constants";
+import { DEMO_BOARD, PAGE_SETS, TAGS } from "./constants";
 import { test } from "./fixtures";
 
-test("the public pages pass the accessibility scan", async ({ page }) => {
+test("the public pages pass the accessibility scan", { tag: TAGS.SIGNED_OUT }, async ({ page }) => {
 	const scan = new AccessibilityScan(page);
 
 	for (const path of PAGE_SETS.PUBLIC) {

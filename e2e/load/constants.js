@@ -6,6 +6,12 @@ export const LOAD = {
 	VIRTUAL_USERS: 20,
 	DURATION: "30s",
 
+	/**
+	 * Reminder requests a second. n8n asks once a day, and each request records a heartbeat in one
+	 * row, so requests that arrive together conflict and some fail.
+	 */
+	REMINDERS_PER_SECOND: 1,
+
 	/** Where the parts of the stack answer. */
 	APP_ADDRESS: "http://localhost:3000",
 	CONVEX_ADDRESS: "http://127.0.0.1:3210",

@@ -135,6 +135,23 @@ export const ACCESSIBILITY = {
 
 	/** Color schemes every page is scanned in. */
 	SCHEMES: ["light", "dark"],
+
+	/** axe marks this rule experimental and leaves it off unless it is asked for. */
+	DISABLED_RULES: ["label-content-name-mismatch"],
+
+	/**
+	 * The one color pair below the contrast ratio that the design keeps: cream on orange, 2.46 to 1.
+	 * Every other contrast failure still fails the scan.
+	 */
+	ACCEPTED_CONTRAST: { rule: "color-contrast", foreground: "#fff8ec", background: "#ff7a29" },
+} as const;
+
+/**
+ * Tags that pick which tests a browser runs.
+ */
+export const TAGS = {
+	/** Needs no session. WebKit keeps none over plain http, so it runs these alone. */
+	SIGNED_OUT: "@signed-out",
 } as const;
 
 /**

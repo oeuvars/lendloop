@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { NAVIGATION } from "../src/components/ui/constants";
 import { APP_ROUTES } from "../src/lib/routes/constants";
-import { DEMO_BOARD, LAYOUT, PAGE_SETS } from "./constants";
+import { DEMO_BOARD, E2E_RUN, LAYOUT, PAGE_SETS, TAGS, VISUAL } from "./constants";
 import { test } from "./fixtures";
 import { APP_NAMES } from "./neighbor/constants";
 import { expectContent } from "./readiness";
@@ -15,24 +15,31 @@ async function expectToFit(page: Page, label: string) {
 	expect.soft(overflow, `${label} at ${page.viewportSize()?.width}px`).toBeLessThanOrEqual(0);
 }
 
-test("no page scrolls sideways on a phone", async ({ people, page }) => {
-	const person = await people.standIn(DEMO_BOARD.BUSY_LENDER);
-	const sizes = [page.viewportSize(), LAYOUT.NARROWEST];
-
-	for (const size of sizes) {
+/** Opens each address at the device's width and at the narrowest one the app supports. */
+async function expectEachToFit(page: Page, addresses: readonly string[]) {
+	for (const size of [page.viewportSize(), LAYOUT.NARROWEST]) {
 		if (!size) throw new Error("The project names no screen size.");
 		await page.setViewportSize(size);
-		for (const path of PAGE_SETS.PUBLIC) {
-			await page.goto(path);
-			await expectToFit(page, path);
-		}
-		const signedIn = people.page(person.neighbor);
-		await signedIn.setViewportSize(size);
-		for (const path of PAGE_SETS.NEIGHBOR) {
-			await signedIn.goto(path);
-			await expectToFit(signedIn, path);
+		for (const address of addresses) {
+			await page.goto(address);
+			await expectToFit(page, address);
 		}
 	}
+}
+
+test("no public page scrolls sideways on a phone", { tag: TAGS.SIGNED_OUT }, async ({ page }) => {
+	await expectEachToFit(page, PAGE_SETS.PUBLIC);
+});
+
+// The sample pages draw the signed-in design without a session, so WebKit reaches them too.
+test("no sample page scrolls sideways on a phone", { tag: TAGS.SIGNED_OUT }, async ({ page }) => {
+	const addresses = Object.values(VISUAL.STYLE_GUIDE_PATHS).map((path) => `${E2E_RUN.STYLE_GUIDE_ADDRESS}${path}`);
+	await expectEachToFit(page, addresses);
+});
+
+test("no signed-in page scrolls sideways on a phone", async ({ people }) => {
+	const person = await people.standIn(DEMO_BOARD.BUSY_LENDER);
+	await expectEachToFit(people.page(person.neighbor), PAGE_SETS.NEIGHBOR);
 });
 
 test("the phone menu reaches every section", async ({ people }) => {
@@ -43,6 +50,8 @@ test("the phone menu reaches every section", async ({ people }) => {
 
 	for (const path of sections) {
 		await page.goto(APP_ROUTES.HOME);
+		// The frame is drawn again once the account has loaded, which would close a menu opened before.
+		await expectContent(page);
 		await page.getByRole("button", { name: APP_NAMES.MENU_BUTTON }).click();
 		await menu.locator(`a[href="${path}"]`).click();
 		await expect(page).toHaveURL(({ pathname }) => pathname === path);
