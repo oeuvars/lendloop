@@ -30,16 +30,18 @@ export function NextLoanRow({ row }: { row: NextLoan }) {
 	const [hadButtonWords, setHadButtonWords] = useState(buttonWords);
 	if (buttonWords && buttonWords !== hadButtonWords) setHadButtonWords(buttonWords);
 
-	const remark = end?.kind === "remark" && (
+	const remark = (
 		// What became of a loan is a fact of its own. Any other remark only adds to the words.
-		<p className={classNames("text-data-small", !isClosed && "text-ink-muted")}>{end.words}</p>
+		<p className={classNames("text-data-small", !isClosed && "text-ink-muted")}>
+			{end?.kind === "remark" ? end.words : null}
+		</p>
 	);
 
 	return (
 		<li
 			data-slot="next-loan"
 			data-loan-id={own.loan.loanId}
-			className="relative grid min-h-18 grid-cols-[3rem_3.5rem_minmax(0,1fr)] content-center items-center border-t py-3 pane-wide:grid-cols-[5.75rem_3.5rem_minmax(0,1fr)_auto] pane-wide:py-2"
+			className="relative grid min-h-18 grid-cols-[3rem_3.5rem_minmax(0,1fr)] content-center items-center border-t py-3 transition-[background-color] duration-100 ease-out hover:bg-(--lift,var(--surface))/55 pane-wide:grid-cols-[5.75rem_3.5rem_minmax(0,1fr)_auto] pane-wide:py-2"
 		>
 			<p
 				aria-hidden="true"
@@ -109,7 +111,9 @@ export function NextLoanRow({ row }: { row: NextLoan }) {
 									>
 										{hadButtonWords}
 									</Button>
-									{remark}
+									<span className="motion-safe:animate-[ui-rise_200ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_150ms_ease-out_both]">
+										{remark}
+									</span>
 								</span>
 							) : (
 								remark

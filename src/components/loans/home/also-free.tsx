@@ -30,7 +30,7 @@ export function AlsoFree({ tools }: { tools: ToolSummary[] }) {
 					<li key={tool.toolId} className="border-t">
 						<Link
 							href={paths.tool(tool.toolId)}
-							className="group grid min-h-23 grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-4.5 @max-[22rem]/list:grid-cols-[7rem_minmax(0,1fr)]"
+							className="group -mx-2 grid min-h-23 grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-4.5 rounded-panel px-2 transition-[background-color] duration-100 ease-out hover:bg-surface @max-[22rem]/list:grid-cols-[7rem_minmax(0,1fr)]"
 						>
 							<ToolPicture tool={tool} aria-hidden="true" className="h-18.5 w-26 text-ink-muted [&_path]:[vector-effect:non-scaling-stroke]" />
 							<span className="grid min-w-0 gap-1 py-3 wrap-anywhere">
@@ -44,6 +44,7 @@ export function AlsoFree({ tools }: { tools: ToolSummary[] }) {
 							<span
 								className={classNames(
 									buttonVariants({ variant: "secondary", size: "small" }),
+									"transition-[background-color,border-color,color] duration-150 ease-(--ease-ui) group-hover:border-volt group-hover:bg-volt group-hover:text-on-volt group-hover:opacity-100",
 									// The whole row is the link, so a narrow list does without the mark.
 									"@max-[22rem]/list:hidden",
 								)}

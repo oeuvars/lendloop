@@ -5,6 +5,7 @@ import { LOAN_POLICY } from "../../../shared/constants";
 import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS, TOOL_SHADOW } from "./constants";
 import { Ground } from "./ground";
 import { RenderImage } from "./render-image";
+import { ScrollReveal } from "./scroll-reveal";
 import { SignInButton } from "./sign-in-button";
 
 /** What happens after sign-in, with the socket set standing at the bottom of the page. */
@@ -15,7 +16,7 @@ export function Closing() {
 			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "relative isolate items-start")}
 		>
 			<Ground light="window" />
-			<div className="col-span-4 md:col-span-6 md:row-start-1">
+			<ScrollReveal className="col-span-4 md:col-span-6 md:row-start-1">
 				<h2 id="closing-title" className="text-display-2">
 					Ask for a tool <br />
 					or list your own
@@ -23,9 +24,12 @@ export function Closing() {
 				<p className="mt-6 max-w-96 text-small">
 					To borrow, pick your dates and send the owner a request. To lend, list a tool and approve or decline each request for it.
 				</p>
-			</div>
+			</ScrollReveal>
 
-			<div className="col-span-4 mt-10 md:col-span-4 md:col-start-9 md:row-start-1 md:mt-0 lg:col-span-3 lg:col-start-10">
+			<ScrollReveal
+				delayMs={80}
+				className="col-span-4 mt-10 md:col-span-5 md:col-start-8 md:row-start-1 md:mt-0 md:justify-self-end lg:col-span-4 lg:col-start-9"
+			>
 				<p className="text-display-2">
 					<VoltLabel unit="days" className="whitespace-nowrap">
 						Up to {LOAN_POLICY.MAX_RANGE_DAYS}
@@ -34,18 +38,19 @@ export function Closing() {
 				<div className="mt-6">
 					<SignInButton />
 				</div>
-			</div>
+			</ScrollReveal>
 
 			{/*
 			 * The logo ends the page. From tablet width it is the carabiner alone, and the rail of the socket
 			 * set stands level with its foot.
 			 */}
-			<div className="col-span-4 mt-16 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-0 md:self-end md:pb-12">
+			<ScrollReveal delayMs={60} className="col-span-4 mt-16 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-0 md:self-end md:pb-12">
 				<Logo className="h-9 md:hidden" />
 				<Logo variant="mark" className="hidden h-[clamp(8rem,15vw,15rem)] md:block" />
-			</div>
+			</ScrollReveal>
 
-			<div
+			<ScrollReveal
+				delayMs={120}
 				className={classNames(
 					CUTOUT_LAYOUT.SOCKET_SET,
 					"col-span-4 mt-12 w-full justify-self-end pb-8 md:col-span-9 md:col-start-4 md:row-start-2 md:mt-16 md:self-end md:pb-12",
@@ -57,7 +62,7 @@ export function Closing() {
 					loading="lazy"
 					className={classNames(CUTOUT_LAYOUT.BLEED, CUTOUT_LAYOUT.STAND, TOOL_SHADOW.CAST)}
 				/>
-			</div>
+			</ScrollReveal>
 		</section>
 	);
 }

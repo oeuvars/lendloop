@@ -41,7 +41,7 @@ export function RequestCard({ card, spansRow }: { card: ToolRequests; spansRow: 
 			aria-labelledby={`${nameId} ${whoId} ${daysId}`}
 			// `--picture-width` is that of the box beside the name. A narrow card gives it less, and the dates
 			// their line first.
-			className="@container/card relative flex min-h-72.5 min-w-0 flex-col rounded-panel bg-surface *:[--picture-width:min(16.375rem,50cqi,100cqi-9.5rem)] *:@max-[23rem]/card:[--picture-width:min(46cqi,100cqi-9.5rem)] @min-[40rem]/pane:min-h-82.5"
+			className="@container/card relative flex min-h-72.5 min-w-0 flex-col rounded-panel border border-transparent bg-surface transition-[border-color] duration-150 ease-(--ease-ui) hover:border-volt *:[--picture-width:min(16.375rem,50cqi,100cqi-9.5rem)] *:@max-[23rem]/card:[--picture-width:min(46cqi,100cqi-9.5rem)] @min-[40rem]/pane:min-h-82.5"
 		>
 			{/* As high as the box of the picture at least. The link of the name covers it. */}
 			<div className="relative min-h-40 grow pt-5 pr-[calc(var(--picture-width)+2.125rem)] pb-4 pl-5 @min-[23rem]/card:pt-6.5 @min-[23rem]/card:pl-6.5 @min-[40rem]/pane:min-h-54 @min-[44rem]/card:min-h-0 @min-[44rem]/card:pr-[calc(50cqi+0.75rem)]">

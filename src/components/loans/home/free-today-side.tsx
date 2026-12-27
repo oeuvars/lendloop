@@ -19,7 +19,7 @@ function FreeToolRow({ tool }: { tool: ToolSummary }) {
 		<li className="min-w-0 border-t">
 			<Link
 				href={paths.tool(tool.toolId)}
-				className="group grid min-h-26 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4.5"
+				className="group -mx-2 grid min-h-26 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4.5 rounded-panel px-2 transition-[background-color] duration-100 ease-out hover:bg-ground/45"
 			>
 				<ToolPicture tool={tool} aria-hidden="true" className="h-19.5 w-26 text-ink-muted [&_path]:[vector-effect:non-scaling-stroke]" />
 				<span className="grid min-w-0 gap-1 py-3 wrap-anywhere">

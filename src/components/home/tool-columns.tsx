@@ -21,7 +21,7 @@ export function ToolColumns() {
 			<p className="mt-6 max-w-96 text-small text-ink-muted max-md:-mr-2">
 				{groups.length > 0 ? "Sign in to see who lends each tool and the dates it is free." : emptySentence}
 			</p>
-			<div className="mt-12 xl:grid xl:grid-cols-7 xl:gap-x-6">
+			<div className="mt-12 xl:grid xl:grid-cols-7 xl:gap-x-10 2xl:gap-x-12">
 				{splitIntoColumns(groups).map((column, columnIndex) => (
 					<div key={columnIndex} className={columnIndex === 0 ? "xl:col-span-4" : "xl:col-span-3"}>
 						{column.map((group) => (

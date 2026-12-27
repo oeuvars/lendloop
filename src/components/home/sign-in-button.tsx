@@ -15,7 +15,7 @@ export function SignInButton() {
 	const arrowClasses =
 		"size-3.5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-(--ease-ui) motion-safe:group-hover/button:translate-x-[1.5px] motion-safe:group-hover/button:-translate-y-[1.5px]";
 	const layerClasses =
-		"[grid-area:1/1] inline-flex items-center justify-center gap-2 transition-[opacity,filter,visibility] duration-200 ease-(--ease-ui) motion-reduce:blur-none motion-reduce:transition-[opacity,visibility]";
+		"[grid-area:1/1] inline-flex items-center justify-center gap-2 sm:whitespace-nowrap transition-[opacity,filter,visibility] duration-200 ease-(--ease-ui) motion-reduce:blur-none motion-reduce:transition-[opacity,visibility]";
 
 	return (
 		<Button asChild className="pe-5.5 max-[22.5rem]:pe-4.5">

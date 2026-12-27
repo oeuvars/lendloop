@@ -5,6 +5,7 @@ import { LOAN_POLICY, REMINDER_POLICY } from "../../../shared/constants";
 import { CUTOUT_LAYOUT, PAGE_LAYOUT, RENDERS, TOOL_SHADOW } from "./constants";
 import { Ground } from "./ground";
 import { RenderImage } from "./render-image";
+import { ScrollReveal } from "./scroll-reveal";
 
 /** The three steps of a loan and what the reminders do, beside the tape measure. */
 export function LoanSteps() {
@@ -14,7 +15,7 @@ export function LoanSteps() {
 			className={classNames(PAGE_LAYOUT.GRID, PAGE_LAYOUT.SECTION_GAP, "relative isolate items-start")}
 		>
 			<Ground light="pool" />
-			<div className="col-span-4 md:col-span-5">
+			<ScrollReveal className="col-span-4 md:col-span-5">
 				<h2 id="loan-steps-title" className="isolate text-display-2 whitespace-nowrap">
 					What you lend <br />
 					{/* Behind the heading's text, so the block does not cover the descender above it. */}
@@ -42,19 +43,21 @@ export function LoanSteps() {
 					If a tool is late, the borrower gets an email reminder, then another every {REMINDER_POLICY.INTERVAL_DAYS} days
 					until you mark it returned, {REMINDER_POLICY.MAX_REMINDERS} at most.
 				</p>
-			</div>
+			</ScrollReveal>
 
-			<RegistrationFrame className="col-span-4 mt-12 md:col-span-6 md:col-start-7 md:mt-0 lg:col-span-7 lg:col-start-6">
-				<div className={classNames(CUTOUT_LAYOUT.TAPE_MEASURE, "relative mx-auto aspect-square")}>
-					<div aria-hidden="true" className="absolute top-[11%] left-[18%] size-[60%] rounded-full border-[1.5px] border-ink" />
-					<RenderImage
-						render={RENDERS.TAPE_MEASURE}
-						sizes="(min-width: 768px) 55vw, 90vw"
-						loading="lazy"
-						className={classNames("relative size-full", TOOL_SHADOW.CAST)}
-					/>
-				</div>
-			</RegistrationFrame>
+			<ScrollReveal delayMs={100} className="col-span-4 mt-12 md:col-span-6 md:col-start-7 md:mt-0 lg:col-span-7 lg:col-start-6">
+				<RegistrationFrame>
+					<div className={classNames(CUTOUT_LAYOUT.TAPE_MEASURE, "relative mx-auto aspect-square")}>
+						<div aria-hidden="true" className="absolute top-[11%] left-[18%] size-[60%] rounded-full border-[1.5px] border-ink" />
+						<RenderImage
+							render={RENDERS.TAPE_MEASURE}
+							sizes="(min-width: 768px) 55vw, 90vw"
+							loading="lazy"
+							className={classNames("relative size-full", TOOL_SHADOW.CAST)}
+						/>
+					</div>
+				</RegistrationFrame>
+			</ScrollReveal>
 		</section>
 	);
 }
