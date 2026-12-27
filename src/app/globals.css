@@ -140,7 +140,7 @@
 		--ink-muted: #4d5158;
 		--rule: rgb(0 0 0 / 0.18);
 		--image-outline: oklch(0 0 0 / 0.1);
-		--volt: #e8611c;
+		--volt: #ff7a29;
 		--on-volt: #000000;
 		--action: #000000;
 		--on-action: #ffffff;
@@ -162,7 +162,7 @@
 		--ink-muted: #aab0b9;
 		--rule: rgb(255 255 255 / 0.16);
 		--image-outline: oklch(1 0 0 / 0.1);
-		--volt: #e8611c;
+		--volt: #ff7a29;
 		--on-volt: #000000;
 		--action: #eceef1;
 		--on-action: #000000;
@@ -184,7 +184,7 @@
 			--ink-muted: #aab0b9;
 			--rule: rgb(255 255 255 / 0.16);
 		--image-outline: oklch(1 0 0 / 0.1);
-			--volt: #e8611c;
+			--volt: #ff7a29;
 			--on-volt: #000000;
 			--action: #eceef1;
 			--on-action: #000000;

@@ -151,8 +151,8 @@ export const PALETTE = {
 		{
 			token: "volt",
 			role: "Filled button, opened row, switch that is on, block behind text",
-			light: "#e8611c",
-			dark: "#e8611c",
+			light: "#ff7a29",
+			dark: "#ff7a29",
 		},
 		{ token: "on-volt", role: "Text on volt", light: "#000000", dark: "#000000", on: "volt" },
 		{ token: "action", role: "Public button, chosen chip, loan that is out", light: "#000000", dark: "#eceef1" },
