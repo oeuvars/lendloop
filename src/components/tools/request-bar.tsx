@@ -1,7 +1,7 @@
 import { ERROR_TEXT } from "@/components/ui/constants";
 import { ActionBar } from "@/components/ui/detail/action-bar";
 import { Notice } from "@/components/ui/notice";
-import { SpecularButton } from "@/components/ui/specular-button";
+import { Button } from "@/components/ui/button";
 import type { DateWriter } from "@/lib/dates/writer";
 import type { DateRange } from "../../../shared/types";
 import { REQUEST_WORDS } from "./constants";
@@ -47,9 +47,9 @@ export function RequestBar({
 					</Notice>
 				)
 			)}
-			<SpecularButton type="button" className="shrink-0 max-[22.5rem]:px-3" isPending={isPending} onClick={onSend}>
+			<Button type="button" className="shrink-0 max-[22.5rem]:px-3" isPending={isPending} onClick={onSend}>
 				Request to borrow
-			</SpecularButton>
+			</Button>
 			{/* Takes the room the button leaves, so that long words wrap beside it and never drop under it. */}
 			<div role="status" className="flex-1">
 				{/* The narrowest panes set it smaller, or the longest month runs under the button. */}

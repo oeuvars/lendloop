@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { classNames } from "@/components/ui/class-names";
 import { longestWordWidth } from "@/components/ui/detail/longest-word";
 import { Subheading } from "@/components/ui/heading";
-import { SpecularButton } from "@/components/ui/specular-button";
 import { WholeToolPicture } from "@/components/ui/tool/whole-tool-picture";
 import type { ToolRequests } from "@/lib/loans/home/types";
 import { paths } from "@/lib/routes";
@@ -100,23 +99,25 @@ export function RequestCard({ card, spansRow }: { card: ToolRequests; spansRow: 
 					)}
 				>
 					{waitingCount > 1 ? (
-						<SpecularButton
-							id={approveId}
-							href={paths.incomingLoan(loan.loanId)}
-							aria-labelledby={`${approveId} ${nameId}`}
-						>
-							{`Compare ${waitingCount} requests`}
-						</SpecularButton>
+						<Button asChild>
+							<Link
+								id={approveId}
+								href={paths.incomingLoan(loan.loanId)}
+								aria-labelledby={`${approveId} ${nameId}`}
+							>
+								{`Compare ${waitingCount} requests`}
+							</Link>
+						</Button>
 					) : (
 						<>
-							<SpecularButton
+							<Button
 								type="button"
 								id={approveId}
 								aria-labelledby={`${approveId} ${nameId}`}
 								onClick={() => approve(loan)}
 							>
 								{`Approve ${loan.borrower.firstName}`}
-							</SpecularButton>
+							</Button>
 							<Button
 								type="button"
 								variant="secondary"
