@@ -22,8 +22,7 @@ function ActionIcon({ icon: Drawing }: { icon: Icon }) {
 }
 
 /**
- * What the account menus offer, in order: the account dialog, the two themes that are not in use, and
- * sign out.
+ * What the account menus offer: the account dialog, the two themes that are not in use, and sign out.
  */
 export function useAccountActions() {
 	const clerk = useClerk();
@@ -44,19 +43,20 @@ export function useAccountActions() {
 		run: () => themePreference.choose(choice),
 	}));
 
-	return [
-		{
+	return {
+		manage: {
 			id: "manage",
 			label: ACCOUNT_ACTIONS.MANAGE.label,
 			icon: <ActionIcon icon={ACCOUNT_ACTIONS.MANAGE.icon} />,
 			run: () => clerk.openUserProfile({ appearance: { elements: avatar } }),
 		},
-		...themes,
-		{
+		themes,
+		signOut: {
 			id: "sign-out",
 			label: ACCOUNT_ACTIONS.SIGN_OUT.label,
 			icon: <ActionIcon icon={ACCOUNT_ACTIONS.SIGN_OUT.icon} />,
 			run: () => void clerk.signOut(),
 		},
-	];
+		email: user?.primaryEmailAddress?.emailAddress,
+	};
 }

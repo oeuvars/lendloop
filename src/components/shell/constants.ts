@@ -70,18 +70,19 @@ export const PENDING_BADGE = {
 } as const;
 
 /**
- * The menu action that switches to each theme, with its icon.
+ * Each theme: its name in the sidebar's list of themes, and the action that switches to it in the
+ * phone menu, with its icon.
  */
 export const THEME_ACTIONS = {
 	/** A sun. */
-	light: { label: "Use light theme", icon: IconSun },
+	light: { name: "Light", label: "Use light theme", icon: IconSun },
 
 	/** A crescent moon. */
-	dark: { label: "Use dark theme", icon: IconMoon },
+	dark: { name: "Dark", label: "Use dark theme", icon: IconMoon },
 
 	/** A screen on a stand. */
-	system: { label: "Follow device theme", icon: IconDeviceDesktop },
-} as const satisfies Record<ThemeName, { label: string; icon: Icon }>;
+	system: { name: "System", label: "Follow device theme", icon: IconDeviceDesktop },
+} as const satisfies Record<ThemeName, { name: string; label: string; icon: Icon }>;
 
 /**
  * The links of the signed-in frame, with the places under them.
@@ -149,6 +150,9 @@ export const ACCOUNT_ACTIONS = {
 	/** Opens the account dialog. A person's head and shoulders. */
 	MANAGE: { label: "Manage account", icon: IconUser },
 
+	/** Opens the list of themes in the sidebar. */
+	THEME: { label: "Theme" },
+
 	/** Ends the session. An arrow leaving a box. */
 	SIGN_OUT: { label: "Sign out", icon: IconLogout },
 } as const;
@@ -210,4 +214,19 @@ export const SIDEBAR_CONNECTOR = {
 	ARROW_HEAD: "M17 12L20 15L17 18",
 	/** The stem under the link whose place shows. */
 	STEM: "M9 24.75C9 24.3358 9.33579 24 9.75 24C10.1642 24 10.5 24.3358 10.5 24.75V28H9V24.75Z",
+} as const;
+
+/**
+ * The look of the sidebar's account menu, after cybership/v2.
+ */
+export const SIDEBAR_MENU = {
+	/** The floating list, and the list of themes beside it. */
+	CONTENT_CLASSES: "min-w-40 rounded-panel border-rule p-1",
+
+	/** One choice: words at the left, its drawing at the right. */
+	ITEM_CLASSES:
+		"flex min-h-8 cursor-pointer select-none items-center gap-2 rounded-panel px-2 text-[13px] text-ink -outline-offset-2 transition-colors data-highlighted:bg-surface data-[state=open]:bg-surface pointer-coarse:min-h-11",
+
+	/** The line between groups of choices, from edge to edge. */
+	SEPARATOR_CLASSES: "-mx-1 my-1 h-px bg-rule",
 } as const;

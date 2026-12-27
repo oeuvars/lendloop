@@ -2,18 +2,17 @@
 
 import { IconSelector } from "@tabler/icons-react";
 import { classNames } from "@/components/ui/class-names";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu/menu";
+import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu/menu";
 import { PersonDisc } from "@/components/ui/person-disc";
 import { neighborNames } from "@/lib/neighbors";
-import { ACCOUNT_ROLES, SIDEBAR_ICONS } from "./constants";
-import { useAccountActions } from "./use-account-actions";
+import { ACCOUNT_ROLES, SIDEBAR_ICONS, SIDEBAR_MENU } from "./constants";
+import { SidebarAccountMenu } from "./sidebar-account-menu";
 import { useProfile } from "./use-profile";
 import { useSidebarOpen } from "./use-sidebar-open";
 
 /** The bordered account switcher button at the foot of the sidebar, matching cybership/v2. */
 export function SidebarAccount() {
 	const profile = useProfile();
-	const actions = useAccountActions();
 	const [isOpen] = useSidebarOpen();
 	const trust = profile.isTrustedLender ? ACCOUNT_ROLES.TRUSTED_LENDER : null;
 	const role = profile.role === "admin" ? ACCOUNT_ROLES.ADMIN : trust;
@@ -49,12 +48,13 @@ export function SidebarAccount() {
 			<MenuContent
 				side={isOpen ? "top" : "right"}
 				align={isOpen ? "start" : "end"}
-				sideOffset={isOpen ? 8 : 14}
-				className="w-56 border-rule"
+				sideOffset={isOpen ? 12 : 14}
+				className={classNames(
+					SIDEBAR_MENU.CONTENT_CLASSES,
+					isOpen ? "min-w-(--radix-dropdown-menu-trigger-width)" : "min-w-56",
+				)}
 			>
-				{actions.map(({ id, label, icon, run }) => (
-					<MenuItem key={id} icon={icon} label={label} onSelect={run} />
-				))}
+				<SidebarAccountMenu />
 			</MenuContent>
 		</Menu>
 	);
