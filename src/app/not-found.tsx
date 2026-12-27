@@ -25,7 +25,8 @@ export default function NotFound() {
 						This page <br />
 						is not here
 					</h1>
-					<p className="mt-6 max-w-[42ch] text-small">
+					{/* On a phone it takes 8px of the page's right padding, or one word stands alone on a second line. */}
+					<p className="mt-6 max-w-96 text-small max-md:-mr-2">
 						The address may have a typo, or the page was taken down.
 					</p>
 					<Button asChild hasArrow className="mt-8 md:mb-12">

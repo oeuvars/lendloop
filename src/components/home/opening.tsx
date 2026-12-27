@@ -19,7 +19,7 @@ export function Opening() {
 				</h1>
 				<div className="relative z-20 col-span-4 mt-6 md:col-span-3 md:col-start-1 md:row-start-1 md:mt-0 md:self-start">
 					<FreeCount />
-					<p className="mt-4 max-w-[36ch] text-small">
+					<p className="mt-4 max-w-77.5 text-small">
 						LendLoop is a board where neighbors list the tools they can lend. You ask for one for set dates, and its
 						owner decides.
 					</p>

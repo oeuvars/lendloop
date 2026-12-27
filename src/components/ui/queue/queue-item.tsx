@@ -59,8 +59,11 @@ export function QueueItem({
 				scroll={false}
 				aria-current={isOpened ? "true" : undefined}
 				className={classNames(
-					// The narrowest phones give the words 12px more, taken from the gaps and the right edge.
-					"flex h-17 items-center gap-3 px-6 text-body text-ink -outline-offset-2 max-[22.5rem]:gap-2 max-[22.5rem]:pr-5",
+					"flex h-17 items-center gap-3 px-6 text-body text-ink -outline-offset-2 list-narrow:pr-4",
+					line
+						? // A narrow list sets the status beside the name, so that the second line has the whole width.
+							"list-narrow:grid list-narrow:grid-cols-[auto_minmax(0,1fr)_auto] list-narrow:content-center list-narrow:items-baseline list-narrow:gap-x-1.5 list-narrow:gap-y-0 list-narrow:*:first:row-span-2 list-narrow:*:first:self-center"
+						: "list-narrow:gap-1.5",
 					isOpened
 						? // A line at the left edge marks the row, and it stays where a forced palette drops the fill. The
 							// narrower padding keeps the words where they are in the other rows.
@@ -70,9 +73,13 @@ export function QueueItem({
 				)}
 			>
 				{disc}
-				<span className="min-w-0 grow">
+				<span className={classNames("min-w-0 grow", line && "list-narrow:contents")}>
 					<span className="block truncate">{title}</span>
-					{line && <span className="block truncate text-data-small text-ink-muted">{line}</span>}
+					{line && (
+						<span className="block truncate text-data-small text-ink-muted list-narrow:col-span-2 list-narrow:col-start-2 list-narrow:row-start-2">
+							{line}
+						</span>
+					)}
 				</span>
 				{status && (
 					<StatusText tone={tone} size="small" className="shrink-0 whitespace-nowrap">

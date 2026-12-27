@@ -10,8 +10,8 @@ import { Section, Specimen } from "./specimen";
 /** What stands for a tool and for a person. */
 export function ToolsSection() {
 	const tools = [...SAMPLE_TOOLS.PICTURED, ...SAMPLE_TOOLS.DRAWN];
-	// A name takes 4px of the gap on each side, so the longest fit and the rows stay as they are.
-	const captionClasses = "-mx-1 flex w-26 flex-col items-center gap-2 text-center text-data-small";
+	// A name takes 8px of the gap on each side, so the longest fit and the rows stay as they are.
+	const captionClasses = "-mx-2 flex w-28 flex-col items-center gap-2 text-center text-data-small";
 
 	return (
 		<Section section={SECTIONS.TOOLS}>

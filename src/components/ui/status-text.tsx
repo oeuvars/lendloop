@@ -22,7 +22,6 @@ export function StatusText({
 			data-tone={tone}
 			className={classNames(
 				typography,
-				tone === "quiet" && "text-ink-muted",
 				tone === "alert" && "text-signal",
 				className,
 			)}

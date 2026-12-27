@@ -93,12 +93,12 @@ export const CLERK_APPEARANCE = {
 		/** Codes. */
 		fontFamilyMono: "var(--font-mono)",
 
-		/** The page has one weight for its text and Clerk has four, so all four of Clerk's take the page's. */
+		/** The page has a weight for text and one for titles. Clerk's four stand for these two. */
 		fontWeight: {
 			normal: "var(--font-weight-normal)",
 			medium: "var(--font-weight-normal)",
-			semibold: "var(--font-weight-normal)",
-			bold: "var(--font-weight-normal)",
+			semibold: "var(--font-weight-title)",
+			bold: "var(--font-weight-title)",
 		},
 
 		/** Base corner radius. */
@@ -175,7 +175,7 @@ export const CLERK_APPEARANCE = {
 			card: "w-full gap-6 overflow-visible bg-transparent p-0 lg:gap-12",
 
 			/** Title of every step, which is the heading of the page. */
-			headerTitle: "text-left text-title! font-normal lg:text-display-2!",
+			headerTitle: "text-left text-title! lg:text-display-2!",
 
 			/** Sentence under the title. Clerk already leaves 4px above it. */
 			headerSubtitle: "text-left text-small text-ink-muted lg:mt-3",

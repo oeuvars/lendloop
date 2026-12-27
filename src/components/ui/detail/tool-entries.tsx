@@ -58,8 +58,8 @@ export function ToolEntrySkeleton(props: Omit<ComponentProps<"li">, "children">)
 			<Skeleton className="size-28" />
 			<div className="grid gap-2">
 				<Skeleton className="h-4 w-36 max-w-full" />
-				<Skeleton className="h-2.5 w-28 max-w-full" />
-				<Skeleton className="h-2.5 w-16 max-w-full" />
+				<Skeleton className="h-2.5 w-30.25 max-w-full" />
+				<Skeleton className="h-2.5 w-17.25 max-w-full" />
 			</div>
 		</Entry>
 	);

@@ -18,7 +18,7 @@ export class ListingStandings {
 			const { removedBy } = listing;
 
 			return {
-				status: removedBy ? { label: REMOVAL_DISPLAY.STATUSES[removedBy], tone: "quiet" } : null,
+				status: removedBy ? { label: REMOVAL_DISPLAY.STATUSES[removedBy], tone: "normal" } : null,
 				specifications: toolFacts.of(listing),
 				removalBlocker: null,
 			};

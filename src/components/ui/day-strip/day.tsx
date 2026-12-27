@@ -49,7 +49,7 @@ export function Day({
 			data-slot="day"
 			data-state={state}
 			className={classNames(
-				"relative flex size-full items-baseline gap-1.5 pt-2 pl-2 text-heading whitespace-nowrap text-ink",
+				"relative flex size-full items-baseline gap-1.5 pt-2 pl-2 text-heading font-normal whitespace-nowrap text-ink",
 				size === "small" ? "gap-1 pl-1.5 text-body" : "pane-narrow:gap-1 pane-narrow:pl-1.5 pane-narrow:text-body",
 				// Under 22rem a cell can be narrower than a number and a weekday at the usual spacing.
 				"pane-narrow:@max-[22rem]/pane:gap-0.5 pane-narrow:@max-[22rem]/pane:pl-0.5",

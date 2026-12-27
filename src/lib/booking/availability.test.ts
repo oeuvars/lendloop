@@ -43,9 +43,9 @@ describe("Availability.of", () => {
 	it("says when a tool that is out is due back, and nothing of a day once it is late", () => {
 		expect(availability.of({ tool: onLoan, loans: [], dates })).toEqual({
 			status: "Back Tue\u00a09",
-			tone: "quiet",
+			tone: "normal",
 		});
-		expect(availability.of({ tool: late, loans: [], dates })).toEqual({ status: "On loan", tone: "quiet" });
+		expect(availability.of({ tool: late, loans: [], dates })).toEqual({ status: "On loan", tone: "normal" });
 	});
 
 	it("says the person has a tool from the first day of their loan", () => {

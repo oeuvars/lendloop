@@ -15,7 +15,7 @@ export class Availability {
 				loan.startDate <= dates.today &&
 				(loan.isOverdue || tool.dueDate !== null),
 		);
-		if (isHeld) return { status: ROW_STATUS_WORDS.HELD, tone: "quiet" };
+		if (isHeld) return { status: ROW_STATUS_WORDS.HELD, tone: "normal" };
 
 		if (own.some((loan) => loan.status === "requested")) {
 			const { label, tone } = STATUS_DISPLAY.LOAN.requested;
@@ -24,7 +24,7 @@ export class Availability {
 		}
 
 		if (tool.isOnLoan && tool.dueDate !== null) {
-			return { status: `${ROW_STATUS_WORDS.BACK} ${dates.day(tool.dueDate)}`, tone: "quiet" };
+			return { status: `${ROW_STATUS_WORDS.BACK} ${dates.day(tool.dueDate)}`, tone: "normal" };
 		}
 
 		const { label, tone } = STATUS_DISPLAY.TOOL[tool.isOnLoan ? "on-loan" : "available"];

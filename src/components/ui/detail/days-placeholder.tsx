@@ -14,7 +14,7 @@ function FactsPlaceholder({ className }: { className: string }) {
 			<Skeleton className="mt-1.5 h-5 w-22.5 max-w-full" />
 			<div className="mt-5.25 grid gap-5.25">
 				{DETAIL_SKELETON.FACT_WIDTHS.map((width) => (
-					<div key={width} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center">
+					<div key={width} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center max-[22.5rem]:grid-cols-[6rem_minmax(0,1fr)]">
 						<Skeleton className="h-2.25 w-11" />
 						<Skeleton className="h-3 max-w-full" style={{ width }} />
 					</div>

@@ -77,9 +77,9 @@ describe("IncomingQueue", () => {
 			[
 				"Closed",
 				[
-					["declined", "Omar S., 20\u00a0Dec", "Declined", "quiet"],
-					["cancelled", "Omar S., 12 to 13\u00a0Dec", "Cancelled", "quiet"],
-					["returned", "Omar S., 12 to 13\u00a0Dec", "Returned", "quiet"],
+					["declined", "Omar S., 20\u00a0Dec", "Declined", "normal"],
+					["cancelled", "Omar S., 12 to 13\u00a0Dec", "Cancelled", "normal"],
+					["returned", "Omar S., 12 to 13\u00a0Dec", "Returned", "normal"],
 				],
 			],
 		]);

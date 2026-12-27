@@ -50,7 +50,7 @@ export function FormPlaceholder() {
 					<FieldPlaceholder labelClassName="w-17" hintClassName="w-12.5" boxClassName="h-47.5" />
 					{/* The count of the description. */}
 					<div className="mt-1.5 flex h-[16.5px] items-center justify-end">
-						<Skeleton className="h-2.25 w-13.5" />
+						<Skeleton className="h-2.25 w-14.5" />
 					</div>
 				</div>
 				{/* The picture: its label, its square of 80px and the button beside it. */}

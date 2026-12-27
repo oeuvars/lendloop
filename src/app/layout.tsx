@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import { Providers } from "@/components/providers/providers";
 import { LOGO, THEME_COLORS } from "@/components/ui/constants";
+import { FONT_FILES } from "./constants";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -16,6 +18,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: THEME_COLORS.LIGHT_GROUND };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+	// Every page draws its first words in this face, so it is asked for before the style sheet names it.
+	preload(FONT_FILES.TEXT.PATH, { as: "font", type: FONT_FILES.TEXT.TYPE, crossOrigin: "anonymous" });
+
 	return (
 		<html lang="en" className={fontVariables}>
 			<body>

@@ -23,10 +23,10 @@ export function CategoryList() {
 						<li key={group.category}>
 							<a
 								href={`#${group.anchorId}`}
-								className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 underline-offset-4 hover:underline pointer-coarse:min-h-11"
+								className="flex min-h-8 flex-wrap items-center justify-between gap-x-2 underline-offset-4 hover:underline pointer-coarse:min-h-11"
 							>
 								<span>{group.name}</span>{" "}
-								<span className="ml-auto text-ink-muted">
+								<span className="ml-auto">
 									{group.freeCount} of {group.tools.length} free
 								</span>
 							</a>

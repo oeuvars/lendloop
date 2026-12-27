@@ -63,7 +63,7 @@ describe("ListingReport", () => {
 		expect(report.row({ lender: cleo, isOnLoan: true })).toEqual({
 			line: "Cleo, Trusted Lender",
 			status: "On loan",
-			tone: "quiet",
+			tone: "normal",
 		});
 	});
 

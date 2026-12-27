@@ -61,8 +61,8 @@ describe("RequestQueue", () => {
 			[
 				"Closed",
 				[
-					["expired", "Lena M., 12 to 14\u00a0Dec", "Expired", "quiet"],
-					["returned", "Ada N., 5 to 7\u00a0Dec", "Returned", "quiet"],
+					["expired", "Lena M., 12 to 14\u00a0Dec", "Expired", "normal"],
+					["returned", "Ada N., 5 to 7\u00a0Dec", "Returned", "normal"],
 				],
 			],
 		]);

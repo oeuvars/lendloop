@@ -6,7 +6,7 @@ import type { PicturePlaces, PictureSpot } from "./types";
  */
 export const DETAIL_SKELETON = {
 	/** Widths of the bars under the title over a strip of days (in pixels). */
-	SPECIFICATION_WIDTHS: [76, 98, 90],
+	SPECIFICATION_WIDTHS: [82, 106, 97],
 
 	/** Days in the empty strip. */
 	DAY_COUNT: 7,
@@ -15,7 +15,7 @@ export const DETAIL_SKELETON = {
 	FACT_WIDTHS: [134, 48, 116, 184],
 
 	/** Widths of the bars under the title over a form (in pixels). */
-	FORM_SPECIFICATION_WIDTHS: [104, 111],
+	FORM_SPECIFICATION_WIDTHS: [112, 120],
 
 	/** Listed tools under the setting of a person. */
 	ENTRY_COUNT: 4,
@@ -23,26 +23,27 @@ export const DETAIL_SKELETON = {
 
 /**
  * How wide the letters of a title are at most, in em of its size. Each class has the width of its widest
- * letter, rounded up. The numbers belong to the font of the titles with its letter spacing of -0.035em, and
- * another font or spacing needs new ones.
+ * letter, rounded up, measured in Matter SQ and in the face that stands in for it, at the size each is drawn,
+ * and the wider of the two counts. The numbers belong to these faces at the weight of titles with the letter
+ * spacing of -0.035em, and another face, weight or spacing needs new ones.
  */
 export const TITLE_LETTERS = {
 	/** Classes of letters of one width, from the narrowest to the widest. */
 	CLASSES: [
-		// The narrowest letters and signs.
-		{ letters: "ijlI.,'’", width: 0.24 },
+		// The narrowest letters and a sign.
+		{ letters: "ijlI'", width: 0.22 },
 		// Letters and signs a little wider than those.
-		{ letters: "frt1", width: 0.34 },
+		{ letters: "frt1.,’", width: 0.37 },
 		// The other small letters, without m and w, and two signs.
-		{ letters: "abcdeghknopqsuvxyz-/", width: 0.54 },
-		// The small m and w.
-		{ letters: "mw", width: 0.83 },
-		// The widest letters.
-		{ letters: "MW", width: 0.93 },
+		{ letters: "abcdeghknopqsuvxyz-/", width: 0.57 },
+		// The wide m, small and capital.
+		{ letters: "mM", width: 0.88 },
+		// The widest letter.
+		{ letters: "W", width: 1.03 },
 	],
 
-	/** The width of everything else: the other capitals, the other digits and any other sign. */
-	OTHER_WIDTH: 0.66,
+	/** The width of everything else: w, the other capitals, the other digits and any other sign. */
+	OTHER_WIDTH: 0.75,
 } as const;
 
 /**

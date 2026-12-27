@@ -76,7 +76,7 @@ export function MarksSection() {
 				{() => (
 					<ul className="flex flex-wrap gap-6">
 						{glyphs.map(({ name, Glyph }) => (
-							<li key={name} className="flex w-24 flex-col items-start gap-2 text-data-small">
+							<li key={name} className="-mx-1 flex w-26 flex-col items-start gap-2 text-data-small">
 								<Glyph />
 								{name}
 							</li>

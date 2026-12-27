@@ -1,24 +1,21 @@
-import { Spline_Sans_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
 
-/**
- * The typeface of the interface. The file is as Fontshare ships it, because its licence, in the file beside
- * it, forbids changing it and passing it on.
- */
-const supreme = localFont({
-	src: "./fonts/supreme/Supreme-Variable.woff2",
-	variable: "--font-supreme",
-	weight: "100 800",
-	// Next fits Arial to the default weight of the file, which is 800 and 10 percent wider than the weight in
-	// use. Arial as it is has the width of the text.
+// Neither is asked for early, because a page needs them only where the file of a commercial font is missing.
+
+/** Stands in for Matter SQ in a clone without its file. */
+const fallbackSans = Instrument_Sans({
+	variable: "--font-sans-fallback",
+	preload: false,
+});
+
+/** Stands in for Cartograph CF. */
+const fallbackMono = Spline_Sans_Mono({
+	variable: "--font-mono-fallback",
+	preload: false,
+	// Next would put Arial behind it, where every letter has its own width. The next names of `--font-mono` have
+	// one width for all, so a label has its room before its file has loaded.
 	adjustFontFallback: false,
 });
 
-/** The face of the labels for everyone who does not have Cartograph CF installed. */
-const splineSansMono = Spline_Sans_Mono({
-	variable: "--font-spline-sans-mono",
-	subsets: ["latin"],
-});
-
 /** Classes for the `html` element that define the variable of each typeface. */
-export const fontVariables = `${supreme.variable} ${splineSansMono.variable}`;
+export const fontVariables = `${fallbackSans.variable} ${fallbackMono.variable}`;

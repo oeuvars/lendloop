@@ -52,13 +52,13 @@ export const STATUS_DISPLAY = {
 		/** Accepted by the lender and not yet returned. */
 		approved: { label: "Approved", tone: "normal" },
 		/** Turned down by the lender or by a conflicting approval. */
-		declined: { label: "Declined", tone: "quiet" },
+		declined: { label: "Declined", tone: "normal" },
 		/** Withdrawn by the borrower. */
-		cancelled: { label: "Cancelled", tone: "quiet" },
+		cancelled: { label: "Cancelled", tone: "normal" },
 		/** The start date passed with no answer. */
-		expired: { label: "Expired", tone: "quiet" },
+		expired: { label: "Expired", tone: "normal" },
 		/** Back with the lender. */
-		returned: { label: "Returned", tone: "quiet" },
+		returned: { label: "Returned", tone: "normal" },
 		/** Approved, and the end date is in the past. */
 		overdue: { label: "Overdue", tone: "alert" },
 	} satisfies Record<LoanDisplayStatus, StatusDisplay>,
@@ -68,7 +68,7 @@ export const STATUS_DISPLAY = {
 		/** Free to borrow today. */
 		available: { label: "Available", tone: "normal" },
 		/** A neighbor has it today. */
-		"on-loan": { label: "On loan", tone: "quiet" },
+		"on-loan": { label: "On loan", tone: "normal" },
 	} satisfies Record<ToolAvailability, StatusDisplay>,
 } as const;
 

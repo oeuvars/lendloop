@@ -202,8 +202,8 @@ export const TYPE_SCALE = {
 		{ className: "text-heading", size: "1.25rem", copy: "You have no requests" },
 		{ className: "text-body", size: "1rem", copy: "Pick your dates and the lender approves or declines." },
 		{ className: "text-small", size: "0.875rem", copy: "Asha K. has not answered yet." },
-		{ className: "text-data", size: "0.8125rem", copy: "12 Jan to 14 Jan" },
-		{ className: "text-data-small", size: "0.75rem", copy: "Trusted Lender" },
+		{ className: "text-data", size: "0.875rem", copy: "12 Jan to 14 Jan" },
+		{ className: "text-data-small", size: "0.8125rem", copy: "Trusted Lender" },
 	],
 } as const;
 
@@ -226,7 +226,7 @@ export const BUTTON_SPECIMENS = {
  */
 export const STATUS_SPECIMENS = {
 	/** Every tone a status can take. */
-	TONES: ["normal", "quiet", "pending", "alert"] satisfies StatusTone[],
+	TONES: ["normal", "pending", "alert"] satisfies StatusTone[],
 } as const;
 
 /**

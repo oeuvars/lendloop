@@ -52,7 +52,6 @@ function Rows() {
 					title={ladder.name}
 					line={`Tom H., ${dates.short(SAMPLE_RANGES.OUT)}`}
 					status="Returned"
-					tone="quiet"
 				/>
 				<QueueItem
 					href="/incoming/torch"

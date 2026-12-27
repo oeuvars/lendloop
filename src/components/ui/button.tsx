@@ -26,7 +26,7 @@ export const buttonVariants = cva(
 			},
 		},
 		compoundVariants: [
-			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "medium", className: "px-6" },
+			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "medium", className: "px-6 max-[22.5rem]:px-5" },
 			{ variant: ["primary", "secondary", "destructive", "destructive-solid"], size: "small", className: "px-4" },
 			// Words with a line under them, 32px high at either size and 44px to touch. No border, because
 			// forced colors would paint a transparent one.

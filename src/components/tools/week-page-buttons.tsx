@@ -15,7 +15,7 @@ export function WeekPageButtons({
 
 	return (
 		// The margin gives a phone's title some of the space beside it, so that a short one keeps its line.
-		<div className="flex gap-1 pane-narrow:-ml-2">
+		<div className="flex gap-1 pane-narrow:-ml-5">
 			<IconButton
 				label="Earlier weeks"
 				icon="back"

@@ -20,7 +20,11 @@ export function Fact({
 	return (
 		<div
 			data-slot="fact"
-			className={classNames("grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline py-1.5 text-body", className)}
+			className={classNames(
+				// The narrowest phones give the value 8px of the term's column.
+				"grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline py-1.5 text-body max-[22.5rem]:grid-cols-[6rem_minmax(0,1fr)]",
+				className,
+			)}
 			{...props}
 		>
 			<dt className="wrap-break-word text-small text-ink-muted">{term}</dt>

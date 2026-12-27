@@ -20,7 +20,7 @@ export function Specifications({
 		<ul
 			data-slot="specifications"
 			className={classNames(
-				"content-start wrap-break-word text-data text-ink-muted",
+				"content-start wrap-break-word text-data",
 				isStacked ? "grid grid-cols-1 gap-0.5" : "flex flex-wrap gap-x-6 pane-wide:grid pane-wide:grid-cols-1 pane-wide:gap-0.5",
 				className,
 			)}

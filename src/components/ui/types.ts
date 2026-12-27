@@ -5,7 +5,7 @@ import type { LoanStatus } from "../../../shared/types";
 export type ThemeName = "light" | "dark" | "system";
 
 /** How strongly a status asks for attention. */
-export type StatusTone = "normal" | "quiet" | "pending" | "alert";
+export type StatusTone = "normal" | "pending" | "alert";
 
 /** A loan status the interface shows. `overdue` is derived and never stored. */
 export type LoanDisplayStatus = LoanStatus | "overdue";

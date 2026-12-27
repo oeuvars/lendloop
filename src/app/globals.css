@@ -1,18 +1,33 @@
 @import "tailwindcss";
 
 /*
- * The labels of whoever has Cartograph CF installed. Its maker sells the right to serve it and forbids making
- * a web font from the installed file, so there is no file here, and everybody else gets the next name in
- * `--font-mono`. Once the web font is bought, its file is one more entry in `src` and nothing else changes.
- * One weight stands for all, so that none is faked. Its own metrics put the capitals 0.075em too low.
+ * The labels, in Cartograph CF. Its file is in `public/fonts/`, which git ignores (README, "Fonts"), and
+ * without it the next names of `--font-mono` draw the page. One weight stands for all, so that none is faked.
+ * Its own metrics put the capitals 0.075em too low.
  */
 @font-face {
 	font-family: "Cartograph CF";
-	src: local("CartographCF-Light"), local("Cartograph CF Light");
+	src: url("/fonts/CartographCF-Light.otf") format("opentype");
 	font-weight: 100 900;
 	font-display: swap;
 	ascent-override: 93.5%;
 	descent-override: 26.5%;
+	line-gap-override: 0%;
+}
+
+/*
+ * The text and the titles, in Matter SQ, with one rule for the weights of its axis. Its file is in
+ * `public/fonts/` too, and without it the next names of `--font-sans` draw the page. The metrics are those of
+ * Instrument Sans at the size it is drawn here, so that a line is as high in either.
+ */
+@font-face {
+	font-family: "Matter SQ";
+	src: url("/fonts/MatterSQGX.ttf") format("truetype");
+	font-weight: 300 900;
+	font-display: swap;
+	ascent-override: 94.3%;
+	descent-override: 24.3%;
+	line-gap-override: 0%;
 }
 
 /* Only the system's own colors, radius, and no shadows. */
@@ -34,11 +49,12 @@
 	--spacing-sidebar: 13.5rem;
 	--spacing-list: clamp(20rem, 100vw - 43.5rem, 25rem);
 
-	--font-sans: var(--font-supreme), Arial, sans-serif;
-	--font-mono: "Cartograph CF", var(--font-spline-sans-mono), ui-monospace, monospace;
+	--font-sans: "Matter SQ", var(--font-sans-fallback), Arial, sans-serif;
+	--font-mono: "Cartograph CF", var(--font-mono-fallback), ui-monospace, Menlo, Consolas, monospace;
 
-	/* At 400 the strokes of Supreme turn thin at the small sizes. */
-	--font-weight-normal: 450;
+	/* Running text, and the titles of every size. */
+	--font-weight-normal: 430;
+	--font-weight-title: 570;
 }
 
 /* Inline, so each utility reads the variable of the nearest theme scope. */
@@ -87,7 +103,25 @@
 	}
 }
 
+/* A list too narrow to give a column of its own to what stands at the right of a row. */
+@custom-variant list-narrow {
+	@container list (width < 22.5rem) {
+		@slot;
+	}
+}
+
 @layer base {
+	/*
+	 * The space between words. The space of Instrument Sans is narrower than that of Matter SQ and its zero is
+	 * wider, so a sum of `ch` and `em` adds what is missing to it and nothing to Matter SQ. Both are resolved
+	 * where the property is used, at the weight and size there. The `max` is for the moment before the web font
+	 * has loaded: Arial has a narrow zero, and without it the words of a headline would touch.
+	 */
+	:root {
+		--word-space: max(0em, 1.5ch - 0.9255em);
+		--title-word-space: max(0em, 2ch - 1.26em);
+	}
+
 	/* A `system` scope starts light and turns dark in the media query below. */
 	:root,
 	[data-theme="light"],
@@ -172,10 +206,12 @@
 		min-height: 100dvh;
 		background-image: linear-gradient(var(--ground), var(--ground-deep));
 		color: var(--ink);
+		/* Matter SQ has capitals of 0.7em, and Instrument Sans is drawn a little smaller to have the same. */
+		font-size-adjust: cap-height 0.7;
 		/* For text without a type utility. */
 		font-weight: var(--font-weight-normal);
 		letter-spacing: -0.01em;
-		word-spacing: -0.04em;
+		word-spacing: var(--word-space);
 		-webkit-font-smoothing: antialiased;
 	}
 
@@ -232,45 +268,52 @@
 
 @utility text-display-1 {
 	font-size: min(var(--display-1, clamp(2.75rem, 1.35rem + 5.2vw, 6rem)), var(--display-limit, 100vw));
+	font-weight: var(--font-weight-title);
 	line-height: 1;
 	letter-spacing: -0.035em;
-	/* The word space of Supreme is wide, here and in the utilities below. */
-	word-spacing: -0.04em;
+	/* At a display size a word space looks wider than it is, here and in the next utility. */
+	word-spacing: calc(var(--title-word-space) - 0.03em);
 }
 
 @utility text-display-2 {
 	font-size: min(var(--display-2, clamp(2.25rem, 1.5rem + 2.9vw, 4rem)), var(--display-limit, 100vw));
+	font-weight: var(--font-weight-title);
 	line-height: 1;
 	letter-spacing: -0.035em;
-	word-spacing: -0.04em;
+	word-spacing: calc(var(--title-word-space) - 0.03em);
 }
 
 @utility text-title {
 	font-size: 1.75rem;
+	font-weight: var(--font-weight-title);
 	line-height: 1.1;
-	letter-spacing: -0.03em;
-	word-spacing: -0.04em;
+	letter-spacing: -0.025em;
+	word-spacing: var(--title-word-space);
 }
 
 @utility text-heading {
 	font-size: 1.25rem;
+	font-weight: var(--font-weight-title);
 	line-height: 1.25;
 	letter-spacing: -0.015em;
-	word-spacing: -0.04em;
+	word-spacing: var(--title-word-space);
 }
 
+/* The two sizes of text set their weight, because one can follow a title utility or stand inside a title. */
 @utility text-body {
 	font-size: 1rem;
+	font-weight: var(--font-weight-normal);
 	line-height: 1.5;
 	letter-spacing: -0.01em;
-	word-spacing: -0.04em;
+	word-spacing: var(--word-space);
 }
 
 @utility text-small {
 	font-size: 0.875rem;
+	font-weight: var(--font-weight-normal);
 	line-height: 1.5;
 	letter-spacing: -0.01em;
-	word-spacing: -0.04em;
+	word-spacing: var(--word-space);
 }
 
 /*
@@ -280,10 +323,10 @@
  */
 @utility text-data {
 	font-family: var(--font-mono);
-	font-size: 0.8125rem;
+	font-size: 0.875rem;
 	font-size-adjust: cap-height 0.67;
 	font-weight: 400;
-	line-height: 1.385;
+	line-height: 1.286;
 	letter-spacing: calc(0.595em - 1ch);
 	word-spacing: 0;
 	text-transform: uppercase;
@@ -291,10 +334,10 @@
 
 @utility text-data-small {
 	font-family: var(--font-mono);
-	font-size: 0.75rem;
+	font-size: 0.8125rem;
 	font-size-adjust: cap-height 0.67;
 	font-weight: 400;
-	line-height: 1.375;
+	line-height: 1.269;
 	letter-spacing: calc(0.595em - 1ch);
 	word-spacing: 0;
 	text-transform: uppercase;

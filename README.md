@@ -375,4 +375,8 @@ The setup above was followed once from step 1 to step 6, with empty volumes, in 
 
 ## Fonts
 
-Supreme, the typeface of the interface, is in `src/app/fonts/supreme/` as [Fontshare](https://www.fontshare.com/fonts/supreme) ships it, with its licence beside it. The licence forbids passing the file on, so this repository must not be made public while the file is in it.
+Text is set in Matter SQ and labels in Cartograph CF. Both are commercial fonts, so their files are not in this repository. Copy `MatterSQGX.ttf` and `CartographCF-Light.otf` into `public/fonts/` under these names before the server starts, because `next start` reads the folder once. Git ignores the folder, and the files must never be committed, because whoever gets the repository gets its history.
+
+Without them the site works and shows [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) and [Spline Sans Mono](https://fonts.google.com/specimen/Spline+Sans+Mono), which come from Google Fonts at build time under the SIL Open Font License. `src/app/globals.css` matches the pairs (height of capitals and lines, space between words, step of the labels), so a page wraps alike in either.
+
+The history of the repository still holds the files of Supreme, whose licence forbids passing them on too.

@@ -177,7 +177,7 @@ describe("tools.standingOf, a removed listing", () => {
 		["owner", "By you"],
 		["admin", "By an admin"],
 	] as const)("says it was removed by the %s", (removedBy, label) => {
-		expect(standing([], { ...removed, removedBy }).status).toEqual({ label, tone: "quiet" });
+		expect(standing([], { ...removed, removedBy }).status).toEqual({ label, tone: "normal" });
 	});
 
 	it("has no status when the server does not say who removed it", () => {

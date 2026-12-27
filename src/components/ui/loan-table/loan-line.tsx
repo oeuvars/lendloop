@@ -117,7 +117,7 @@ export function LoanLine({
 			</div>
 			<div
 				role="cell"
-				className="flex min-w-0 items-start gap-3 text-small text-ink-muted @max-[56rem]/pane:col-span-full @max-[56rem]/pane:row-start-5 @max-[56rem]/pane:mt-3 @min-[56rem]/pane:pt-3"
+				className="flex min-w-0 items-start gap-3 text-small text-ink-muted @max-[56rem]/pane:col-span-full @max-[56rem]/pane:row-start-5 @max-[56rem]/pane:mt-3 @min-[56rem]/pane:pt-3 max-[22.5rem]:gap-1.5"
 			>
 				<div className="min-w-0 grow wrap-break-word">
 					<p className={classNames(latest?.isFailed && "text-signal")}>

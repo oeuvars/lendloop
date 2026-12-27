@@ -31,7 +31,10 @@ export function RequestBar({
 	dates: DateWriter;
 }) {
 	return (
-		<ActionBar className="flex-wrap gap-y-3">
+		<ActionBar
+			// A phone's words take room from the gap, and on the narrowest ones from the right edge too.
+			className="flex-wrap gap-y-3 pane-narrow:gap-x-3 pane-narrow:max-[22.5rem]:gap-x-2 pane-narrow:max-[22.5rem]:pr-4"
+		>
 			{/* Here and not beside the days, because on a phone only the bar is sure to be on the screen. */}
 			{problem ? (
 				<p role="alert" className="basis-full text-small text-signal">
@@ -44,12 +47,13 @@ export function RequestBar({
 					</Notice>
 				)
 			)}
-			<Button type="button" className="shrink-0" isPending={isPending} onClick={onSend}>
+			<Button type="button" className="shrink-0 max-[22.5rem]:px-3" isPending={isPending} onClick={onSend}>
 				Request to borrow
 			</Button>
 			{/* Takes the room the button leaves, so that long words wrap beside it and never drop under it. */}
 			<div role="status" className="flex-1">
-				<p className="text-heading">
+				{/* The narrowest panes set it smaller, or the longest month runs under the button. */}
+				<p className="text-heading pane-narrow:@max-[24rem]/pane:text-body">
 					{range ? (
 						<>
 							{dates.long(range)}

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { FONT_FILES } from "./src/app/constants";
 import { SECURITY_HEADERS } from "./src/lib/security/constants";
 
 /**
@@ -31,7 +32,10 @@ function formerHostRedirects() {
 }
 
 const nextConfig: NextConfig = {
-  headers: async () => [{ source: "/(.*)", headers: [...SECURITY_HEADERS.EVERY_RESPONSE] }],
+  headers: async () => [
+    { source: "/(.*)", headers: [...SECURITY_HEADERS.EVERY_RESPONSE] },
+    { source: FONT_FILES.PATTERN, headers: [{ key: "Cache-Control", value: FONT_FILES.CACHING }] },
+  ],
   redirects: async () => formerHostRedirects(),
   cacheComponents: true,
   partialPrefetching: true,

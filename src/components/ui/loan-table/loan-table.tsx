@@ -21,7 +21,7 @@ export function LoanTable({
 			role="table"
 			aria-label={label}
 			className={classNames(
-				"@min-[56rem]/pane:grid @min-[56rem]/pane:grid-cols-[minmax(0,188fr)_minmax(0,190fr)_minmax(0,190fr)_minmax(max-content,140fr)_minmax(max-content,116fr)_minmax(0,260fr)] @min-[56rem]/pane:gap-x-3",
+				"@min-[56rem]/pane:grid @min-[56rem]/pane:grid-cols-[minmax(0,184fr)_minmax(0,192fr)_minmax(0,192fr)_minmax(max-content,140fr)_minmax(max-content,116fr)_minmax(0,260fr)] @min-[56rem]/pane:gap-x-3",
 				className,
 			)}
 			{...props}

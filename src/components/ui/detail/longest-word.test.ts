@@ -2,25 +2,25 @@ import { describe, expect, it } from "vitest";
 import { longestWordWidth } from "./longest-word";
 
 describe("longestWordWidth", () => {
-	// The widths the browser draws in the font of the titles.
+	// The widths the browser draws the words of a title at, in the wider of its two faces.
 	it.each([
-		["Wheelbarrow", 5.57],
-		["Reciprocating", 5.62],
-		["reciprocating", 5.39],
-		["Rechargeable", 5.59],
-		["Thermometer", 5.62],
-		["Weatherproof", 5.69],
-		["Waterproofing", 5.92],
-		["Dehumidifier", 5.28],
-		["Screwdriver", 4.89],
-		["Refrigerator", 4.82],
-		["Paddleboard", 5.15],
-		["Hedgetrimmer", 6.04],
-		["Sledgehammer", 6.3],
-		["Commemorative", 6.86],
-		["Communications", 7],
-		["Photographic", 5.46],
-		["Woodburning", 5.61],
+		["Wheelbarrow", 5.86],
+		["Reciprocating", 5.98],
+		["reciprocating", 5.75],
+		["Rechargeable", 5.93],
+		["Thermometer", 6.04],
+		["Weatherproof", 6.1],
+		["Waterproofing", 6.3],
+		["Dehumidifier", 5.57],
+		["Screwdriver", 5.13],
+		["Refrigerator", 5.2],
+		["Paddleboard", 5.46],
+		["Hedgetrimmer", 6.37],
+		["Sledgehammer", 6.64],
+		["Commemorative", 7.28],
+		["Communications", 7.38],
+		["Photographic", 5.82],
+		["Woodburning", 5.98],
 	])("never takes %s for narrower than it is drawn", (word, drawn) => {
 		const estimate = longestWordWidth(word);
 
