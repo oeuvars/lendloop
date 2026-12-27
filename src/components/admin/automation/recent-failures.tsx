@@ -6,6 +6,7 @@ import { classNames } from "@/components/ui/class-names";
 import { Heading } from "@/components/ui/heading";
 import { healthReport } from "@/lib/automation-health";
 import type { WorkflowFailure } from "../../../../shared/types";
+import { AUTOMATION_SCREEN } from "./constants";
 
 /** The errors the workflows reported lately, in the order they arrive. */
 export function RecentFailures({
@@ -19,7 +20,7 @@ export function RecentFailures({
 	return (
 		<section aria-labelledby={titleId} className={classNames("min-w-0", className)} {...props}>
 			<Heading id={titleId} className="text-title">
-				Recent failures
+				{AUTOMATION_SCREEN.FAILURES_TITLE}
 			</Heading>
 			{failures.length === 0 ? (
 				<p className="mt-5.5 text-small text-ink-muted">No workflow has failed recently.</p>

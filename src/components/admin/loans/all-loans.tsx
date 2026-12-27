@@ -11,7 +11,6 @@ import { Heading } from "@/components/ui/heading";
 import { LoanLine } from "@/components/ui/loan-table/loan-line";
 import { LoanTable } from "@/components/ui/loan-table/loan-table";
 import type { LoanMessage } from "@/components/ui/loan-table/types";
-import { SkeletonRows } from "@/components/ui/skeleton";
 import { loanBook } from "@/lib/loans";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import { api } from "../../../../convex/_generated/api";
@@ -19,6 +18,7 @@ import type { AdminLoan } from "../../../../shared/types";
 import { ADMIN_PAGE_SIZES } from "../constants";
 import { LOAN_SCREEN } from "./constants";
 import { LoadMore } from "./load-more";
+import { LoansPlaceholder } from "./loans-placeholder";
 
 /** Every loan there is, newest first, a page at a time. */
 export function AllLoans() {
@@ -35,7 +35,7 @@ export function AllLoans() {
 			.activityLines({ activity, dates })
 			.map(({ notificationId, sentence, isFailed }) => ({ id: notificationId, sentence, isFailed }));
 
-	if (status === "LoadingFirstPage") return <SkeletonRows label={LOAN_SCREEN.LOADING} />;
+	if (status === "LoadingFirstPage") return <LoansPlaceholder />;
 
 	if (results.length === 0 && status === "Exhausted") {
 		return (
@@ -53,7 +53,7 @@ export function AllLoans() {
 
 	return (
 		<>
-			<LoanTable label="All loans">
+			<LoanTable label={LOAN_SCREEN.TABLE_NAME}>
 				{results.map((loan) => {
 					const { label, tone } = STATUS_DISPLAY.LOAN[loanBook.statusOf(loan)];
 

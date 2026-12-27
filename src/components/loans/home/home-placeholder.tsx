@@ -1,11 +1,39 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { HOME_COUNTS, HOME_WORDS } from "./constants";
-import { DayColumns } from "./day-columns";
-import { FreeTodayPlaceholder } from "./free-today-placeholder";
-import { HeadPlaceholder } from "./head-placeholder";
+"use client";
 
-/** The shape of the day, still, while the loans are on their way. */
+import { Skeleton } from "@/components/ui/skeleton";
+import { HOME_WORDS } from "./constants";
+import { DayColumns } from "./day-columns";
+import { DayPlaceholder } from "./day-placeholder";
+import { FreeTodayPlaceholder } from "./free-today-placeholder";
+import { FullPane } from "./full-pane";
+import { HeadPlaceholder } from "./head-placeholder";
+import { OfferLayout } from "./offer-layout";
+import { useHomeShape } from "./use-home-shape";
+
+/** The shape Home last had, still, while the loans are on their way. */
 export function HomePlaceholder() {
+	const shape = useHomeShape();
+	const status = (
+		<div role="status">
+			<span className="sr-only">{HOME_WORDS.LOADING}</span>
+		</div>
+	);
+
+	// A prerender does not know the shape. It holds the head alone, which stands the same in both layouts, so
+	// that the rest appears under it and nothing moves.
+	if (!shape) {
+		return (
+			<FullPane>
+				<div className="min-w-0 px-6 pt-3 pb-8 @min-[40rem]/pane:p-10">
+					{status}
+					<HeadPlaceholder />
+				</div>
+			</FullPane>
+		);
+	}
+
+	if (shape.layout === "offer") return <OfferLayout free={undefined} />;
+
 	return (
 		<DayColumns
 			side={
@@ -17,30 +45,15 @@ export function HomePlaceholder() {
 				</div>
 			}
 		>
-			<div role="status">
-				<span className="sr-only">{HOME_WORDS.LOADING}</span>
-			</div>
-			<HeadPlaceholder />
-			<div aria-hidden="true" className="@container mt-6 pane-wide:mt-9">
-				<div className="grid gap-3 @min-[40rem]:grid-cols-2 @min-[40rem]:gap-5">
-					{Array.from(Array(HOME_COUNTS.PLACEHOLDER_CARDS).keys(), (card) => (
-						<div key={card} className="min-h-72.5 rounded-panel bg-surface pane-wide:min-h-82.5" />
-					))}
-				</div>
-				<div className="mt-9.5 mb-2.5 flex h-7.75 items-center">
-					<Skeleton className="h-5 w-20" />
-				</div>
-				{Array.from(Array(HOME_COUNTS.PLACEHOLDER_ROWS).keys(), (row) => (
-					<div
-						key={row}
-						className="grid min-h-18 grid-cols-[3rem_3.5rem_minmax(0,1fr)] items-center border-t pane-wide:grid-cols-[5.75rem_3.5rem_minmax(0,1fr)]"
-					>
-						<Skeleton className="h-5 w-8" />
-						<Skeleton className="size-10 rounded-full" />
-						<Skeleton className="h-4 w-2/3 max-w-72" />
+			{status}
+			<HeadPlaceholder>
+				{shape.hasLateLine && (
+					<div className="mt-3 flex h-[1lh] items-center text-body">
+						<Skeleton className="h-4 w-64 max-w-full" />
 					</div>
-				))}
-			</div>
+				)}
+			</HeadPlaceholder>
+			<DayPlaceholder shape={shape} />
 		</DayColumns>
 	);
 }

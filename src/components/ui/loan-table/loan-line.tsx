@@ -8,7 +8,7 @@ import { ChevronDownGlyph } from "../glyphs";
 import { StatusText } from "../status-text";
 import { ToolDisc } from "../tool/tool-disc";
 import type { StatusTone } from "../types";
-import { LOAN_TABLE } from "./constants";
+import { LOAN_LINE_LAYOUT, LOAN_TABLE } from "./constants";
 import type { LoanMessage } from "./types";
 
 /** The borrower or the lender: the name over the address, with the column's word where it is stacked. */
@@ -24,10 +24,7 @@ function Party({
 	return (
 		<div
 			role="cell"
-			className={classNames(
-				"min-w-0 @max-[56rem]/pane:col-span-full @max-[56rem]/pane:grid @max-[56rem]/pane:grid-cols-[4.5rem_minmax(0,1fr)] @max-[56rem]/pane:items-baseline @max-[56rem]/pane:gap-x-3 @min-[56rem]/pane:pt-px",
-				className,
-			)}
+			className={classNames(LOAN_LINE_LAYOUT.PARTY, className)}
 		>
 			{/* The column's title already says this to a screen reader. */}
 			<span aria-hidden="true" className="text-small text-ink-muted @min-[56rem]/pane:hidden">
@@ -79,46 +76,31 @@ export function LoanLine({
 		<div
 			data-slot="loan-line"
 			role="row"
-			className={classNames(
-				"border-b py-2.25 @max-[56rem]/pane:relative @max-[56rem]/pane:grid @max-[56rem]/pane:grid-cols-[minmax(0,1fr)_auto] @max-[56rem]/pane:content-start @max-[56rem]/pane:items-baseline @max-[56rem]/pane:gap-x-3 @max-[56rem]/pane:py-3 @max-[56rem]/pane:pl-13 @min-[56rem]/pane:col-span-full @min-[56rem]/pane:grid @min-[56rem]/pane:min-h-16.25 @min-[56rem]/pane:grid-cols-subgrid @min-[56rem]/pane:items-start",
-				className,
-			)}
+			className={classNames(LOAN_LINE_LAYOUT.ROW, className)}
 			{...props}
 		>
-			<div role="cell" className="flex min-w-0 items-center gap-3 @min-[56rem]/pane:min-h-11.5">
+			<div role="cell" className={LOAN_LINE_LAYOUT.TOOL}>
 				{/* Stacked, the disc hangs in the margin beside the name and the dates. */}
-				<ToolDisc
-					tool={tool}
-					className="@max-[56rem]/pane:absolute @max-[56rem]/pane:top-3 @max-[56rem]/pane:left-0"
-				/>
+				<ToolDisc tool={tool} className={LOAN_LINE_LAYOUT.DISC} />
 				<span className="min-w-0 wrap-anywhere @min-[56rem]/pane:truncate">{tool.name}</span>
 			</div>
 			<Party
 				term={LOAN_TABLE.BORROWER}
 				person={borrower}
-				className="@max-[56rem]/pane:row-start-3 @max-[56rem]/pane:mt-3"
+				className={LOAN_LINE_LAYOUT.BORROWER}
 			/>
 			<Party
 				term={LOAN_TABLE.LENDER}
 				person={lender}
-				className="@max-[56rem]/pane:row-start-4 @max-[56rem]/pane:mt-2"
+				className={LOAN_LINE_LAYOUT.LENDER}
 			/>
-			<div
-				role="cell"
-				className="text-data @max-[56rem]/pane:col-span-full @max-[56rem]/pane:row-start-2 @min-[56rem]/pane:pt-3.5"
-			>
+			<div role="cell" className={LOAN_LINE_LAYOUT.DATES}>
 				{dates}
 			</div>
-			<div
-				role="cell"
-				className="text-data @max-[56rem]/pane:col-start-2 @max-[56rem]/pane:row-start-1 @max-[56rem]/pane:justify-self-end @min-[56rem]/pane:pt-3.5"
-			>
+			<div role="cell" className={LOAN_LINE_LAYOUT.STATUS}>
 				<StatusText tone={tone}>{status}</StatusText>
 			</div>
-			<div
-				role="cell"
-				className="flex min-w-0 items-start gap-3 text-small text-ink-muted @max-[56rem]/pane:col-span-full @max-[56rem]/pane:row-start-5 @max-[56rem]/pane:mt-3 @min-[56rem]/pane:pt-3 max-[22.5rem]:gap-1.5"
-			>
+			<div role="cell" className={LOAN_LINE_LAYOUT.MESSAGES}>
 				<div className="min-w-0 grow wrap-break-word">
 					<p className={classNames(latest?.isFailed && "text-signal")}>
 						{latest?.sentence ?? LOAN_TABLE.NO_MESSAGES}

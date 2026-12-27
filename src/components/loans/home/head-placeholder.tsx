@@ -1,10 +1,18 @@
+import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Stands where `HomeHead` will be, with its measures: the date, or a bar for it while it is unknown, and two
  * lines of the headline.
  */
-export function HeadPlaceholder({ date }: { date?: string }) {
+export function HeadPlaceholder({
+	date,
+	children,
+}: {
+	date?: string;
+	/** What stands directly under the headline. */
+	children?: ReactNode;
+}) {
 	return (
 		<div data-slot="head-placeholder" className="@container">
 			{date ? (
@@ -22,6 +30,7 @@ export function HeadPlaceholder({ date }: { date?: string }) {
 					<Skeleton className="h-[0.7em] w-3/4" />
 				</div>
 			</div>
+			{children}
 		</div>
 	);
 }

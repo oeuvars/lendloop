@@ -70,12 +70,55 @@ export const HOME_COUNTS = {
 
 	/** Rows of other free tools under the offer. */
 	ALSO_FREE_ROWS: 5,
+} as const;
 
-	/** Cards in the placeholder of the page. */
-	PLACEHOLDER_CARDS: 2,
+/**
+ * Classes that the content of Home and its placeholders share, so that one cannot drift from the other.
+ */
+export const HOME_LAYOUT = {
+	/** The grid of request cards, inside a container. */
+	CARD_GRID: "grid gap-3 @min-[40rem]:grid-cols-2 @min-[40rem]:gap-5",
 
-	/** Rows under "Next" in the placeholder of the page. */
-	PLACEHOLDER_ROWS: 3,
+	/** One row under "Next". From a wide pane it has a column for the button. */
+	NEXT_ROW:
+		"grid min-h-18 grid-cols-[3rem_3.5rem_minmax(0,1fr)] content-center items-center border-t py-3 pane-wide:grid-cols-[5.75rem_3.5rem_minmax(0,1fr)_auto] pane-wide:py-2",
+
+	/** The grid of free tools beside the day. */
+	FREE_GRID: "mt-4.5 grid max-w-5xl gap-x-8 @min-[36rem]:grid-cols-2 @min-[56rem]:grid-cols-3",
+
+	/** The box of the button under the free tools. */
+	FREE_ACTION: "max-w-5xl border-t pt-5.5",
+
+	/** The box of the large picture of the offer. */
+	OFFER_PICTURE:
+		"mt-4 h-50 w-full @min-[40rem]/pane:absolute @min-[40rem]/pane:top-10 @min-[40rem]/pane:right-[max(3.5rem,100%-122.5rem)] @min-[40rem]/pane:mt-0 @min-[40rem]/pane:h-68 @min-[40rem]/pane:w-[38cqi] @min-[64rem]/pane:h-87.5 @min-[64rem]/pane:w-[min(35rem,40cqi)]",
+
+	/** The sentence under the headline of the offer. */
+	OFFER_TEXT: "mt-5.5 max-w-104 text-balance wrap-anywhere text-lead",
+
+	/** The buttons of the offer. */
+	OFFER_BUTTONS: "mt-7 flex flex-wrap gap-2.5",
+
+	/** The half of the offer with the other free tools. */
+	ALSO_FREE_SECTION:
+		"min-w-0 border-b px-6 py-8 pane-wide:px-10 pane-wide:py-9 @min-[75rem]/pane:border-r @min-[75rem]/pane:border-b-0",
+} as const;
+
+/**
+ * What the placeholder of Home takes its shape from.
+ */
+export const HOME_SHAPE = {
+	/** Key under which this browser keeps the shape Home last had. */
+	STORAGE_KEY: "lendloop-home-shape",
+
+	/** The shape before this browser has seen Home. */
+	DEFAULT: {
+		layout: "day",
+		cardCount: 2,
+		rowButtons: [false, false, false],
+		hasLateLine: false,
+		hasMoreRequests: false,
+	},
 } as const;
 
 /**

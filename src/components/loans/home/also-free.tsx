@@ -10,7 +10,7 @@ import { CATEGORY_DISPLAY } from "@/lib/catalog/constants";
 import { neighborNames } from "@/lib/neighbors";
 import { paths } from "@/lib/routes";
 import type { ToolSummary } from "../../../../shared/types";
-import { HOME_WORDS } from "./constants";
+import { HOME_LAYOUT, HOME_WORDS } from "./constants";
 
 /** The other tools that can be borrowed today, a link each. */
 export function AlsoFree({ tools }: { tools: ToolSummary[] }) {
@@ -20,7 +20,7 @@ export function AlsoFree({ tools }: { tools: ToolSummary[] }) {
 		<section
 			data-slot="also-free"
 			aria-labelledby={titleId}
-			className="min-w-0 border-b px-6 py-8 pane-wide:px-10 pane-wide:py-9 @min-[75rem]/pane:border-r @min-[75rem]/pane:border-b-0"
+			className={HOME_LAYOUT.ALSO_FREE_SECTION}
 		>
 			<Subheading id={titleId} className="text-title">
 				{HOME_WORDS.ALSO_FREE_TITLE}

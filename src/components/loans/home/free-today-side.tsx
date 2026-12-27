@@ -9,7 +9,7 @@ import { neighborNames } from "@/lib/neighbors";
 import { paths } from "@/lib/routes";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import type { ToolSummary } from "../../../../shared/types";
-import { HOME_COUNTS, HOME_WORDS } from "./constants";
+import { HOME_COUNTS, HOME_LAYOUT, HOME_WORDS } from "./constants";
 import { FreeTodayPlaceholder } from "./free-today-placeholder";
 import type { FreeToday } from "./types";
 
@@ -68,7 +68,7 @@ export function FreeTodaySide({ free }: { free: FreeToday | undefined }) {
 			</div>
 			{!free && <FreeTodayPlaceholder isAnnounced />}
 			{tools.length > 0 && (
-				<ul className="mt-4.5 grid max-w-5xl gap-x-8 @min-[36rem]:grid-cols-2 @min-[56rem]:grid-cols-3">
+				<ul className={HOME_LAYOUT.FREE_GRID}>
 					{tools.slice(0, HOME_COUNTS.FREE_ROWS).map((tool) => (
 						<FreeToolRow key={tool.toolId} tool={tool} />
 					))}
@@ -77,7 +77,7 @@ export function FreeTodaySide({ free }: { free: FreeToday | undefined }) {
 			{free && (
 				<>
 					{tools.length === 0 && <NothingFree hasNeighborTools={free.hasNeighborTools} />}
-					<div className="max-w-5xl border-t pt-5.5">
+					<div className={HOME_LAYOUT.FREE_ACTION}>
 						<Button asChild variant="secondary">
 							<Link href={canList ? APP_ROUTES.LISTING_NEW : APP_ROUTES.TOOLS}>
 								{canList ? HOME_WORDS.LIST_A_TOOL : HOME_WORDS.BROWSE}

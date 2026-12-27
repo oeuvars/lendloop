@@ -8,7 +8,7 @@ import { ToolDisc } from "@/components/ui/tool/tool-disc";
 import { loanDates } from "@/lib/dates";
 import type { NextLoan } from "@/lib/loans/home/types";
 import { useLoanActions } from "../loan-actions";
-import { HOME_WORDS } from "./constants";
+import { HOME_LAYOUT, HOME_WORDS } from "./constants";
 import { ownLoanAddress } from "./own-loan-address";
 
 /**
@@ -41,7 +41,10 @@ export function NextLoanRow({ row }: { row: NextLoan }) {
 		<li
 			data-slot="next-loan"
 			data-loan-id={own.loan.loanId}
-			className="relative grid min-h-18 grid-cols-[3rem_3.5rem_minmax(0,1fr)] content-center items-center border-t py-3 transition-[background-color] duration-100 ease-out hover:bg-(--lift,var(--surface))/55 pane-wide:grid-cols-[5.75rem_3.5rem_minmax(0,1fr)_auto] pane-wide:py-2"
+			className={classNames(
+				HOME_LAYOUT.NEXT_ROW,
+				"relative transition-[background-color] duration-100 ease-out hover:bg-(--lift,var(--surface))/55",
+			)}
 		>
 			<p
 				aria-hidden="true"

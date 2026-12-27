@@ -8,7 +8,7 @@ import type { NotificationCount } from "../../../../shared/types";
 import { STAGE_COLUMNS } from "./constants";
 
 /** The stages of one group under its title and a rule. */
-function Group({ group }: { group: StageGroup }) {
+function Group({ group, isPending }: { group: StageGroup; isPending: boolean }) {
 	const titleId = useId();
 
 	return (
@@ -30,7 +30,7 @@ function Group({ group }: { group: StageGroup }) {
 				)}
 			>
 				{group.stages.map(({ status, ...stage }) => (
-					<StageCount key={status} {...stage} />
+					<StageCount key={status} {...stage} isPending={isPending} />
 				))}
 			</ul>
 		</section>
@@ -38,11 +38,18 @@ function Group({ group }: { group: StageGroup }) {
 }
 
 /** How many notifications stand at each stage of delivery. */
-export function StageGroups({ counts }: { counts: NotificationCount[] }) {
+export function StageGroups({
+	counts,
+	isPending = false,
+}: {
+	counts: NotificationCount[];
+	/** Shows the stages with a still block where each count will be. */
+	isPending?: boolean;
+}) {
 	return (
 		<div className="grid gap-y-8 @min-[64rem]/pane:grid-cols-[minmax(0,462fr)_minmax(0,220fr)_minmax(0,462fr)]">
 			{healthReport.groups(counts).map((group) => (
-				<Group key={group.id} group={group} />
+				<Group key={group.id} group={group} isPending={isPending} />
 			))}
 		</div>
 	);

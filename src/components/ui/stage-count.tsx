@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { classNames } from "./class-names";
 import { STAGE_COUNT } from "./constants";
+import { Skeleton } from "./skeleton";
 
 /**
  * How many messages stand at one stage of delivery, as a list item read out in one sentence. Trouble
@@ -15,6 +16,7 @@ export function StageCount({
 	isCapped = false,
 	meaning,
 	isTrouble = false,
+	isPending = false,
 	className,
 	...props
 }: Omit<ComponentProps<"li">, "children"> & {
@@ -26,6 +28,8 @@ export function StageCount({
 	/** What standing at this stage means, without a full stop. */
 	meaning: string;
 	isTrouble?: boolean;
+	/** The count is not known yet. The caller hides the list from screen readers. */
+	isPending?: boolean;
 }) {
 	const total = `${count.toLocaleString(STAGE_COUNT.LOCALE)}${isCapped ? STAGE_COUNT.CAPPED_SUFFIX : ""}`;
 	const tone = count === 0 ? "quiet" : isTrouble ? "trouble" : "plain";
@@ -43,7 +47,7 @@ export function StageCount({
 			)}
 			{...props}
 		>
-			<span className="sr-only">{`${name}: ${total}. ${meaning}.`}</span>
+			{!isPending && <span className="sr-only">{`${name}: ${total}. ${meaning}.`}</span>}
 			<span aria-hidden="true" className="grid content-start">
 				<span className="text-body">{name}</span>
 				<span
@@ -55,7 +59,13 @@ export function StageCount({
 					)}
 				>
 					{/* Set inside the display line, so the row keeps its height and every count one baseline. */}
-					{isLong ? <span className="text-title">{total}</span> : total}
+					{isPending ? (
+						<Skeleton className="inline-block h-[0.7em] w-[1.5ch] align-baseline" />
+					) : isLong ? (
+						<span className="text-title">{total}</span>
+					) : (
+						total
+					)}
 				</span>
 				<span className={classNames("mt-2 text-small", tone === "trouble" ? "text-signal" : "text-ink-muted")}>
 					{meaning}

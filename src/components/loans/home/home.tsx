@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { LoanActions } from "../loan-actions";
 import { DayLayout } from "./day-layout";
 import { FreeTodaySide } from "./free-today-side";
 import { HomePlaceholder } from "./home-placeholder";
 import { OfferBoundary } from "./offer-boundary";
 import { OfferLayout } from "./offer-layout";
+import { homeShapeMemory } from "./shape-memory";
 import { useFreeToday } from "./use-free-today";
 import { useHomeAnswerMoves } from "./use-home-answer-moves";
 import { useHomeDay } from "./use-home-day";
@@ -23,6 +25,10 @@ function Offer({ date }: { date: string }) {
 export function Home() {
 	const { day, visit, date } = useHomeDay();
 	const { areaRef, moves } = useHomeAnswerMoves(day?.cards ?? []);
+
+	useEffect(() => {
+		if (day !== undefined) homeShapeMemory.remember(day);
+	}, [day]);
 
 	function layout() {
 		if (day === undefined) return <HomePlaceholder />;

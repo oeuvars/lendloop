@@ -9,6 +9,7 @@ import { Heading } from "@/components/ui/heading";
 import { healthReport } from "@/lib/automation-health";
 import { SCHEDULE_WORDS } from "@/lib/automation-health/constants";
 import type { WorkflowHeartbeat } from "../../../../shared/types";
+import { AUTOMATION_SCREEN } from "./constants";
 
 /** When each workflow that runs on a schedule last called in. */
 export function ScheduledWorkflows({
@@ -23,7 +24,7 @@ export function ScheduledWorkflows({
 	return (
 		<section aria-labelledby={titleId} className={classNames("min-w-0", className)} {...props}>
 			<Heading id={titleId} className="text-title">
-				Scheduled workflows
+				{AUTOMATION_SCREEN.SCHEDULE_TITLE}
 			</Heading>
 			<FactList className="mt-3.5">
 				{heartbeats.map((heartbeat) => {

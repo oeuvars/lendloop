@@ -9,3 +9,15 @@ export interface FreeToday {
 	/** Whether another person has listed a tool at all, free or not. */
 	hasNeighborTools: boolean;
 }
+
+/** What of Home takes room, which its placeholder copies on the next visit. */
+export type HomeShape =
+	| { layout: "offer" }
+	| {
+			layout: "day";
+			cardCount: number;
+			/** One entry to a row of "Next", true where the row has a button. */
+			rowButtons: readonly boolean[];
+			hasLateLine: boolean;
+			hasMoreRequests: boolean;
+	  };
