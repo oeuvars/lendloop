@@ -5,6 +5,7 @@ import { startTransition, useEffect, useRef, useState, type SubmitEvent } from "
 import { flushSync } from "react-dom";
 import { DESK_LAYOUT } from "@/components/shell/constants";
 import { Button } from "@/components/ui/button";
+import { classNames } from "@/components/ui/class-names";
 import { ButtonRow } from "@/components/ui/detail/button-row";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -41,6 +42,7 @@ export function ListingForm<Result>({
 	sentMessage,
 	canAddPicture,
 	opensFocused = false,
+	className = "pane-wide:max-w-85",
 	send,
 	onSent,
 	onCancel,
@@ -54,6 +56,8 @@ export function ListingForm<Result>({
 	canAddPicture: boolean;
 	/** Puts the focus in the name each time the page shows on a wide window. */
 	opensFocused?: boolean;
+	/** Width and layout classes for the form element. */
+	className?: string;
 	send: (listing: ListingSubmission) => Promise<Result>;
 	/** Runs after a success, only while the person is still looking at the form. */
 	onSent?: (result: Result) => void;
@@ -153,7 +157,7 @@ export function ListingForm<Result>({
 
 	return (
 		// Positioned, so that it paints above a picture beside it.
-		<form noValidate onSubmit={save} className="relative flex flex-col gap-5 pane-wide:max-w-85">
+		<form noValidate onSubmit={save} className={classNames("relative flex flex-col gap-5", className)}>
 			<Field
 				label="Tool name"
 				hint={<span className="pane-narrow:hidden">What a neighbor would search for</span>}
