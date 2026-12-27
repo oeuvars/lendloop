@@ -72,7 +72,7 @@ function PaneColumns({
 					tabIndex={-1}
 					className={classNames(
 						"relative grow [--lift:var(--surface-raised)] focus-visible:outline-none lg:w-list lg:shrink-0 lg:grow-0 lg:overflow-y-auto lg:border-l",
-						isOpened ? "hidden" : isEmptyList ? "hidden" : "lg:block",
+						isEmptyList ? "hidden" : classNames(isOpened && "hidden", "lg:block"),
 					)}
 				>
 					<SkipLink href={`#${openedPaneId}`} className="max-lg:hidden">
