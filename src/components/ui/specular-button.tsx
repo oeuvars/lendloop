@@ -336,9 +336,9 @@ export function SpecularButton({
 			const computed = getComputedStyle(button);
 			const bgRgb = parseRgb(computed.backgroundColor);
 			const isLightFill = luminance(bgRgb) > 0.45;
-			const volt = computed.getPropertyValue("--volt").trim() || "#dffd0a";
+			const volt = computed.getPropertyValue("--volt").trim() || "#e8611c";
 			const line = s.lineColor || (isLightFill ? "#ffffff" : volt);
-			const base = s.baseColor || (isLightFill ? "#8fa300" : "#3a3f47");
+			const base = s.baseColor || (isLightFill ? "#943e12" : "#3a3f47");
 			return { line: parseRgb(line), base: parseRgb(base) };
 		};
 
