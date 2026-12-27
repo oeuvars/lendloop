@@ -48,7 +48,9 @@ export function DeskScope({ children }: { children: ReactNode }) {
 				// Toasts stand inside the raised pane that shows. From `lg` that is right of the sidebar, and
 				// of the list where the pane has one. Only the `main` on screen has an id.
 				"[--toast-left:1.5rem] lg:[--toast-left:calc(var(--spacing-sidebar)_+_2.5rem)]",
+				"lg:has-[[data-slot=sidebar][data-collapsed=true]]:[--toast-left:calc(var(--spacing-sidebar-closed)_+_2.5rem)]",
 				"lg:has-[main[id][data-slot=split-pane]]:[--toast-left:calc(var(--spacing-sidebar)_+_var(--spacing-list)_+_2.5rem)]",
+				"lg:has-[[data-slot=sidebar][data-collapsed=true]]:has-[main[id][data-slot=split-pane]]:[--toast-left:calc(var(--spacing-sidebar-closed)_+_var(--spacing-list)_+_2.5rem)]",
 			)}
 			suppressHydrationWarning
 		>
