@@ -10,7 +10,7 @@ export const THEME_COLORS = {
 
 /**
  * The logo: a carabiner with its gate open, alone or beside the name. The masters, the icons and the
- * numbers it is drawn from are in `brand/instrument/`.
+ * lockup SVGs live in `brand/`.
  */
 export const LOGO = {
 	/** The product name, which is also what a screen reader hears for the logo. */

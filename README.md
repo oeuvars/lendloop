@@ -1,8 +1,8 @@
 # LendLoop
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/instrument/package/svg/lockup-dark.svg">
-  <img src="brand/instrument/package/svg/lockup-color.svg" alt="LendLoop" height="64">
+  <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
+  <img src="brand/lockup-color.svg" alt="LendLoop" height="64">
 </picture>
 
 Neighborhood tool-lending board built with Next.js, Clerk, Convex, and n8n. Neighbors list tools, request date ranges, approve/decline loans, and get email notifications and daily overdue reminders via n8n.
@@ -40,7 +40,7 @@ See [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) for data model, loan state machine, mes
 | `n8n/workflows/` | Exported workflows (`request-notification`, `overdue-reminders`, `deliver-notification`, `error-handler`) |
 | `scripts/` | Setup, n8n import, webhook verifier, secret scanner |
 | `e2e/` | Playwright (functional, axe, visual), automation, and k6 load tests |
-| `art/`, `brand/instrument/` | Blender tool render sources and logo assets |
+| `art/`, `brand/` | Blender tool render sources and logo assets |
 
 ## Routes
 

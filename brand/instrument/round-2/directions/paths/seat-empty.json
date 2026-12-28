@@ -1,1 +1,0 @@
-{"mark": [{"op": "add", "shape": "rect", "x": 4, "y": 4, "w": 40, "h": 40, "r": 0}, {"op": "cut", "shape": "rect", "x": 29.6, "y": 0, "w": 30, "h": 35.8, "r": 0}, {"op": "cut", "shape": "rect", "x": 12.2, "y": 0, "w": 40, "h": 18.4, "r": 0}, {"op": "cut", "shape": "circle", "cx": 29.6, "cy": 18.4, "r": 17.4}]}
