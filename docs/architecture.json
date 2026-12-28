@@ -1,0 +1,61 @@
+{
+  "title": "LENDLOOP ARCHITECTURE",
+  "seed": 7,
+  "page": { "width": 66, "height": 53 },
+  "nodes": [
+    { "id": "browser", "text": "Browser", "at": [33, 9.5] },
+
+    { "id": "nextjs", "text": "Next.js\nApp Router", "at": [9, 18], "lineShifts": [0.2, -0.2] },
+    { "id": "clerk", "text": "Clerk\nJWT auth", "at": [20.5, 18], "lineShifts": [-0.2, 0.2] },
+    { "id": "convex", "text": "Convex\nAPI + RBAC", "at": [33, 18], "lineShifts": [0.1, -0.2] },
+    { "id": "photos", "text": "Photos Worker\nEXIF + resize", "at": [56, 18], "lineShifts": [-0.2, 0.2] },
+
+    { "id": "db", "text": "Convex DB", "at": [18, 27.5] },
+    { "id": "req", "text": "n8n:\nrequest-notification", "at": [33, 27.5], "lineShifts": [-0.2, 0.2] },
+    { "id": "r2", "text": "Private R2\nbucket", "at": [56, 27.5], "lineShifts": [0.2, -0.2] },
+
+    { "id": "overdue", "text": "n8n:\noverdue-reminders\ndaily 09:00 IST", "at": [11, 37.5], "lineShifts": [0.2, -0.2, 0.1] },
+    { "id": "deliver", "text": "n8n:\ndeliver-notification", "at": [33, 37.5], "lineShifts": [-0.1, 0.2] },
+    { "id": "smtp", "text": "SMTP /\nMailpit", "at": [56, 37.5], "lineShifts": [0.2, -0.1] },
+
+    { "id": "auto", "text": "Convex\n/automation/*", "at": [33, 47.5], "lineShifts": [0.1, -0.2] },
+    { "id": "err", "text": "n8n:\nerror-handler", "at": [56, 47.5], "lineShifts": [-0.2, 0.1] },
+
+    { "id": "lbl-ws", "text": "WS + JWT", "at": [33, 13.7], "size": 0.72 },
+    { "id": "lbl-put", "text": "ticketed PUT / GET", "at": [48, 11.8], "size": 0.72 },
+    { "id": "lbl-del", "text": "signed DELETE", "at": [44.5, 18], "size": 0.72 },
+    { "id": "lbl-post", "text": "signed POST", "at": [33, 22.8], "size": 0.72 },
+    { "id": "lbl-get", "text": "signed GET\noverdue loans", "at": [20.5, 47.5], "size": 0.72 },
+    { "id": "lbl-claim", "text": "signed claim\n+ result", "at": [33, 42.5], "size": 0.72 },
+    { "id": "lbl-fail", "text": "signed POST\nfailure", "at": [44.5, 47.5], "size": 0.72 }
+  ],
+  "edges": [
+    { "from": "browser", "to": "nextjs", "exit": "left", "enter": "top", "via": [[9, 9.5]] },
+    { "from": "browser", "to": "clerk", "exit": "left", "enter": "top", "via": [[20.5, 9.5]] },
+    { "from": "browser", "to": "lbl-ws", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-ws", "to": "convex", "exit": "bottom", "enter": "top" },
+    { "from": "browser", "to": "lbl-put", "exit": "right", "enter": "left", "via": [[40, 9.5], [40, 11.8]] },
+    { "from": "lbl-put", "to": "photos", "exit": "right", "enter": "top", "via": [[56, 11.8]] },
+
+    { "from": "convex", "to": "lbl-del", "exit": "right", "enter": "left" },
+    { "from": "lbl-del", "to": "photos", "exit": "right", "enter": "left" },
+    { "from": "photos", "to": "r2", "exit": "bottom", "enter": "top" },
+
+    { "from": "convex", "to": "db", "exit": "left", "enter": "top", "via": [[25.5, 18], [25.5, 22.8], [18, 22.8]] },
+    { "from": "convex", "to": "lbl-post", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-post", "to": "req", "exit": "bottom", "enter": "top" },
+
+    { "from": "req", "to": "deliver", "exit": "bottom", "enter": "top" },
+    { "from": "overdue", "to": "deliver", "exit": "right", "enter": "left" },
+    { "from": "deliver", "to": "smtp", "exit": "right", "enter": "left" },
+
+    { "from": "overdue", "to": "lbl-get", "exit": "bottom", "enter": "left", "via": [[11, 47.5]] },
+    { "from": "lbl-get", "to": "auto", "exit": "right", "enter": "left" },
+
+    { "from": "deliver", "to": "lbl-claim", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-claim", "to": "auto", "exit": "bottom", "enter": "top" },
+
+    { "from": "err", "to": "lbl-fail", "exit": "left", "enter": "right" },
+    { "from": "lbl-fail", "to": "auto", "exit": "left", "enter": "right" }
+  ]
+}

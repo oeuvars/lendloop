@@ -23,6 +23,8 @@ See [system-design.md](system-design.md) for the concise architecture overview, 
 
 ## Architecture
 
+![LendLoop architecture](docs/architecture.png)
+
 - **Web → Convex:** Browser sends a Clerk token over WebSocket. Convex enforces all auth and RBAC; UI hiding is cosmetic.
 - **Request notifications (push):** Loan mutations write a `notifications` row in the same transaction. A Convex action posts an HMAC-signed event to n8n. n8n claims the row in Convex before sending; unknown send outcomes stay `unconfirmed` so nothing sends twice.
 - **Overdue reminders (pull):** n8n runs daily at 09:00 `Asia/Kolkata`, fetches overdue loans from Convex, then claims and emails each borrower through the same path.

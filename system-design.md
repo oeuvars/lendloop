@@ -4,23 +4,7 @@
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  B[Browser] --> N[Next.js App Router]
-  B --> C[Clerk]
-  B -- "WebSocket + Clerk JWT" --> F[Convex]
-  F --> D[(Convex DB)]
-  F -- "signed POST" --> W1[n8n: request-notification]
-  W1 --> W3[n8n: deliver-notification]
-  W2[n8n: overdue-reminders] -- "signed GET/POST" --> H[Convex /automation/*]
-  W2 --> W3
-  W3 -- "signed claim/result" --> H
-  W3 --> M[SMTP / Mailpit]
-  W4[n8n: error-handler] -- "signed POST failure" --> H
-  B -- "ticketed PUT / GET" --> P[Photos Worker]
-  F -- "signed DELETE" --> P
-  P --> R[(R2)]
-```
+![LendLoop architecture](docs/architecture.png)
 
 | Service | Owns | Does not own |
 |---|---|---|
