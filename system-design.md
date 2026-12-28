@@ -1,6 +1,6 @@
-# LendLoop — System Design
+# LendLoop system design
 
-> Concise technical overview for human reviewers. Full spec (field-by-field schemas, wire payloads, edge cases, verification notes): [system-design.agent.md](system-design.agent.md).
+> Short technical overview for human reviewers. The full specification (field-by-field schemas, wire payloads, edge cases, and verification notes) is in [system-design.agent.md](system-design.agent.md).
 
 ## Architecture
 
@@ -22,29 +22,30 @@ flowchart LR
   P --> R[(R2)]
 ```
 
-| Service | Owns | Does NOT own |
+| Service | Owns | Does not own |
 |---|---|---|
-| **Next.js** | UI, routing, Clerk route gate (`src/proxy.ts`) | Business rules, RBAC |
-| **Clerk** | Auth, sessions, JWT issuance | Roles, app data |
-| **Convex** | All data, RBAC, loan rules, notification outbox, idempotency | Email transport |
-| **n8n** | Templates, SMTP send, daily reminder cron, error reporting | Any business state |
-| **Photos Worker + R2** | EXIF stripping, magic-byte validation, storage, deletion (optional) | Authorization, ownership, lifecycle |
+| Next.js | UI, routing, Clerk route gate (`src/proxy.ts`) | Business rules, RBAC |
+| Clerk | Auth, sessions, JWT issuance | Roles, app data |
+| Convex | All data, RBAC, loan rules, notification outbox, idempotency | Email transport |
+| n8n | Templates, SMTP send, daily reminder cron, error reporting | Any business state |
+| Photos Worker and R2 | EXIF stripping, magic-byte checks, storage, deletion (optional) | Authorization, ownership, lifecycle |
 
 ### Trust boundaries
-- **Browser is untrusted.** Every Convex public function runs through an auth wrapper (enforced by ESLint). UI hiding is cosmetic.
-- **Public HTTP endpoints are signature-gated.** Both the n8n webhook and Convex `/automation/*` reject missing, invalid, or stale (`> 300s`) HMAC-SHA256 signatures with `401`.
-- **n8n is semi-trusted.** It can only read overdue loans and write notification claim/result/failure records.
-- **Photos Worker is public.** `PUT`/`DELETE` require a Convex-signed ticket scoped to one key + method (`300s` TTL). `GET` relies on unguessable UUID keys served only to signed-in users.
 
-## Core Decisions
+- The browser is untrusted. Every public Convex function runs through an auth wrapper enforced by ESLint, so hiding buttons in the UI is cosmetic.
+- The n8n webhook and Convex `/automation/*` routes are public URLs. Both reject missing, invalid, or stale (`> 300s`) HMAC-SHA256 signatures with `401`.
+- n8n can read overdue loans and write notification claim, result, and failure records, and nothing else.
+- The Photos Worker is public. `PUT` and `DELETE` require a Convex-signed ticket scoped to one key and method (`300s` TTL). `GET` relies on random UUID keys returned only to signed-in users.
 
-- **Convex is the sole system of record.** n8n holds no state and can be wiped/re-imported cleanly.
-- **Roles live in Convex (`users.role`), not Clerk.** Read inside the same serializable transaction as every protected mutation — role changes take effect immediately.
-- **At-most-once email delivery.** Unknown send outcomes transition to `unconfirmed` and are never retried automatically (prevents duplicates without a provider idempotency API).
-- **Direct browser → Worker photo uploads.** Files never pass through Convex; Convex issues a signed `PUT` ticket and only attaches a listing after verifying the Worker's signed receipt.
-- **Derived overdue state.** A loan is overdue when `status === "approved"` and `endDate < today` in `Asia/Kolkata`. Never stored as a status.
+## Core decisions
 
-## Access Control
+- Convex is the only system of record. n8n keeps no state and can be wiped and re-imported without losing data.
+- Roles live in Convex (`users.role`), not in Clerk. Protected mutations read the role inside the same serializable transaction, so role changes apply on the next call.
+- Email delivery is at-most-once. Unknown send outcomes become `unconfirmed` and are never retried automatically, which prevents duplicates while there is no provider idempotency API.
+- The browser uploads photos straight to the Photos Worker using a Convex-signed `PUT` ticket, and Convex attaches the photo only after verifying the Worker's signed receipt. Files never pass through Convex.
+- Overdue is derived at query time (`status === "approved"` and `endDate < today` in `Asia/Kolkata`) and is never stored as a status.
+
+## Access control
 
 | Action | Public | User | Admin |
 |---|---|---|---|
@@ -57,24 +58,24 @@ flowchart LR
 | View loan | no | participant | all |
 | Toggle Trusted Lender / view automation health | no | no | yes |
 
-- Non-participants calling a loan mutation receive `NOT_FOUND` (no ID probing).
-- Admin removals and Trusted Lender toggles write to `auditLog`.
-- CLI-only internal/admin mutations: `users:promote`, `seed:fill`, `seed:standIn`, `seed:standDown`.
+- Non-participants who call a loan mutation get `NOT_FOUND` so IDs cannot be probed.
+- Admin listing removals and Trusted Lender toggles write rows to `auditLog`.
+- CLI-only mutations are `users:promote`, `seed:fill`, `seed:standIn`, and `seed:standDown`.
 
-## Data Model
+## Data model
 
-Uniqueness (`users.tokenIdentifier`, `notifications.key`) is enforced inside serializable Convex mutations.
+Convex has no unique constraints, so uniqueness on `users.tokenIdentifier` and `notifications.key` is enforced inside serializable mutations.
 
-| Table | Key fields & indexes | Notes |
+| Table | Key fields and indexes | Notes |
 |---|---|---|
 | `users` | `tokenIdentifier` (`by_token`), `firstName`, `lastInitial`, `email`, `role`, `isTrustedLender` | Roles default to `"user"` |
 | `tools` | `ownerId`, `name`, `category`, `condition`, `description`, `isListed`, `photo` | Removed listings stay for loan history (`isListed: false`) |
-| `loans` | `toolId`, `lenderId`, `borrowerId`, `startDate`, `endDate`, `status` | Overdue derived at query time |
-| `notifications` | `key` (`by_key`), `kind`, `loanId` (`by_loan`), `status`, `attempts`, `nextAttemptAt`, `claimedAt`, `claimedBy` (`by_claimedBy`) | Transactional outbox + idempotency ledger; stores no body or email |
-| `photos` | `key` (`by_key`), `ownerId`, `toolId?`, `status` (`reserved` \| `attached` \| `discarded`), `ticketEndsAt`, `dueAt` (`by_dueAt`) | Tracks every R2 object until confirmed delete |
+| `loans` | `toolId`, `lenderId`, `borrowerId`, `startDate`, `endDate`, `status` | Overdue is derived at query time |
+| `notifications` | `key` (`by_key`), `kind`, `loanId` (`by_loan`), `status`, `attempts`, `nextAttemptAt`, `claimedAt`, `claimedBy` (`by_claimedBy`) | Transactional outbox and idempotency ledger; stores no body or email |
+| `photos` | `key` (`by_key`), `ownerId`, `toolId?`, `status` (`reserved` \| `attached` \| `discarded`), `ticketEndsAt`, `dueAt` (`by_dueAt`) | Tracks every R2 object until confirmed deletion |
 | Supporting | `automationFailures` (`by_executionId`), `automationHeartbeats` (`by_workflow`), `auditLog`, `communityDay` | Health metrics, admin trail, midnight query invalidation |
 
-## Loan Lifecycle
+## Loan lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -87,11 +88,13 @@ stateDiagram-v2
   approved --> returned: lender marks returned
 ```
 
-- **Request rules:** borrower ≠ owner, tool is listed, `startDate >= today`, range `<= 14` days, starts within `60` days, no duplicate open request on same tool, max `5` open requests total, no overlap with an approved unreturned loan.
-- **Approval rules (atomic):** no overlapping approved/unreturned loan (overdue loans occupy through today). Overlapping `requested` loans auto-decline in the same transaction with notifications. Serializable execution prevents double-booking races.
-- **Listing removal:** owner blocked if approved/unreturned loan exists. Admin can always remove (open loans remain tracked until returned). Open requests auto-decline and photos are discarded.
+A new request requires that the borrower does not own the tool and the tool is listed. `startDate` must be today or later, the range can be at most `14` days, and it must start within `60` days. Borrowers can have one open request per tool and at most `5` open requests in total, and the dates cannot overlap an approved unreturned loan.
 
-## Automation & Idempotency
+Approval checks inside one serializable mutation that no approved unreturned loan overlaps the range (overdue loans occupy every day up to today). Any overlapping `requested` loans move to `declined` in the same transaction, each with its own notification. Serializable execution prevents concurrent double bookings.
+
+Owners cannot remove a listing while an approved unreturned loan exists. Admins can remove a listing at any time, keeping open loans tracked until returned. In both cases, open requests are declined and the listing's photo is discarded.
+
+## Automation and idempotency
 
 ```mermaid
 stateDiagram-v2
@@ -110,53 +113,53 @@ stateDiagram-v2
   failed --> dead: retries exhausted
 ```
 
-- **Claim gate:** only `queued`, `dispatched`, `failed`, or a new reminder key can be claimed. `claimed`, `sent`, `unconfirmed`, and `dead` refuse claims.
-- **Result ownership:** `executionId` from the claim must match on `result` writes, so a stale failure cannot overwrite a newer claim. `sent` is terminal.
-- **Reminder policy (checked in Convex):** overdue, `< 6` reminders total, no `claimed`/`sent`/`unconfirmed` reminder in the last `2` community calendar days. Re-verified at claim time so returned tools are skipped.
+- Only `queued`, `dispatched`, `failed`, or a new reminder key can be claimed. `claimed`, `sent`, `unconfirmed`, and `dead` refuse claims.
+- Writes to `result` must match the `executionId` stored during the claim, so a late failure cannot overwrite a newer claim. `sent` is terminal.
+- Convex sends a reminder when a loan is overdue, has fewer than `6` reminders total, and has no `claimed`, `sent`, or `unconfirmed` reminder from the last `2` community calendar days. It checks again at claim time so returned tools get skipped.
 
-### HMAC Signing Contract
+### HMAC signing contract
 
-All receivers enforce HMAC-SHA256, constant-time comparison (including double-HMAC in n8n), `<= 300s` clock skew, and dual-secret acceptance during rotation.
+Every receiver verifies HMAC-SHA256 in constant time (using double-HMAC in n8n), enforces `<= 300s` clock skew, and accepts both current and previous secrets during rotation.
 
 | Direction | Secret | Signed bytes | Headers |
 |---|---|---|---|
-| Convex → n8n | `CONVEX_TO_N8N_SECRET` | Raw JSON body (`sentAt` inside) | `X-LendLoop-Signature: v1=<hex>` |
-| n8n → Convex | `N8N_TO_CONVEX_SECRET` | `<ts>.<METHOD>.<path+query>.<rawBody>` | `X-LendLoop-Timestamp`, `X-LendLoop-Signature` |
-| Convex → Photos Worker | `PHOTOS_SECRET` | `<ts>.<METHOD>.<path>` | `X-LendLoop-Timestamp`, `X-LendLoop-Signature` |
-| Photos Worker → Convex | `PHOTOS_SECRET` | `stored.<key>.<w>x<h>` | `receipt` field (single-use) |
+| Convex to n8n | `CONVEX_TO_N8N_SECRET` | Raw JSON body (`sentAt` inside) | `X-LendLoop-Signature: v1=<hex>` |
+| n8n to Convex | `N8N_TO_CONVEX_SECRET` | `<ts>.<METHOD>.<path+query>.<rawBody>` | `X-LendLoop-Timestamp`, `X-LendLoop-Signature` |
+| Convex to Photos Worker | `PHOTOS_SECRET` | `<ts>.<METHOD>.<path>` | `X-LendLoop-Timestamp`, `X-LendLoop-Signature` |
+| Photos Worker to Convex | `PHOTOS_SECRET` | `stored.<key>.<w>x<h>` | `receipt` field (single-use) |
 
-### Endpoints (n8n → Convex)
+### Endpoints from n8n to Convex
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /automation/loans/overdue` | Lists loans due a reminder today; updates heartbeat |
-| `POST /automation/notifications/claim` | `{ key, executionId }` → `{ claimed, reason? }` |
+| `GET /automation/loans/overdue` | Lists loans due a reminder today and updates the heartbeat |
+| `POST /automation/notifications/claim` | `{ key, executionId }` returns `{ claimed, reason? }` |
 | `POST /automation/notifications/result` | `{ key, executionId, outcome, channel, error? }` (idempotent) |
-| `POST /automation/failures` | Error workflow report (upserted on `executionId`) |
+| `POST /automation/failures` | Error workflow report, upserted on `executionId` |
 
-### Failure Handling & Retries
+### Failure handling and retries
 
 | Layer | Behavior |
 |---|---|
-| Convex dispatch | Immediate attempt + backoff (`30s`, `2m`, `10m`, `1h`), `dead` after 5 attempts or immediate on non-retryable `4xx` (`401`). Retries `404`/`408`/`425`/`429`. |
-| Convex sweep (5m cron) | Re-dispatches `queued`, unclaimed `dispatched`, and `failed` rows past `nextAttemptAt`. Moves `claimed` > 15m with no result to `unconfirmed`. |
-| n8n send | **Zero retries per claim** (prevents duplicate send after SMTP timeout). |
-| n8n crash | `error-handler` posts to `/automation/failures`; Convex moves `claimed` to `failed` if pre-send, or `unconfirmed` if post-send. |
-| Dead n8n | Admin health view flags heartbeat older than `26h`. |
+| Convex dispatch | Immediate attempt, then backoff at `30s`, `2m`, `10m`, and `1h`. Marks `dead` after 5 attempts or immediately on non-retryable `4xx` (`401`). Retries `404`, `408`, `425`, and `429`. |
+| Convex sweep (5m cron) | Re-dispatches `queued`, unclaimed `dispatched`, and `failed` rows past `nextAttemptAt`. Moves `claimed` rows older than 15 minutes with no result to `unconfirmed`. |
+| n8n send | Zero retries per claim so an SMTP timeout cannot trigger a duplicate email. |
+| n8n crash | `error-handler` posts to `/automation/failures`. Convex moves `claimed` to `failed` if the crash happened before sending, or `unconfirmed` if it happened after. |
+| Dead n8n | The admin health view flags a heartbeat older than `26h`. |
 
-## Security & Data Minimization
+## Security and data minimization
 
-- **Minimal PII:** first name, last initial, email, Clerk ID, optional photos. No phone numbers or addresses.
-- **Email visibility:** shown only to admins and the counterparty of an `approved` loan.
-- **Lending history:** lenders see a requester's return/late counts **only on that lender's own tools**; cross-lender history is admin-only.
-- **Payload hygiene:** n8n receives only recipient first name/email, tool name, dates, and deep link. `notifications` stores no text/emails. Emails are redacted from failure messages before reaching Convex. Convex logs only function name, actor ID, and result code.
-- **Photo safety:** magic-byte validated (JPEG / still WebP), EXIF stripped, size-capped (`2 MB / 1200px` + `200 KB / 256px`), immutable keys, served with `nosniff` + restrictive CSP, orphaned uploads deleted after ~1h.
-- **Headers & rate limits:** strict CSP/security headers in `next.config.ts`; per-user caps enforced with `@convex-dev/rate-limiter`.
+- Personal data is limited to first name, last initial, email, Clerk ID, and optional listing photos. The app collects no phone numbers or home addresses.
+- Email addresses are visible only to admins and the other party of an `approved` loan.
+- Lenders see a requester's return and late counts for that lender's own tools only. Cross-lender history is admin-only.
+- n8n receives only the recipient's first name and email, the tool name, loan dates, and a deep link. The `notifications` table stores no message text or email addresses, failure text has emails redacted before reaching Convex, and Convex logs contain only the function name, actor ID, and result code.
+- The Photos Worker validates file bytes (JPEG and still WebP only), strips EXIF data, caps sizes at `2 MB / 1200px` and `200 KB / 256px`, writes immutable keys, and serves files with `nosniff` and a restrictive CSP. Orphaned uploads are deleted after about an hour.
+- `next.config.ts` sets CSP and security headers, and `@convex-dev/rate-limiter` enforces per-user rate limits.
 
-## Production Delta
+## Production changes
 
-1. **Hosting:** Convex Cloud, Vercel, n8n queue mode (Postgres + Redis + 2+ workers), separate staging/prod CI deploys.
-2. **Email:** Provider HTTP API with notification key as idempotency key (allows safely retrying `unconfirmed` rows inside e.g. Resend's 24h window). Add SPF/DKIM/DMARC, bounce handling, unsubscribe links, preferences.
-3. **Ops:** Sentry + Datadog log drain, paging alerts (`dead` rows, stale heartbeat, error spikes), scheduled Convex exports with restore drills.
-4. **Hardening:** Managed secret store + scheduled rotation, WAF + edge rate limits, Clerk `user.updated`/`user.deleted` webhooks (anonymize + close open loans), retention cleanup jobs.
-5. **Scale:** Maintained availability index past ~5,000 listings; per-community timezone for multi-neighborhood support; Workers paid plan or cache purge past 100k reads/day.
+1. Move hosting to Convex Cloud, Vercel, and n8n queue mode (Postgres, Redis, and at least two workers), with separate staging and production environments deployed from CI.
+2. Send email through a provider HTTP API using the notification key as the idempotency key so `unconfirmed` rows can retry safely inside the provider's dedup window (24 hours on Resend). Add SPF, DKIM, DMARC, bounce handling, unsubscribe links, and notification preferences.
+3. Add Sentry, a Datadog log drain, paging alerts for `dead` rows, stale heartbeats, and error spikes, plus scheduled Convex exports with restore drills.
+4. Put secrets in a managed store with scheduled rotation, add a WAF and edge rate limits, handle Clerk `user.updated` and `user.deleted` webhooks (anonymize users and close open loans), and add retention cleanup jobs.
+5. Maintain an availability index past roughly 5,000 listings, add per-community timezones for multiple neighborhoods, and upgrade to the Workers paid plan or cache purges past 100k reads a day.
