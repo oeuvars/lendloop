@@ -116,6 +116,10 @@ Every receiver verifies HMAC-SHA256 in constant time (using double-HMAC in n8n),
 - The Photos Worker validates file bytes (JPEG and still WebP only), strips EXIF data, caps sizes at `2 MB / 1200px` and `200 KB / 256px`, writes immutable keys, and serves files with `nosniff` and a restrictive CSP. Orphaned uploads are deleted after about an hour.
 - `next.config.ts` sets CSP and security headers, and `@convex-dev/rate-limiter` enforces per-user rate limits.
 
+### Photo upload flow
+
+![Photo upload flow](docs/photo-upload.png)
+
 ## Production changes
 
 1. Move hosting to Convex Cloud, Vercel, and n8n queue mode (Postgres, Redis, and at least two workers), with separate staging and production environments deployed from CI.

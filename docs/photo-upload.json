@@ -1,0 +1,36 @@
+{
+  "title": "PHOTO UPLOAD FLOW",
+  "seed": 23,
+  "page": { "width": 64, "height": 38 },
+  "nodes": [
+    { "id": "b1", "text": "1. Browser\nasks to upload", "at": [10, 9.5], "lineShifts": [-0.2, 0.2] },
+    { "id": "lbl1", "text": "photos.reserve", "at": [22.5, 9.5], "size": 0.72 },
+    { "id": "c1", "text": "Convex\nwrites reserved row\nsigns 300s PUT ticket", "at": [37.5, 9.5], "lineShifts": [0.1, -0.2, 0.2] },
+    { "id": "lbl2", "text": "ticket", "at": [22.5, 15.6], "size": 0.72 },
+
+    { "id": "b2", "text": "2. Browser\nresizes + strips EXIF", "at": [10, 21.5], "lineShifts": [0.1, -0.2] },
+    { "id": "lbl3", "text": "signed PUT\n(2 files)", "at": [23.5, 21.5], "size": 0.72 },
+    { "id": "w1", "text": "Photos Worker\nchecks bytes + sig\nstrips metadata", "at": [37.5, 21.5], "lineShifts": [-0.2, 0.2, -0.1] },
+    { "id": "r2", "text": "Private R2\nbucket", "at": [54.5, 21.5], "lineShifts": [0.2, -0.2] },
+
+    { "id": "lbl4", "text": "signed receipt\n(single-use)", "at": [37.5, 29.8], "size": 0.72 },
+    { "id": "b3", "text": "3. Browser\nsaves listing", "at": [10, 29.8], "lineShifts": [-0.1, 0.2] },
+    { "id": "lbl5", "text": "tools.create / edit\n+ receipt", "at": [32, 34.8], "size": 0.72 },
+    { "id": "c2", "text": "Convex\nverifies receipt\nmarks attached", "at": [54.5, 29.8], "lineShifts": [0.1, -0.2, 0.1] }
+  ],
+  "edges": [
+    { "from": "b1", "to": "lbl1", "exit": "right", "enter": "left" },
+    { "from": "lbl1", "to": "c1", "exit": "right", "enter": "left" },
+    { "from": "c1", "to": "lbl2", "exit": "bottom", "enter": "right", "via": [[37.5, 15.6]] },
+    { "from": "lbl2", "to": "b2", "exit": "left", "enter": "top", "via": [[10, 15.6]] },
+
+    { "from": "b2", "to": "lbl3", "exit": "right", "enter": "left" },
+    { "from": "lbl3", "to": "w1", "exit": "right", "enter": "left" },
+    { "from": "w1", "to": "r2", "exit": "right", "enter": "left" },
+
+    { "from": "w1", "to": "lbl4", "exit": "bottom", "enter": "top" },
+    { "from": "lbl4", "to": "b3", "exit": "left", "enter": "right" },
+    { "from": "b3", "to": "lbl5", "exit": "bottom", "enter": "left", "via": [[10, 34.8]] },
+    { "from": "lbl5", "to": "c2", "exit": "right", "enter": "bottom", "via": [[54.5, 34.8]] }
+  ]
+}
