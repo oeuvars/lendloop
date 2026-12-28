@@ -1,0 +1,46 @@
+{
+  "title": "LOAN LIFECYCLE",
+  "seed": 11,
+  "page": { "width": 58, "height": 42 },
+  "nodes": [
+    { "id": "start", "text": "borrower\nrequests", "at": [28, 8.2], "size": 0.72 },
+    { "id": "requested", "text": "requested", "at": [28, 13.5] },
+
+    { "id": "lbl-decl", "text": "lender declines\nor dates taken", "at": [40, 13.5], "size": 0.72 },
+    { "id": "declined", "text": "declined", "at": [51, 13.5] },
+
+    { "id": "lbl-exp", "text": "start date passes\n(10m cron)", "at": [41, 21.5], "size": 0.72 },
+    { "id": "expired", "text": "expired", "at": [51, 21.5] },
+
+    { "id": "lbl-app", "text": "lender\napproves", "at": [28, 20.5], "size": 0.72 },
+    { "id": "approved", "text": "approved", "at": [28, 27] },
+
+    { "id": "lbl-can1", "text": "borrower\ncancels", "at": [10, 19.5], "size": 0.72 },
+    { "id": "cancelled", "text": "cancelled", "at": [10, 27] },
+    { "id": "lbl-can2", "text": "before\nstart date", "at": [19, 27], "size": 0.72 },
+
+    { "id": "lbl-ret", "text": "lender marks\nreturned", "at": [28, 32.5], "size": 0.72 },
+    { "id": "returned", "text": "returned", "at": [28, 38] }
+  ],
+  "edges": [
+    { "from": "start", "to": "requested", "exit": "bottom", "enter": "top" },
+
+    { "from": "requested", "to": "lbl-decl", "exit": "right", "enter": "left" },
+    { "from": "lbl-decl", "to": "declined", "exit": "right", "enter": "left" },
+
+    { "from": "requested", "to": "lbl-exp", "exit": "right", "enter": "left", "via": [[33, 13.5], [33, 21.5]] },
+    { "from": "lbl-exp", "to": "expired", "exit": "right", "enter": "left" },
+
+    { "from": "requested", "to": "lbl-can1", "exit": "left", "enter": "top", "via": [[10, 13.5]] },
+    { "from": "lbl-can1", "to": "cancelled", "exit": "bottom", "enter": "top" },
+
+    { "from": "requested", "to": "lbl-app", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-app", "to": "approved", "exit": "bottom", "enter": "top" },
+
+    { "from": "approved", "to": "lbl-can2", "exit": "left", "enter": "right" },
+    { "from": "lbl-can2", "to": "cancelled", "exit": "left", "enter": "right" },
+
+    { "from": "approved", "to": "lbl-ret", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-ret", "to": "returned", "exit": "bottom", "enter": "top" }
+  ]
+}

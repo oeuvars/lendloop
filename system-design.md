@@ -61,16 +61,7 @@ Convex has no unique constraints, so uniqueness on `users.tokenIdentifier` and `
 
 ## Loan lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> requested: borrower requests
-  requested --> approved: lender approves
-  requested --> declined: lender declines or dates taken
-  requested --> cancelled: borrower cancels
-  requested --> expired: start date passes (10m cron)
-  approved --> cancelled: borrower cancels before start
-  approved --> returned: lender marks returned
-```
+![Loan lifecycle](docs/loan-lifecycle.png)
 
 A new request requires that the borrower does not own the tool and the tool is listed. `startDate` must be today or later, the range can be at most `14` days, and it must start within `60` days. Borrowers can have one open request per tool and at most `5` open requests in total, and the dates cannot overlap an approved unreturned loan.
 
@@ -80,22 +71,7 @@ Owners cannot remove a listing while an approved unreturned loan exists. Admins 
 
 ## Automation and idempotency
 
-```mermaid
-stateDiagram-v2
-  [*] --> queued: loan mutation commits
-  [*] --> claimed: n8n claims reminder key
-  queued --> dispatched: n8n returns 202
-  queued --> dead: retries exhausted / 401
-  dispatched --> claimed: n8n claims key
-  dispatched --> dead: never claimed
-  claimed --> sent: result=sent
-  claimed --> failed: result=failed (proven unsent)
-  claimed --> unconfirmed: result=unknown or 15m timeout
-  unconfirmed --> sent: late result=sent
-  unconfirmed --> failed: late result=failed
-  failed --> claimed: retried
-  failed --> dead: retries exhausted
-```
+![Notification lifecycle](docs/notification-lifecycle.png)
 
 - Only `queued`, `dispatched`, `failed`, or a new reminder key can be claimed. `claimed`, `sent`, `unconfirmed`, and `dead` refuse claims.
 - Writes to `result` must match the `executionId` stored during the claim, so a late failure cannot overwrite a newer claim. `sent` is terminal.

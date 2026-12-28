@@ -1,0 +1,67 @@
+{
+  "title": "NOTIFICATION LIFECYCLE",
+  "seed": 19,
+  "page": { "width": 66, "height": 45 },
+  "nodes": [
+    { "id": "start-loan", "text": "loan mutation\ncommits", "at": [15, 8.2], "size": 0.72 },
+    { "id": "queued", "text": "queued", "at": [15, 13.5] },
+    { "id": "lbl-202", "text": "202 accepted", "at": [15, 19.3], "size": 0.72 },
+    { "id": "dispatched", "text": "dispatched", "at": [15, 25] },
+    { "id": "lbl-never", "text": "never claimed", "at": [15, 32], "size": 0.72 },
+    { "id": "dead", "text": "dead", "at": [15, 39] },
+
+    { "id": "lbl-qdead", "text": "exhausted\nor 401", "at": [5.5, 26], "size": 0.72 },
+
+    { "id": "start-rem", "text": "n8n claims\nreminder key", "at": [36, 9], "size": 0.72 },
+    { "id": "lbl-claim", "text": "n8n claims", "at": [25.5, 20.5], "size": 0.72 },
+    { "id": "claimed", "text": "claimed", "at": [36, 17] },
+
+    { "id": "lbl-retry", "text": "retried", "at": [29, 28], "size": 0.72 },
+    { "id": "lbl-unsent", "text": "proven\nunsent", "at": [36, 28], "size": 0.72 },
+    { "id": "failed", "text": "failed", "at": [36, 39] },
+    { "id": "lbl-fdead", "text": "retries\nexhausted", "at": [25.5, 39], "size": 0.72 },
+
+    { "id": "lbl-sent", "text": "result=sent", "at": [47, 17], "size": 0.72 },
+    { "id": "sent", "text": "sent", "at": [57.5, 17] },
+
+    { "id": "lbl-unk", "text": "unknown or\n15m timeout", "at": [47, 30], "size": 0.72 },
+    { "id": "unconfirmed", "text": "unconfirmed", "at": [57.5, 30] },
+    { "id": "lbl-lsent", "text": "late sent", "at": [57.5, 23.3], "size": 0.72 },
+    { "id": "lbl-lfail", "text": "late failed", "at": [48, 39], "size": 0.72 }
+  ],
+  "edges": [
+    { "from": "start-loan", "to": "queued", "exit": "bottom", "enter": "top" },
+    { "from": "queued", "to": "lbl-202", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-202", "to": "dispatched", "exit": "bottom", "enter": "top" },
+    { "from": "dispatched", "to": "lbl-never", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-never", "to": "dead", "exit": "bottom", "enter": "top" },
+
+    { "from": "queued", "to": "lbl-qdead", "exit": "left", "enter": "top", "via": [[5.5, 13.5]] },
+    { "from": "lbl-qdead", "to": "dead", "exit": "bottom", "enter": "left", "via": [[5.5, 39]] },
+
+    { "from": "start-rem", "to": "claimed", "exit": "bottom", "enter": "top" },
+    { "from": "dispatched", "to": "lbl-claim", "exit": "right", "enter": "bottom", "via": [[25.5, 25]] },
+    { "from": "lbl-claim", "to": "claimed", "exit": "top", "enter": "left", "via": [[25.5, 17]] },
+
+    { "from": "claimed", "to": "lbl-sent", "exit": "right", "enter": "left" },
+    { "from": "lbl-sent", "to": "sent", "exit": "right", "enter": "left" },
+
+    { "from": "claimed", "to": "lbl-unk", "exit": "right", "enter": "left", "via": [[41, 17], [41, 30]] },
+    { "from": "lbl-unk", "to": "unconfirmed", "exit": "right", "enter": "left" },
+
+    { "from": "unconfirmed", "to": "lbl-lsent", "exit": "top", "enter": "bottom" },
+    { "from": "lbl-lsent", "to": "sent", "exit": "top", "enter": "bottom" },
+
+    { "from": "unconfirmed", "to": "lbl-lfail", "exit": "bottom", "enter": "right", "via": [[57.5, 39]] },
+    { "from": "lbl-lfail", "to": "failed", "exit": "left", "enter": "right" },
+
+    { "from": "claimed", "to": "lbl-unsent", "exit": "bottom", "enter": "top" },
+    { "from": "lbl-unsent", "to": "failed", "exit": "bottom", "enter": "top" },
+
+    { "from": "failed", "to": "lbl-retry", "exit": "left", "enter": "bottom", "via": [[29, 39]] },
+    { "from": "lbl-retry", "to": "claimed", "exit": "top", "enter": "left", "via": [[29, 17]] },
+
+    { "from": "failed", "to": "lbl-fdead", "exit": "left", "enter": "right" },
+    { "from": "lbl-fdead", "to": "dead", "exit": "left", "enter": "right" }
+  ]
+}
