@@ -154,7 +154,7 @@ export function Sidebar({ links, account }: { links: NavigationLink[]; account?:
 							isOpen ? "px-2" : "justify-center",
 						)}
 					>
-						<Logo variant={isOpen ? "lockup" : "mark"} />
+						<Logo variant="mark" />
 					</Link>
 				</div>
 

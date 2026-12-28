@@ -40,13 +40,9 @@ export function Closing() {
 				</div>
 			</ScrollReveal>
 
-			{/*
-			 * The logo ends the page. From tablet width it is the carabiner alone, and the rail of the socket
-			 * set stands level with its foot.
-			 */}
+			{/* The carabiner mark ends the page; from tablet width the rail of the socket set stands level with its foot. */}
 			<ScrollReveal delayMs={60} className="col-span-4 mt-16 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-0 md:self-end md:pb-12">
-				<Logo className="h-9 md:hidden" />
-				<Logo variant="mark" className="hidden h-[clamp(8rem,15vw,15rem)] md:block" />
+				<Logo variant="mark" className="h-9 md:h-[clamp(8rem,15vw,15rem)]" />
 			</ScrollReveal>
 
 			<ScrollReveal

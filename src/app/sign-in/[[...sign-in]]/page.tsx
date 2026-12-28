@@ -55,7 +55,7 @@ export default function SignInPage() {
 				{/* 44px high around a 28px/32px logo, which the padding above allows for. */}
 				<div className="relative z-1 flex items-center justify-between gap-4 border-b border-ink/10 pb-1.5 lg:border-b-0 lg:pb-0">
 					<Link href={PUBLIC_ROUTES.HOME} className="flex min-h-11 items-center self-start">
-						<Logo className="h-7 lg:h-8" />
+						<Logo variant="mark" className="h-7 lg:h-8" />
 					</Link>
 					<SignInMobileBackLink />
 					<span aria-hidden="true" className="hidden text-data-small text-ink-muted lg:inline">

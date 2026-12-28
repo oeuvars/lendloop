@@ -33,7 +33,7 @@ export function MobileCheckoutOpening() {
 			{/* Top perforated asset stub */}
 			<header className="relative z-10 flex items-center justify-between gap-3 border-b-[1.5px] border-dashed border-ink/28 bg-surface-raised px-5 py-1.5">
 				<Link href={PUBLIC_ROUTES.HOME} className="flex min-h-11 items-center" aria-label="LendLoop home">
-					<Logo className="h-[1.5625rem]" />
+					<Logo variant="mark" className="h-[1.5625rem]" />
 				</Link>
 
 				<div className="flex shrink-0 flex-col items-end gap-0.5" aria-hidden="true">

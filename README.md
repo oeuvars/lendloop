@@ -1,8 +1,8 @@
 # LendLoop
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
-  <img src="brand/lockup-color.svg" alt="LendLoop" height="64">
+  <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.png">
+  <img src="brand/lockup-color.png" alt="LendLoop" height="64">
 </picture>
 
 Neighborhood tool-lending board built with Next.js, Clerk, Convex, and n8n. Neighbors list tools, request date ranges, approve/decline loans, and get email notifications and daily overdue reminders via n8n.

@@ -13,10 +13,10 @@ export function LogoBar({ href, className, children, ...props }: ComponentProps<
 		>
 			{href ? (
 				<Link href={href} className="flex min-h-11 items-center">
-					<Logo />
+					<Logo variant="mark" />
 				</Link>
 			) : (
-				<Logo />
+				<Logo variant="mark" />
 			)}
 			{children}
 		</header>

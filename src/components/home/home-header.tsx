@@ -7,7 +7,7 @@ import { Logo } from "@/components/ui/logo";
 import { APP_ROUTES } from "@/lib/routes/constants";
 import { HOME_LINKS, PAGE_LAYOUT } from "./constants";
 
-/** The logo and the way in, laid over the opening. */
+/** The logo mark and the way in, laid over the opening. */
 export function HomeHeader() {
 	// Undefined until Clerk has loaded, so the first render matches the static page.
 	const { isSignedIn } = useAuth();
@@ -18,9 +18,7 @@ export function HomeHeader() {
 	return (
 		<header className={classNames(PAGE_LAYOUT.GRID, "absolute inset-x-0 top-0 z-30 items-center pt-4")}>
 			<div className="col-span-2 md:col-span-3">
-				{/* On a phone the name would run into the drill. */}
-				<Logo variant="mark" className="h-9 md:hidden" />
-				<Logo className="hidden h-9 md:block" />
+				<Logo variant="mark" className="h-9" />
 			</div>
 			{/* A phone shows the sign-in button on the same screen. */}
 			<Link

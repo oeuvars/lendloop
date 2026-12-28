@@ -42,7 +42,7 @@ export function PhoneMenu({
 				<Dialog.Title className="sr-only">{NAVIGATION.MENU_TITLE}</Dialog.Title>
 				<div className={classNames("flex shrink-0 grow flex-col px-6", isRaised && "pane-wide:px-10")}>
 					<div className="flex h-14 items-center justify-between">
-						<Logo aria-hidden="true" />
+						<Logo variant="mark" aria-hidden="true" />
 						<Dialog.Close
 							aria-label={NAVIGATION.CLOSE_MENU_NAME}
 							className="-mr-3 flex size-11 cursor-pointer items-center justify-center transition-[scale,opacity] duration-150 ease-(--ease-ui) [-webkit-tap-highlight-color:transparent] hover:opacity-75 motion-safe:active:scale-[0.96] motion-reduce:transition-opacity"

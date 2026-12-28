@@ -58,7 +58,7 @@ export function PhoneBar({
 			>
 				{listTitle === undefined ? (
 					<Link href={links[0]?.href ?? PUBLIC_ROUTES.HOME} className="flex min-h-11 items-center">
-						<Logo />
+						<Logo variant="mark" />
 					</Link>
 				) : (
 					// The address of the list is unknown while the page prerenders.
