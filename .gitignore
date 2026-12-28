@@ -51,5 +51,5 @@ next-env.d.ts
 __pycache__/
 .venv/
 
-# commercial fonts, which must never be committed (README, "Fonts")
+# commercial fonts, which must never be committed
 /public/fonts/

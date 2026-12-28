@@ -2,7 +2,7 @@
 @import "../components/ui/motion.css";
 
 /*
- * The labels, in Cartograph CF. Its file is in `public/fonts/`, which git ignores (README, "Fonts"), and
+ * The labels, in Cartograph CF. Its file is in `public/fonts/`, which git ignores, and
  * without it the next names of `--font-mono` draw the page. One weight stands for all, so that none is faked.
  * Its own metrics put the capitals 0.075em too low.
  */
