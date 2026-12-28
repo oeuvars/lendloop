@@ -77,7 +77,7 @@ cp .env.example .env
 
 1. Create a Clerk app named `LendLoop` with email + password sign-in.
 2. Require first and last name at sign-up (Convex rejects tokens without an email).
-3. Activate the **Convex** integration. *(If `.clerk/` already exists, run `npx clerk@latest auth login` to claim the dev instance; it uses a `convex` JWT template until you activate the integration.)*
+3. Activate the **Convex** integration. *(If `.clerk/` already exists, run `pnpx clerk@latest auth login` to claim the dev instance; it uses a `convex` JWT template until you activate the integration.)*
 4. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `CLERK_JWT_ISSUER_DOMAIN` in `.env`.
 
 ### 3. Generate secrets and start containers
@@ -99,7 +99,7 @@ Copy the full second line (including prefix before `|`) into `.env` as `CONVEX_S
 
 ```bash
 node scripts/setup/index.ts convex
-npx convex deploy --env-file .env
+pnpx convex deploy --env-file .env
 ```
 
 > Always pass `--env-file .env` to Convex commands so `.env.local` cannot redirect to another deployment.
@@ -107,7 +107,7 @@ npx convex deploy --env-file .env
 ### 5. Seed demo data (optional, before first sign-in)
 
 ```bash
-npx convex run --env-file .env seed:fill
+pnpx convex run --env-file .env seed:fill
 ```
 
 Adds 5 fictional neighbors (`Archer` [admin], `Barbarian`, `Healer`, `Dragon`, `Witch`), tools, and sample loans without sending emails. Refuses to run on a non-empty database.
@@ -132,7 +132,7 @@ pnpm dev
 Sign in once, then run (no browser-callable function changes roles):
 
 ```bash
-npx convex run --env-file .env users:promote '{"email":"you@example.com"}'
+pnpx convex run --env-file .env users:promote '{"email":"you@example.com"}'
 ```
 
 ### Stand in for a demo neighbor
@@ -140,8 +140,8 @@ npx convex run --env-file .env users:promote '{"email":"you@example.com"}'
 Sign in once with a `+clerk_test` address, then swap in/out:
 
 ```bash
-npx convex run --env-file .env seed:standIn '{"email":"you+clerk_test@example.com","for":"Barbarian"}'
-npx convex run --env-file .env seed:standDown '{"for":"Barbarian"}'
+pnpx convex run --env-file .env seed:standIn '{"email":"you+clerk_test@example.com","for":"Barbarian"}'
+pnpx convex run --env-file .env seed:standDown '{"for":"Barbarian"}'
 ```
 
 ### Verify webhook signatures
