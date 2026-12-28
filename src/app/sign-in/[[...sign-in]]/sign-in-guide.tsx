@@ -38,6 +38,40 @@ const REMINDER_OFFSETS = Array.from(
 const TAPE_SHADOW =
 	"[filter:drop-shadow(12px_24px_26px_rgb(26_32_44/0.16))_drop-shadow(2px_5px_5px_rgb(26_32_44/0.08))]";
 
+const MOBILE_TAPE_SHADOW =
+	"[filter:drop-shadow(6px_12px_14px_rgb(26_32_44/0.16))_drop-shadow(1px_3px_3px_rgb(26_32_44/0.08))]";
+
+function BackArrow() {
+	return (
+		<svg
+			viewBox={`0 0 ${GLYPH.GRID} ${GLYPH.GRID}`}
+			width={14}
+			height={14}
+			fill="none"
+			stroke="currentColor"
+			strokeWidth={GLYPH.STROKE_WIDTH}
+			aria-hidden="true"
+			focusable="false"
+			className="shrink-0"
+		>
+			<path d="M13 8H3M7.5 3.5 3 8l4.5 4.5" />
+		</svg>
+	);
+}
+
+/** Compact return link shown in the mobile poster header. */
+export function SignInMobileBackLink() {
+	return (
+		<Link
+			href={PUBLIC_ROUTES.HOME}
+			className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-small whitespace-nowrap text-ink underline decoration-1 underline-offset-4 transition-opacity hover:opacity-75 lg:hidden"
+		>
+			<BackArrow />
+			Back to board
+		</Link>
+	);
+}
+
 /** Desktop top datum bar pairing the sign-in sheet label with a link back to the public board. */
 export function SignInTopBar() {
 	return (
@@ -49,21 +83,33 @@ export function SignInTopBar() {
 				href={PUBLIC_ROUTES.HOME}
 				className="inline-flex items-center gap-2 text-small text-ink underline decoration-1 underline-offset-4 transition-opacity hover:opacity-75"
 			>
-				<svg
-					viewBox={`0 0 ${GLYPH.GRID} ${GLYPH.GRID}`}
-					width={14}
-					height={14}
-					fill="none"
-					stroke="currentColor"
-					strokeWidth={GLYPH.STROKE_WIDTH}
-					aria-hidden="true"
-					focusable="false"
-					className="shrink-0"
-				>
-					<path d="M13 8H3M7.5 3.5 3 8l4.5 4.5" />
-				</svg>
+				<BackArrow />
 				Back to tool board
 			</Link>
+		</div>
+	);
+}
+
+/** Compact mobile tape measure specimen positioned beside the headline with no overlap. */
+export function SignInMobileTape({ render }: { render: ToolRender }) {
+	return (
+		<div
+			aria-hidden="true"
+			className="pointer-events-none relative -mr-1 aspect-square w-24 shrink-0 select-none min-[360px]:w-28 sm:w-36 lg:hidden"
+		>
+			<svg
+				viewBox={`0 0 ${TAPE_VIEW_SIZE} ${TAPE_VIEW_SIZE}`}
+				fill="none"
+				focusable="false"
+				className="absolute inset-0 h-full w-full overflow-visible"
+			>
+				<circle cx={290} cy={225} r={185} stroke="rgb(0 0 0 / 0.14)" strokeWidth={2.5} strokeDasharray="16 14" />
+			</svg>
+			<RenderPicture
+				render={render}
+				sizes="(min-width: 640px) 9rem, (min-width: 360px) 7rem, 6rem"
+				className={`relative block size-full object-contain ${MOBILE_TAPE_SHADOW}`}
+			/>
 		</div>
 	);
 }

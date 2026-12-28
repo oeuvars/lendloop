@@ -172,7 +172,7 @@ export const CLERK_APPEARANCE = {
 			cardBox: "w-full max-w-none overflow-visible rounded-none! border-0! bg-transparent",
 
 			/** The card, whose gap separates the title from the first button. */
-			card: "w-full gap-6 overflow-visible bg-transparent p-0 lg:gap-12",
+			card: "w-full gap-5 overflow-visible bg-transparent p-0 sm:gap-6 lg:gap-12",
 
 			/** Title of every step, which is the heading of the page. */
 			headerTitle: "text-left text-title! lg:text-display-2!",
@@ -258,8 +258,8 @@ export const CLERK_APPEARANCE = {
 			/** Link back to the step before. */
 			backLink: `self-start ${CLERK_SIGN_IN.LINK}`,
 
-			/** Primary button, as wide as its word. */
-			formButtonPrimary: "mt-1 w-auto self-start lg:mt-0",
+			/** Primary button, full width on narrow phones and sized to its word from sm up. */
+			formButtonPrimary: "mt-1 w-full sm:w-auto sm:self-start lg:mt-0",
 
 			/** Arrow after the word of the primary button. */
 			buttonArrowIcon: "hidden",
