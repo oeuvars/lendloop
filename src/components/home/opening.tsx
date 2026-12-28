@@ -19,12 +19,11 @@ export function Opening() {
 					<HomeHeader />
 					<h1
 						id="opening-title"
-						className="col-span-4 text-display-1 motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both] md:col-span-7 md:col-start-1 md:row-start-3"
+						className="col-span-4 text-display-1 motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both] md:col-span-8 md:col-start-1 md:row-start-3 md:whitespace-nowrap lg:col-span-9 lg:landscape:[--display-limit:calc((50vw-6rem)/10)]"
 					>
-						Borrow what <br />
-						you need. <br />
-						Lend what <br />
-						you don&rsquo;t.
+						Borrow what you need.
+						<br />
+						Lend what you don&rsquo;t.
 					</h1>
 					<div className="relative z-20 col-span-4 mt-6 motion-safe:animate-[ui-rise_300ms_var(--ease-ui)_100ms_both] motion-reduce:animate-[ui-fade-in_300ms_ease-out_both] md:col-span-3 md:col-start-1 md:row-start-1 md:mt-0 md:self-start">
 						<FreeCount />
