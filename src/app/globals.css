@@ -151,6 +151,8 @@
 		--signal-fill: #b3121d;
 		--on-signal: #ffffff;
 		--scrim: rgb(0 0 0 / 0.4);
+		--logo-light: block;
+		--logo-dark: none;
 	}
 
 	/* The `:has` selectors carry a page-level scope to the canvas, scrollbar, and overscroll. */
@@ -173,6 +175,8 @@
 		--signal-fill: #b3121d;
 		--on-signal: #ffffff;
 		--scrim: rgb(0 0 0 / 0.6);
+		--logo-light: none;
+		--logo-dark: block;
 	}
 
 	@media (prefers-color-scheme: dark) {
@@ -195,6 +199,8 @@
 			--signal-fill: #b3121d;
 			--on-signal: #ffffff;
 			--scrim: rgb(0 0 0 / 0.6);
+			--logo-light: none;
+			--logo-dark: block;
 		}
 	}
 

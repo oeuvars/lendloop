@@ -19,6 +19,18 @@ export const LOGO = {
 	LOCKUP_VIEW_BOX: "5.47 0.33 168.94 47.35",
 	/** Drawing area of the carabiner alone. */
 	MARK_VIEW_BOX: "5.47 0.33 37.07 47.35",
+	/** Drawing area of the wordmark alone, including its spacing from the 3D carabiner mark. */
+	WORDMARK_VIEW_BOX: "46 0.33 128.41 47.35",
+	/** Dimensions of the rendered 3D carabiner images in `public/brand/`. */
+	CARABINER_WIDTH: 773,
+	CARABINER_HEIGHT: 1024,
+	/** Responsive 3D carabiner renders for light and dark grounds. */
+	CARABINER_LIGHT_SRC: "/brand/carabiner-light-256.webp",
+	CARABINER_LIGHT_SRC_SET:
+		"/brand/carabiner-light-128.webp 97w, /brand/carabiner-light-256.webp 193w, /brand/carabiner-light-512.webp 387w, /brand/carabiner-light-1024.webp 773w",
+	CARABINER_DARK_SRC: "/brand/carabiner-dark-256.webp",
+	CARABINER_DARK_SRC_SET:
+		"/brand/carabiner-dark-128.webp 97w, /brand/carabiner-dark-256.webp 193w, /brand/carabiner-dark-512.webp 387w, /brand/carabiner-dark-1024.webp 773w",
 	/** Center line of the loop, from its nose round to the hinge of the gate. */
 	LOOP: "M37.49 20.5L37.87 19.57A11.2 11.2 0 0 0 17.1 11.18L10.13 28.43A11.2 11.2 0 0 0 30.9 36.82",
 	/** Center line of the gate, the part that moves, from its hinge to its tip. It is swung into the loop. */

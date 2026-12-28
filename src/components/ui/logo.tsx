@@ -3,59 +3,94 @@ import { classNames } from "./class-names";
 import { LOGO } from "./constants";
 
 /**
- * The loop takes the color of the text around it. The gate is volt in both themes, and with forced colors,
- * which have no volt, it takes the color of the loop.
+ * The 3D rendered climbing carabiner matching the theme ground: hard-anodised gunmetal on light
+ * grounds and bead-blasted satin silver on dark grounds, both with an anodised volt-orange gate.
  */
-function Carabiner() {
+function Carabiner({ sizes }: { sizes: string }) {
+	const imageClasses = "h-full w-auto max-w-none shrink-0 select-none";
+
 	return (
-		<g fill="none" strokeWidth={LOGO.LINE_WIDTH}>
-			<path d={LOGO.LOOP} stroke="currentColor" />
-			<path d={LOGO.GATE} strokeLinecap="round" className="stroke-volt forced-colors:stroke-current" />
-		</g>
+		<>
+			{/* eslint-disable-next-line @next/next/no-img-element -- Exported at exact brand sizes. */}
+			<img
+				alt=""
+				aria-hidden="true"
+				src={LOGO.CARABINER_LIGHT_SRC}
+				srcSet={LOGO.CARABINER_LIGHT_SRC_SET}
+				sizes={sizes}
+				width={LOGO.CARABINER_WIDTH}
+				height={LOGO.CARABINER_HEIGHT}
+				decoding="async"
+				draggable={false}
+				style={{ display: "var(--logo-light)" }}
+				className={imageClasses}
+			/>
+			{/* eslint-disable-next-line @next/next/no-img-element -- Exported at exact brand sizes. */}
+			<img
+				alt=""
+				aria-hidden="true"
+				src={LOGO.CARABINER_DARK_SRC}
+				srcSet={LOGO.CARABINER_DARK_SRC_SET}
+				sizes={sizes}
+				width={LOGO.CARABINER_WIDTH}
+				height={LOGO.CARABINER_HEIGHT}
+				decoding="async"
+				draggable={false}
+				style={{ display: "var(--logo-dark)" }}
+				className={imageClasses}
+			/>
+		</>
 	);
 }
 
 /**
- * The carabiner beside the name, which takes the color of the text around it too. `mark` is the carabiner
- * alone, for a place too narrow for the name. Set its size with a height.
+ * The 3D carabiner beside the name, which takes the color of the text around it. `mark` is the
+ * carabiner alone, for a place too narrow for the name. Set its size with a height.
  */
 export function Logo({
 	variant = "lockup",
 	className,
 	...props
-}: ComponentProps<"svg"> & { variant?: "lockup" | "mark" }) {
+}: ComponentProps<"span"> & { variant?: "lockup" | "mark" }) {
 	const isLockup = variant === "lockup";
 
 	return (
-		<svg
+		<span
 			data-slot="logo"
-			viewBox={isLockup ? LOGO.LOCKUP_VIEW_BOX : LOGO.MARK_VIEW_BOX}
-			fill="currentColor"
 			role="img"
 			aria-label={LOGO.NAME}
-			focusable="false"
-			// Without `overflow-visible` a browser trims the last letter when the width is not a whole pixel.
-			className={classNames("h-8 w-auto shrink-0 overflow-visible", className)}
+			className={classNames("inline-block h-8 w-auto shrink-0 overflow-visible align-middle", className)}
 			{...props}
 		>
-			<Carabiner />
-			{isLockup && <path d={LOGO.WORDMARK} />}
-		</svg>
+			<span className="inline-flex h-full w-auto items-center">
+				<Carabiner sizes={isLockup ? "64px" : "(min-width: 768px) 240px, 64px"} />
+				{isLockup && (
+					<svg
+						viewBox={LOGO.WORDMARK_VIEW_BOX}
+						fill="currentColor"
+						aria-hidden="true"
+						focusable="false"
+						// Without `overflow-visible` a browser trims the last letter when the width is not a whole pixel.
+						className="h-full w-auto shrink-0 overflow-visible"
+					>
+						<path d={LOGO.WORDMARK} />
+					</svg>
+				)}
+			</span>
+		</span>
 	);
 }
 
-/** The carabiner as a picture, for the public 404 page. */
-export function EmptyLoop({ className, ...props }: ComponentProps<"svg">) {
+/** The 3D carabiner as a picture, for the public 404 page. */
+export function EmptyLoop({ className, ...props }: ComponentProps<"span">) {
 	return (
-		<svg
+		<span
 			data-slot="empty-loop"
-			viewBox={LOGO.MARK_VIEW_BOX}
 			aria-hidden="true"
-			focusable="false"
-			className={classNames("w-auto shrink-0 overflow-visible", className)}
+			className={classNames("inline-block w-auto shrink-0 overflow-visible", className)}
 			{...props}
 		>
-			<Carabiner />
-		</svg>
+			<Carabiner sizes="(min-width: 768px) 55vh, 38vh" />
+		</span>
 	);
 }
