@@ -7,7 +7,7 @@
 
 Neighborhood tool-lending board built with Next.js, Clerk, Convex, and n8n. Neighbors list tools, request date ranges, approve/decline loans, and get email notifications and daily overdue reminders via n8n.
 
-See [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) for the concise architecture overview, or [SYSTEM_DESIGN.agent.md](SYSTEM_DESIGN.agent.md) for the full agent/contributor specification.
+See [system-design.md](system-design.md) for the concise architecture overview, or [system-design.agent.md](system-design.agent.md) for the full agent/contributor specification.
 
 ## Stack
 

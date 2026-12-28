@@ -1,4 +1,4 @@
-> **Note:** This is the exhaustive agent/contributor spec. For the concise human overview, see [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md).
+> **Note:** This is the exhaustive agent/contributor spec. For the concise human overview, see [system-design.md](system-design.md).
 
 # LendLoop system design
 
@@ -819,7 +819,7 @@ lendloop/
 ├── public/                      # the published renders and logo files, and the two font files, which git ignores
 ├── docker-compose.yml           # backend, dashboard, n8n, n8n-init, mailpit
 ├── .env.example
-├── SYSTEM_DESIGN.md
+├── system-design.md
 └── README.md
 ```
 

@@ -1,6 +1,6 @@
 # LendLoop — System Design
 
-> Concise technical overview for human reviewers. Full spec (field-by-field schemas, wire payloads, edge cases, verification notes): [SYSTEM_DESIGN.agent.md](SYSTEM_DESIGN.agent.md).
+> Concise technical overview for human reviewers. Full spec (field-by-field schemas, wire payloads, edge cases, verification notes): [system-design.agent.md](system-design.agent.md).
 
 ## Architecture
 

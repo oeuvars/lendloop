@@ -1,4 +1,4 @@
-# The local profile of SYSTEM_DESIGN.md sections 11 and 14.
+# The local profile of system-design.md sections 11 and 14.
 # Before the first start: `cp .env.example .env`, then `node scripts/setup/index.ts n8n`.
 # Compose reads `.env` only to fill the `${...}` references below. No service receives
 # the file, and no signing secret is passed to any service.
