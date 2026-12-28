@@ -79,15 +79,6 @@ export function MobileCheckoutOpening() {
 					</span>
 				)}
 
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute top-4.5 right-5 z-2 text-right font-mono text-[0.625rem] leading-[1.4] tracking-[0.04em] text-ink-muted uppercase"
-				>
-					Item class: Shared
-					<br />
-					Status: Checkout
-				</div>
-
 				<div className="relative z-3 w-[min(19.25rem,79vw)] -translate-x-2 translate-y-3 -rotate-4">
 					<RenderImage
 						render={RENDERS.DRILL}
@@ -99,19 +90,13 @@ export function MobileCheckoutOpening() {
 			</div>
 
 			{/* Clamped orange binder tab straddling the slip rule */}
-			<div className="relative z-20 -mb-3.5 flex items-center justify-between gap-2 px-5">
+			<div className="relative z-20 -mb-3.5 flex items-center px-5">
 				<span className="inline-flex items-center gap-[7px] rounded-[3px] bg-volt px-[11px] py-[7px] font-mono text-[0.6875rem] leading-none tracking-[0.04em] text-on-volt uppercase shadow-[0_3px_0_rgb(0_0_0/0.14)] tabular-nums">
 					<span
 						aria-hidden="true"
 						className="size-[7px] shrink-0 rounded-full bg-ground shadow-[inset_0_1px_1px_rgb(0_0_0/0.25)]"
 					/>
 					{freeCount !== null ? `${freeCount} free today` : "Ready to borrow"}
-				</span>
-				<span
-					aria-hidden="true"
-					className="bg-ground px-1.5 py-0.5 font-mono text-[0.625rem] leading-none tracking-[0.04em] text-ink-muted uppercase"
-				>
-					Loan slip № 01
 				</span>
 			</div>
 
